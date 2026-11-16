@@ -3,7 +3,7 @@ function r(x,y,w,h,col,ctx=c){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.
 '#a07a53':{name:'James',skin:'#ebc8ab',shade:'#cf9f84',hair:'#71472f',highlight:'#aa7650',height:40,style:'sidepart'},
 '#456a55':{name:'Bilal',skin:'#a66f4e',shade:'#89573e',hair:'#171c22',highlight:'#45404a',height:46,style:'curly'},
 '#657f9c':{name:'Sam',skin:'#ebc9b1',shade:'#d3a28c',hair:'#171b22',highlight:'#474957',height:40,style:'fringe'},
-'#a2617d':{name:'Gabby',skin:'#d9af8f',shade:'#be8b73',hair:'#3b292a',highlight:'#795351',height:45,style:'curlybob'},
+'#a2617d':{name:'Marcus',skin:'#ddbd9b',shade:'#c49a7e',hair:'#171c24',highlight:'#444956',height:29,style:'fringe'},
 '#ba8b50':{name:'Kian',skin:'#ddbd9b',shade:'#c49a7e',hair:'#171c24',highlight:'#444956',height:29,style:'fringe'},
 '#6d938a':{name:'Liam',skin:'#e0bf9d',shade:'#c59a7d',hair:'#171c24',highlight:'#424753',height:46,style:'middle'},
 '#668a72':{name:'Owner',skin:'#d6a67c',shade:'#b98a61',hair:'#14181d',highlight:'#3f434d',height:40,style:'middlecurly',goatee:true},

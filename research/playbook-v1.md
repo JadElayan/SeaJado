@@ -24,6 +24,12 @@ Every slideshow belongs to exactly one pillar so Gabby can compare them.
 5. **Caption:** 1–2 plain lines, a question or a save prompt, the website, 3–5 hashtags. No invented reviews, offers, prices or ingredient claims.
 6. **Every link is tagged** (see below) so a sale can be traced to a post.
 
+## Ideas to test, borrowed in spirit (not copied)
+- **A scene for every scent**, in the way Margiela Replica, Homesick and Song Chao name moments and places. Example format: "No.04 is a spring tea house in morning rain" (as a mood, never as an ingredient claim).
+- **Show the label and jar as decor**, not only as a candle (Song Chao, Diptyque).
+- **Name the range** so content can be themed, for example a "Tea House" series for the tea scents.
+- Track each of these as its own variant in Gabby's tracker before doing more of it.
+
 ## What I need from the owner (business decisions I will not make)
 - **A holiday offer, if any.** Research suggests value-adds (gift with purchase, free gift wrap, tiered offers) protect brand value better than discounts. Prices stay as they are. Until you decide, no slideshow mentions an offer.
 - **Whether to film short videos.** Care education works best as video; we can only do slideshows with the current assets.

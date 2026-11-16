@@ -1,5 +1,8 @@
 # Change log
 
+## Song Chao research — 2026-11-16 (branch `claude/song-chao-research`, Claude)
+- Added Song Chao to `research/2026-11-16-competitor-research.md` from the details the owner supplied (retail listings only; labelled unverified) and a short "ideas to test, not copied" list in the playbook. Removed the Song Chao question from the ChatGPT intake prompt. Rebuilt `meiya-office.html`.
+
 ## World, weather, file split and tracker import — 2026-11-16 (branch `claude/office-redesign`, Claude)
 Files: `src/` (new, split app), `tools/bundle.py`, `meiya-office.html` (now generated), `research/*`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`.
 

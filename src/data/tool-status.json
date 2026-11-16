@@ -1,0 +1,40 @@
+{
+  "checkedOn": "2026-11-16",
+  "mode": "Shared ChatGPT worker; connectors run in ChatGPT, not inside this website.",
+  "tools": {
+    "shopify": "Verified read access to MEIYA Candle Studio / meiyacandlestudio.com",
+    "metricool": "Verified @matchastudy56 connection; upcoming schedule empty when checked",
+    "analytics": "Verified TikTok post metrics: 3 rows returned for October 17–November 16",
+    "images": "Built-in image generation available to ChatGPT; queued requests wait for a worker run",
+    "email": "No marketing-email platform verified; drafts only",
+    "ads": "No ad account verified; planning only",
+    "community": "No outreach or comment-posting integration verified; drafts only"
+  },
+  "posts": [
+    {
+      "date": "2026-10-20",
+      "url": "https://www.tiktok.com/@matchastudy56/video/7698885836313595167",
+      "views": 680,
+      "likes": 34,
+      "comments": 0,
+      "shares": 3
+    },
+    {
+      "date": "2026-10-17",
+      "url": "https://www.tiktok.com/@matchastudy56/video/7697706596230565150",
+      "views": 724,
+      "likes": 18,
+      "comments": 0,
+      "shares": 0
+    },
+    {
+      "date": "2026-10-17",
+      "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+      "views": 2505,
+      "likes": 202,
+      "comments": 4,
+      "shares": 7
+    }
+  ],
+  "photoIntake": "New product shoot announced; no new shoot files received yet."
+}

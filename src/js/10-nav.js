@@ -66,7 +66,7 @@ function profile(i){
     if(t.plan.length){lb.append(mk('h3',null,'Plan'));const ul=mk('ul','plan');t.plan.forEach(p=>ul.append(mk('li',null,p)));lb.append(ul)}
     const lab=mk('label',null,'Desk note');lab.htmlFor='roleNote';const ta=mk('textarea');ta.id='roleNote';ta.value=store.notes[t.name]||'';ta.placeholder='Leave a note for '+t.name+'…';const st=mk('p','small');st.setAttribute('aria-live','polite');ta.oninput=()=>{store.notes[t.name]=ta.value;save();st.textContent='Saved on this device.'};lb.append(lab,ta,st);
     let w;if(t.work==='slides'){w=[(t.name==='James'?'James’s work · slideshows':'Marcus’s work · slide layouts'),'Drafts only · pick a slideshow, step through slides, export PNGs',slidesView];rb.classList.add('flush')}else w=WORK[t.work];
-    el('rightTitle').textContent=w[0];rb.append(mk('p','artline',w[1]));rb.append(w[2]())
+    el('rightTitle').textContent=w[0];rb.append(mk('p','artline',w[1]));rb.append(w[2]());rb.prepend(agentConnectionView(t))
   }else{
     sprite(4,-8,'#668a72','#584335',pctx,3);h.textContent='Your desk';role.textContent='Meiya campaign overview';badge.textContent='LOCAL DRAFT WORKSPACE';el('leftTitle').textContent='Your desk · overview';
     const stats=mk('div','stats');{const c=deskCounts();[c.waiting+' waiting for you',c.approved+' approved',c.rework+' sent back',c.posted+' posted',c.total+' drafts in all'].forEach(s=>stats.append(mk('span',null,s)))};lb.append(stats);

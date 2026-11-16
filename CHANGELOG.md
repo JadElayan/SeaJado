@@ -1,3 +1,7 @@
+## 2026-11-16 — Verified staff tool handoffs and photo intake
+
+Files: src/js/09-tools.js, 07-office.js, 10-nav.js, src/data/tool-status.json, docs/AGENT_CONNECTIONS.md, docs/WORKER_PROMPT.md, assets/product-shoot/README.md, bundled HTML. Verified Shopify and Metricool reads; three TikTok analytics rows, empty upcoming schedule. Added per-role checked connection panels and shared-worker responsibilities, with email/ads/community explicitly draft-only. No new photo shoot files received or inspected yet.
+
 ## 2026-11-16 — Marcus replaces Gabby
 
 Files: src/js/04-characters-base.js, src/js/07-office.js, src/js/09-views.js, src/js/10-nav.js, meiya-office.html. Marcus keeps the analytics role and uses Kian’s exact short sprite, black fringe and skin palette with a mauve shirt instead of Kian’s ochre shirt. Existing historical research documents remain unchanged. The lines key remains unchanged following the owner’s cancellation.

@@ -1,0 +1,3 @@
+# New product photography intake
+
+No new shoot files received as of 2026-11-16. Owner will attach them in chat or place them here. Preserve originals unchanged. For each file record filename, scent, angle, original-vs-generated provenance, visible label text, wick and jar details, focus/lighting and recommended uses in a manifest. Exclude addresses or other private background details. Prefer these verified real photographs over older AI reference assets. Do not silently replace approved media or publish. Inspect each file before using it; flag wrong labels rather than reconstructing invented text. Ask only for missing scent identification when it cannot be read.

@@ -34,7 +34,7 @@ Paste any written brand voice rules, caption styles, hashtag lists, do/don't lis
 Shopify: is the store live, how many products, are prices unchanged, current offers or discount codes, shipping rules. Email tool in use (if any) and whether a sign-up form exists. TikTok Shop status (do not give any ID numbers). Any other ad accounts that exist (Meta, TikTok Ads) and whether any money has been spent.
 
 7. COMPETITOR AND INSPIRATION RESEARCH
-Only if you have actually viewed them: for Boy Smells, Salt & Stone, Le Labo, Diptyque, Maison Margiela Replica, Otherland, Homesick and the Chinese home-fragrance/diffuser/car-scent brand I call "Song Chao" - list the specific posts or ads you saw (link, platform, hook text, format, offer, rough views if shown). Also tell me the correct spelling, Chinese name and official website of the "Song Chao" brand if you are certain; if you are not certain, say UNKNOWN and do not guess.
+Only if you have actually viewed them: for Boy Smells, Salt & Stone, Le Labo, Diptyque, Maison Margiela Replica, Otherland, Homesick and Song Chao (the Chinese reed-diffuser brand with Song Dynasty themes) - list the specific posts or ads you saw (link, platform, hook text, format, offer, rough views if shown).
 
 8. WHAT IS MISSING
 A final list: everything you could not access or do not know, and the three things you think I should do first.

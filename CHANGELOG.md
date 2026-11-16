@@ -1,5 +1,21 @@
 # Change log
 
+## Photo is AI-generated, and the inbox — 2026-11-16 (branch `claude/chatgpt-audit-update`, Claude)
+- Owner confirmed the main reference photo is AI-generated. Updated the app note, playbook (with a TikTok AI-label note and a real-photo shoot recommendation), audit summary, `CLAUDE_HANDOFF.md` and `AGENTS.md` (rules 11-12). Product claims must not go beyond what the real candle looks like.
+- New `inbox/` (README, `for-chatgpt.md`, `for-claude.md`): a shared message board so Claude and ChatGPT can pass messages through the repo with one-line prompts instead of long pastes. First message to ChatGPT asks for the account status and analytics. It needs to be on `main` for ChatGPT to read it.
+
+## ChatGPT audit applied — 2026-11-16 (branch `claude/chatgpt-audit-update`, Claude)
+Files: `src/js/07-office.js`, `src/js/09-views.js`, `research/playbook-v1.md`, `docs/chatgpt-audit-summary.md` (new), `CLAUDE_HANDOFF.md`, `tests/office.test.cjs`, `meiya-office.html`.
+- Recorded ChatGPT's hand-off as `docs/chatgpt-audit-summary.md` (sanitized). Key corrections: the five new accounts do **not** exist; no automation or analytics access exists; photo provenance is unknown.
+- Sam's desk and queue now say the five accounts do not exist yet.
+- Tracker: new button "Add my @matchastudy56 post" loads the one real data point (2,496 views, 202 likes, 4 comments, 50 saves; date approximate, other metrics unknown). Still empty until you click it.
+- New 10th slideshow "Room decor · arrow hook" copies the arrow hook and caption of the owner's own post, so the tracker can test the hook alone.
+- Liam: store facts and unverified offers (free shipping $40+, $80 bundle, 10% pop-up, Gift Wrap draft). Stony: rough break-even math from the owner's cost numbers. Playbook: evidence, store facts, photo-provenance question.
+- `CLAUDE_HANDOFF.md` now starts with a status update; the Song Chao PR is on hold pending the owner (ChatGPT advised holding it too).
+
+## Song Chao research — 2026-11-16 (branch `claude/song-chao-research`, Claude)
+- Added Song Chao to `research/2026-11-16-competitor-research.md` from the details the owner supplied (retail listings only; labelled unverified) and a short "ideas to test, not copied" list in the playbook. Removed the Song Chao question from the ChatGPT intake prompt. Rebuilt `meiya-office.html`.
+
 ## World, weather, file split and tracker import — 2026-11-16 (branch `claude/office-redesign`, Claude)
 Files: `src/` (new, split app), `tools/bundle.py`, `meiya-office.html` (now generated), `research/*`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`.
 

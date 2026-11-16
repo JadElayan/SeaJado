@@ -54,8 +54,18 @@ Prepared by Kian (research intern). First pass, done by web search on 2026-11-16
 - **A Valentine's candle set was reported as viral on TikTok** (I only saw the headline). [Unverified — [AOL](https://www.aol.com/lifestyle/diptyques-valentines-day-candle-set-164100012.html)]
 - **Takeaway:** art-directed, unhurried visuals and seasonal gift sets. Meiya's illustrated label fits this lane.
 
-### Song Chao (Chinese home-fragrance / diffuser / car-scent brand)
-- **Not found.** Searches in English and Chinese returned nothing about a brand by this name, so I have **not** researched it and will not guess. Please send the exact spelling, the Chinese name, or a link. Related context: Chinese home-fragrance brands such as To Summer, Scent Library and Scentooze are described as building niche products around cultural themes and "emotional consumption". [Reported — [Equal Ocean](https://equalocean.com/analysis/2022041717337-chinas-multi-billion-dollar-fragrances-market-center-home-applications)]
+### Song Chao (reed diffusers, Song Dynasty theme)
+- **Source:** details supplied by the owner from a Google AI Overview and retail listings (Yami, DIGISO, Google Shopping). I could not independently open those pages, so treat this as **[Unverified]** retail information, not performance data. Earlier searches failed because I used the wrong Chinese name; "SONG CHAO" is the correct brand name.
+- **What it is:** flameless reed diffusers and aroma oils inspired by Song Dynasty aesthetics and literati culture, sold through Asian-grocery/online retailers such as Yami and via Google Shopping.
+- **Collections named in the listings:** "Rhythm of Song / Song Dynasty" (e.g. Elegant White Tea), "West Lake Ten Scenes" (e.g. Osmanthus Longjing Tea, porcelain-style vessel), "Nature's Essence / Everything In Nature" (e.g. Citrus Green Tea, Sandalwood Rose with real dried flowers), "Blooming Flowers" (e.g. Moonlit Moss, Osmanthus).
+- **Price:** roughly $12 to $25 per diffuser in those listings.
+- **Claims shown in listings:** flameless and electricity-free, plant-based/essential oils, "IFRA-compliant" (a claim we should not copy without our own evidence), hand-painted or porcelain-style bottles that double as decor.
+- **What to learn from it (hypotheses, not facts about their results):**
+  1. **A story and a scene for every product** (an era, a lake, a tea house) instead of just a scent name. Meiya's labels and scents (white tea, jasmine, osmanthus, green tea) are in the same tea-and-osmanthus lane.
+  2. **The container is part of the appeal** (a decorative vessel). Meiya's illustrated label and clear jar can be shown as decor, not only as a candle.
+  3. **Collections with names** make a range feel like a series and give content a theme (one post per collection).
+  4. **Do not copy** their imagery, names or claims; take the idea of cultural storytelling and make it Meiya's own.
+- **Gap:** no social post, ad or sales data seen. Need screenshots or the brand's own channels to see what it actually posts.
 
 ### Others (lower confidence)
 - **Voluspa "5.7M TikTok views":** one blog, unsourced stats. [Unverified — [Osmoz](https://www.osmoz.fr/en/?p=14158)] Do not rely on it.
@@ -74,9 +84,9 @@ Prepared by Kian (research intern). First pass, done by web search on 2026-11-16
 - Which competitor posts or ads are working *right now* (needs direct viewing).
 - Any competitor's real sales, ad spend or conversion rate.
 - Whether our audience prefers slideshows or video. Gabby's tracker is how we find out.
-- Song Chao (brand not found; need spelling or a link).
+- Song Chao's actual posts, ads and sales (only retail listings seen).
 - Salt & Stone's candle-specific social activity (little found).
 
 ## Questions for the owner
-- Song Chao: the exact spelling, Chinese name or a link.
+- Song Chao: screenshots of its TikTok/Instagram posts or ads, if you can.
 - Can you screenshot 10–20 competitor ads from the Meta Ad Library / TikTok Creative Center for the next pass?

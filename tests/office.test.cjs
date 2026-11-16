@@ -50,6 +50,9 @@ const addPost=async(show)=>{await p.selectOption('.arow select',show);await p.cl
 for(let i=0;i<3;i++)await addPost('gift-impossible-1');
 for(let i=0;i<3;i++)await addPost('tea-quiz-1');
 ok('6 rows logged',await p.locator('.log tbody tr, .log tr').count()===7);
+await p.click('text=Add my @matchastudy56 post');await p.click('text=Add my @matchastudy56 post');
+ok('baseline post added once',(await p.evaluate(()=>loadPosts().filter(q=>q.id==='baseline-matchastudy56').length))===1&&(await p.evaluate(()=>loadPosts().find(q=>q.id==='baseline-matchastudy56').views))===2496);
+await p.evaluate(()=>{savePosts(loadPosts().filter(q=>q.id!=='baseline-matchastudy56'))});await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(700);await p.click('button[aria-label^="Visit Gabby"]');await p.waitForTimeout(600);
 const rows=await p.locator('.log tr').count();
 for(let r=1;r<rows;r++){const row=p.locator('.log tr').nth(r);const show=(await row.locator('td.hk b').textContent()).trim();
   await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='gift-impossible-1'?'3':'0')}
@@ -78,7 +81,7 @@ ok('queue logs exactly once',(await p.locator('.log tr').count())===8);
 await p.keyboard.press('Escape');
 // slides: 9 shows, nav, export, ratio
 await p.click('button[aria-label^="Visit James"]');await p.waitForTimeout(650);
-ok('9 slideshows',await p.locator('.vbar select option').count()===9);
+ok('10 slideshows',await p.locator('.vbar select option').count()===10);
 await p.click('button[aria-label="Next slide"]');ok('next slide',/Slide 2 of 5/.test(await p.textContent('.count')));
 await p.focus('.viewer');await p.keyboard.press('ArrowRight');ok('arrow key',/Slide 3 of 5/.test(await p.textContent('.count')));
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('text=Export slide PNG')]);ok('export png',/meiya-room-decor-1-slide-3\.png/.test(dl.suggestedFilename()),dl.suggestedFilename());

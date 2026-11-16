@@ -20,9 +20,29 @@ Every slideshow belongs to exactly one pillar so Gabby can compare them.
 1. **Slide 1 is the hook.** One claim, 12 words or fewer, names a recognisable problem, a person, or the exact scent.
 2. **One idea per slide**, large white sans-serif text, 2 short lines.
 3. **5–6 slides.** A hook, 3–4 value slides, one close with the website.
-4. **Real photo only.** Original Meiya photo crops and typographic cards. No hand-held or NORKA images. Do not show a different scent's label.
+4. **Approved images only.** Crops of the Meiya reference photo (confirmed AI-generated) and typographic cards. No hand-held AI images, no NORKA images, and never show a different scent's label. Posts using the AI photo must be labeled AI-generated (see below).
 5. **Caption:** 1–2 plain lines, a question or a save prompt, the website, 3–5 hashtags. No invented reviews, offers, prices or ingredient claims.
 6. **Every link is tagged** (see below) so a sale can be traced to a post.
+
+## Ideas to test, borrowed in spirit (not copied)
+- **A scene for every scent**, in the way Margiela Replica, Homesick and Song Chao name moments and places. Example format: "No.04 is a spring tea house in morning rain" (as a mood, never as an ingredient claim).
+- **Show the label and jar as decor**, not only as a candle (Song Chao, Diptyque).
+- **Name the range** so content can be themed, for example a "Tea House" series for the tea scents.
+- Track each of these as its own variant in Gabby's tracker before doing more of it.
+
+## Evidence we already have (one post, so a hint and not a result)
+The owner's own room-decor slideshow on @matchastudy56 ("Room Decor Ideas →"; pegboard, Meiya candle, paper string lamp; caption started "Give me recommendations!") reached **2,496 views, 202 likes, 50 saves, 4 comments**. That is about 81 likes and 20 saves per 1,000 views, and it is the only post of ours with numbers. It suggests the personal room-decor format works. We have not proven why: the arrow hook, the real lifestyle photos, the caption and the account are all mixed together. The new slideshow "Room decor · arrow hook" copies only the arrow hook and caption so the tracker can test that alone. Add the post to the tracker with the "Add my @matchastudy56 post" button.
+
+## Store facts that affect the plan (verify live before use)
+- Four candles at $24.99 each. A Gift Wrap add-on exists as a draft ($2.99): do not advertise it until it is published.
+- Earlier seen, validity unknown: free shipping at $40+, a four-candle bundle at $80, a 10% email pop-up. If the bundle is live it is the natural gift offer; if not, it is a decision for the owner.
+- Your costs (unverified): about $5 per candle, $1 packaging, $6-8 shipping. Rough money left after costs and card fees: about $11 for one candle with shipping covered, about $29 for two, about $45 for the $80 bundle. These set how much an ad can cost per order. Gifting and bundles can pay for ads; a single candle with free shipping barely does.
+
+## Photo provenance (resolved 2026-11-16: the main photo is AI-generated)
+- The owner confirmed the books-and-candle reference photo is AI-generated. TikTok says creators must label realistic AI-generated content, and it can remove undisclosed realistic AI images. One 2026 advertising blog says slideshows built from real photos usually need no label, which implies slideshows with realistic AI images likely do. I could not confirm that from an official page, so **check TikTok's current "AI-generated content" rule and use the AI-generated label when posting these slides.** [Reported — [Cinerads](https://www.cinerads.com/blog/tiktok-ai-content-policy), [MediaPost](https://www.mediapost.com/publications/article/389387/tiktok-provides-creators-with-new-labels-for-ai-ge.html)]
+- Shopify product photos: provenance still unknown.
+- **Recommendation: a 30-minute phone shoot of the real candles** (each of the four on a shelf, on books, next to a plant or a tea cup, natural window light, unlit). Real photos avoid labeling worries, show the product buyers will actually receive, and match the personal, lifestyle feel of the owner's own best post. Until then, keep the AI photo labeled and use it sparingly in anything that sells (ads and the shop).
+
 
 ## What I need from the owner (business decisions I will not make)
 - **A holiday offer, if any.** Research suggests value-adds (gift with purchase, free gift wrap, tiered offers) protect brand value better than discounts. Prices stay as they are. Until you decide, no slideshow mentions an offer.
@@ -30,6 +50,7 @@ Every slideshow belongs to exactly one pillar so Gabby can compare them.
 - **Spending on ads.** Ad spend is real money. Nothing is spent. See Stony's plan.
 
 ## Getting results into the tracker without typing
+- **Reality check from the ChatGPT audit:** no analytics access, API, scheduler or automation exists yet, and none of the five new accounts has been created. Everything below is a plan.
 - **Possible:** whoever has access to the accounts' analytics (a person, or ChatGPT's agent logged in) can read views, likes, comments and shares and hand them back as a CSV in the tracker's format, which the tracker imports or pastes. TikTok's developer API (v2 "List Videos") can return views, likes, comments and shares for your own videos once an app is approved. Saves and link clicks may not be available that way, and orders come from Shopify (via the tagged links), not TikTok.
 - **Not verified:** I cannot see what your ChatGPT setup can access, and I could not confirm TikTok's exact API approval steps. Treat this as the plan, not a fact.
 - **Risk:** giving an AI agent a logged-in TikTok session can break platform rules or get an account restricted. Use official APIs where you can.

@@ -5,7 +5,9 @@
 - Roster is now 9 staff + owner: Bilal marketing lead, James content creation, Gabby analytics (tracker), Sam posting queue, Kian research, Liam catalog and pricing, Stony ads, Augustine (email, placeholder), Kaylee (creators and community, placeholder).
 - Research and plan: `research/` (competitor research, playbook v1). ChatGPT's audit is summarised in `docs/chatgpt-audit-summary.md`. Model tiers and multi-chat plan: `docs/models-and-chats.md`.
 - **Verified by ChatGPT's audit:** the five new accounts do NOT exist; no posting automation, scheduler or analytics access exists; nothing has been posted by an assistant. One real data point exists (owner's @matchastudy56 room-decor slideshow: 2,496 views, 202 likes, 50 saves, 4 comments).
-- Still open: account creation (owner), posting route, offer decision, photo provenance (camera vs AI), TikTok Shop (EIN), real analytics.
+- **Owner confirmed 2026-11-16: the main books-and-candle photo is AI-generated.** Label posts using it as AI-generated (check TikTok's current rule); real phone photos are recommended. Earlier lines in this file that call it an "original Meiya image" mean "the reference image", not a camera photo.
+- Still open: account creation (owner; ChatGPT asked), posting route, offer decision, TikTok Shop (EIN), real analytics, Shopify photo provenance.
+- Claude and ChatGPT coordinate through `inbox/` (see `inbox/README.md`).
 
 
 

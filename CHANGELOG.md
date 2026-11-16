@@ -1,5 +1,9 @@
 # Change log
 
+## Photo is AI-generated, and the inbox — 2026-11-16 (branch `claude/chatgpt-audit-update`, Claude)
+- Owner confirmed the main reference photo is AI-generated. Updated the app note, playbook (with a TikTok AI-label note and a real-photo shoot recommendation), audit summary, `CLAUDE_HANDOFF.md` and `AGENTS.md` (rules 11-12). Product claims must not go beyond what the real candle looks like.
+- New `inbox/` (README, `for-chatgpt.md`, `for-claude.md`): a shared message board so Claude and ChatGPT can pass messages through the repo with one-line prompts instead of long pastes. First message to ChatGPT asks for the account status and analytics. It needs to be on `main` for ChatGPT to read it.
+
 ## ChatGPT audit applied — 2026-11-16 (branch `claude/chatgpt-audit-update`, Claude)
 Files: `src/js/07-office.js`, `src/js/09-views.js`, `research/playbook-v1.md`, `docs/chatgpt-audit-summary.md` (new), `CLAUDE_HANDOFF.md`, `tests/office.test.cjs`, `meiya-office.html`.
 - Recorded ChatGPT's hand-off as `docs/chatgpt-audit-summary.md` (sanitized). Key corrections: the five new accounts do **not** exist; no automation or analytics access exists; photo provenance is unknown.

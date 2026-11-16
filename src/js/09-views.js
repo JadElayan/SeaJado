@@ -93,7 +93,7 @@ function slidesView(){
     info.append(mk('h4',null,'Caption'),mk('p','caption',s.caption));
     const row=mk('div','actions'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link');
     cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');row.append(cp,cl);
-    info.append(row,mk('p','small',s.note+' Website link only; no TikTok Shop tag. Visuals: the original Meiya photo, cropped, and typographic cards.'))}
+    info.append(row,mk('p','small',s.note+' Website link only; no TikTok Shop tag. Visuals: the Meiya reference photo, cropped (it is AI-generated, so label posts as AI-generated), and typographic cards.'))}
   function show(){const s=SHOWS[ci];count.textContent='Slide '+(si+1)+' of '+s.slides.length;renderSlide(g,s.slides[si],1080,1920);[...strip.children].forEach((b,i)=>{b.setAttribute('aria-current',i===si?'true':'false')});infoPanel();fit()}
   function build(){strip.replaceChildren();SHOWS[ci].slides.forEach((s,i)=>{const b=mk('button','thumb');b.setAttribute('aria-label','Go to slide '+(i+1));const t=mk('canvas');t.width=108;t.height=192;b.append(t);b.onclick=()=>{si=i;show()};strip.append(b);const draw=()=>renderSlide(t.getContext('2d'),s,108,192);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true})});show()}
   sel.onchange=()=>{ci=+sel.value;si=0;build()};

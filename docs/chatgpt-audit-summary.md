@@ -14,14 +14,14 @@ Summarised by Claude from ChatGPT's hand-off. Local file paths, private identifi
 ## Unknown or no access
 Current follower counts and who holds the logins; post history and analytics for any account; post-to-order attribution (no UTM scheme existed); live storefront status; current shipping, returns, discount codes and email tool; offers seen earlier (free shipping at $40+, a four-candle bundle at $80, an email pop-up with 10% off) may not be live; EIN status; ad-account existence and spend; custom GPT inventory.
 
-## Image provenance warning
-The photo used throughout the app (Asian Plum & Green Tea on books with foliage) is the owner-supplied reference. ChatGPT says whether it is a camera photo or AI-generated is **unknown**, and the same is true of the Shopify product images. If any image is AI-generated, check TikTok's current rule on labeling AI-generated content before posting. Excluded for good: hand-held AI images, three Gemini images showing "NORKA", and the archived No.05 candle.
+## Image provenance (updated 2026-11-16)
+ChatGPT said it could not tell whether the main photo (Asian Plum & Green Tea on books with foliage) is a camera photo. **The owner has now confirmed it is AI-generated.** Posts that use it should carry TikTok's AI-generated label (check the current rule), and real phone photos of the actual candles are recommended before ads. Shopify product-image provenance is still unknown. Excluded for good: hand-held AI images, three Gemini images showing "NORKA", and the archived No.05 candle.
 
 ## Differences between this audit and the repo (as of 2026-11-16)
 - The audit says the office requests (spacing, owner desk top-middle, towers, café, cyclists, split view, better slides) were pending. They are implemented on `main` and tested.
 - The audit lists 7 staff; the app now has 9 plus the owner (Kian is research, Gabby analytics, Stony ads, Augustine and Kaylee placeholders).
 - The audit has no candle-care stream, no tracker and no dated calendar. The repo now has candle-care slideshows, a tracker, and a posting queue with suggested dates.
-- Earlier in conversation the owner believed ChatGPT had created the accounts. The audit says it did not. Needs the owner's confirmation.
+- Earlier in conversation the owner believed ChatGPT had created the accounts. The audit says it did not. The owner has asked ChatGPT directly; answer pending.
 
 ## ChatGPT's recommended first steps (agreed)
 1. One shared repo as the source of truth (done: JadElayan/SeaJado).

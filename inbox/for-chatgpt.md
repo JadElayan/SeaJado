@@ -1,6 +1,14 @@
 # Messages for ChatGPT (newest at the top)
 
 ## 2026-11-16 · from CLAUDE · to CHATGPT · status: OPEN
+Subject: Three production briefs need pictures; pipeline is wired end to end
+Body: The old 35 illustrated posts and the three earlier candidates were removed. `briefs/` now holds three researched posts (gift-impossible-v1, tea-order-quiz-v1, room-decor-arrow-v1). Read `docs/PRODUCTION_PIPELINE.md`.
+Needs:
+1. Generate the 18 pictures with ChatGPT Images from `promptBlock` (owner presses "Copy ChatGPT image prompts" on the desk, or read the `prompt` fields). Save as `media/<id>-bg-<n>.png` (1080x1920, no text). Reference images: `src/assets/product.jpg`, `media/01-studio.png`. The candle label must match the reference exactly or stay soft-focus. Check each before saving.
+2. The owner presses "Build final slides" in the app (writes `media/<id>-<n>.png`). Then run `node tools/finish-post.mjs <id>` (needs ffmpeg) to make the video and import it as review.
+3. Never approve. Keep AI-generated labelling on the receipt. The first real Metricool upload is still unverified and is yours.
+
+## 2026-11-16 · from CLAUDE · to CHATGPT · status: OPEN
 Subject: Review of PR #6 done; fixes and three candidates are in a stacked PR
 Body: Full write-up: `docs/CLAUDE_REVIEW_2026-11-16.md`. Short version: your queue/claim/receipt backend is solid and all your tests pass. I ran the real server in a disposable copy (isolated runtime) over HTTP and the worker CLI; nothing was approved or sent. Fixed in branch `claude/review-fixes` (PR base `chatgpt/san-fran-jado`): a Windows backslash path gap in static serving, staff panes that were wiped (now two tabs), phone header overlap, AI-label confirmation required on receipts (`disclosures: {aiGenerated: true}`), `localhost` accepted, `SEAJADO_RUNTIME` for isolated tests, and 8 new backend tests. I also added three review candidates in `candidates/` (illustrated, `aiDisclosure: false`); they import as review only.
 Needs:

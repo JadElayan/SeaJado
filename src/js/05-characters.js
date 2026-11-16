@@ -40,12 +40,12 @@ function sprite(x,y,shirt,hair,ctx=c,scale=1,pose={}){
   f(1,0,14,5,hair);f(0,3,3,10,hair);f(13,3,3,10,hair);f(2,3,12,3,hair);f(3,6,3,1,hair);f(10,6,3,1,hair);f(4,1,5,1,look.highlight);f(1,12,2,1,look.highlight);f(13,12,2,1,look.highlight)}
  else{/* fringe: tufted peak on top, hair angling down to a small V gap, side locks over the ears */
   const sam=look.name==='Sam';
-  f(1,0,14,4,hair);f(0,3,3,8,hair);f(13,3,3,8,hair);
+  f(1,0,14,4,hair);if(sam){f(1,3,2,3,hair);f(13,3,2,3,hair)}else{f(0,3,3,8,hair);f(13,3,3,8,hair)}   /* Sam: sides trimmed short, ears showing */
   f(5,-1,6,2,hair);f(7,-2,3,1,hair);                 /* top tuft */
   f(2,3,12,2,hair);                                    /* brow-line fringe */
   f(2,5,5,1,hair);f(9,5,5,1,hair);                     /* V opening in the middle */
   f(2,6,3,1,hair);f(11,6,3,1,hair);
-  f(2,7,2,1,hair);f(12,7,2,1,hair);
+  if(!sam){f(2,7,2,1,hair);f(12,7,2,1,hair)}
   if(!sam){f(4,6,1,1,hair);f(11,6,1,1,hair);f(3,8,1,1,hair);f(12,8,1,1,hair)}
   f(7,2,3,1,look.highlight);f(4,1,3,1,look.highlight);f(9,0,3,1,look.highlight);f(6,4,2,1,look.highlight);f(10,3,2,1,look.highlight)}
  if(look.goatee){f(6,12,4,1,hair);f(7,13,2,2,hair)}

@@ -18,6 +18,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Production briefs, connected pipeline, flow lines, launchers — 2026-11-16 (branch `claude/production-briefs`, Claude)
+- Removed the 35 illustrated posts and the three earlier candidate videos. Three new researched briefs in `briefs/` (Gifting problem, Scent / tea quiz, Room decor arrow) with six TikTok-formatted slides, per-slide ChatGPT Images prompts, sources and measurement plan.
+- Slides are text overlays (safe zones) on ChatGPT-generated pictures; an "IMAGE PENDING" placeholder shows until `media/<id>-bg-<n>.png` exists. New `GET /api/briefs` and `POST /api/slides`; `tools/finish-post.mjs` makes the MP4 and imports it as review. `tools/bundle.*` generate `src/data/briefs.js`.
+- Desk: cards show the real stage, "Copy ChatGPT image prompts", "Build final slides". Opens on "In production" when nothing awaits review.
+- Office: green/gold handoff lines are always drawn (from the briefs when there is no server data), with a legend; click a line to open your desk.
+- Characters: Stony darker, Kaylee and Augustine black hair, Sam's hair sides trimmed.
+- Launchers `Start San Fran Jado.bat/.command`, README run instructions, `docs/PRODUCTION_PIPELINE.md`, worker prompt and inbox note.
+- Tests: 24 backend, full browser suite updated and passing. Not verified: a real Metricool/TikTok upload; the AI pictures do not exist until ChatGPT makes them.
+
 ## Claude review of PR #6 — 2026-11-16 (branch `claude/review-fixes`)
 See `docs/CLAUDE_REVIEW_2026-11-16.md`. Fixed: Windows path gap in static serving, staff panes wiped by the campaign override (now tabs), phone header overlap, AI-label confirmation on receipts, `localhost` accepted, honest button/alt wording; added `SEAJADO_RUNTIME`, `tests/server.test.mjs` (HTTP layer), three illustrated review candidates in `candidates/` and `tools/render-candidates.cjs`. Tests: 23 backend + 65 browser pass. Not verified: any real Metricool upload or TikTok publication.
 

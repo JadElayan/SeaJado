@@ -99,9 +99,25 @@ function textBlock(g,s,p,top=300){let y=top;g.textAlign='left';
   if(s.s){g.fillStyle=p.soft;g.font='400 42px '+SANS;y+=26;wrapLines(g,s.s,800).forEach(l=>{y+=56;g.fillText(l,100,y)})}
   return y}
 function ctaBar(g,p){g.textAlign='left';g.fillStyle=p.acc;rr(g,100,1380,520,92,46,p.acc);g.fillStyle='#fff';g.font='700 36px '+SANS;g.fillText(SITE,140,1440)}
+/* ---- generated-image slides: a background picture (made by ChatGPT) with the Meiya text on top ---- */
+const BG=new Map();
+function bgImage(url){let e=BG.get(url);if(!e){if(location.protocol==='file:'){e={img:null,state:'missing'};BG.set(url,e);return e}e={img:new Image(),state:'loading'};e.img.onload=()=>{e.state='ok';window.dispatchEvent(new Event('meiya-bg'))};e.img.onerror=()=>{e.state='missing'};e.img.src=url;BG.set(url,e)}return e}
+function renderBgSlide(g,s,img){const low=s.pos==='low';
+  if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
+    const gr=low?g.createLinearGradient(0,1560,0,820):g.createLinearGradient(0,0,0,980);gr.addColorStop(0,'rgba(12,14,12,'+(low?.66:.58)+')');gr.addColorStop(1,'rgba(12,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,820,1080,740);else g.fillRect(0,0,1080,980)}
+  else{const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#e7dfce');gr.addColorStop(1,'#cfc3ab');g.fillStyle=gr;g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(60,45,30,.28)';g.lineWidth=4;g.setLineDash([26,18]);g.strokeRect(70,70,940,1780);g.setLineDash([]);
+    g.textAlign='center';g.fillStyle='rgba(60,45,30,.55)';g.font='700 38px '+SANS;spaced(g,1,6);g.fillText('IMAGE PENDING',540,1000);spaced(g,0);g.font='400 32px '+SANS;g.fillText('ChatGPT makes this picture from the brief',540,1052)}
+  const ink=img?'#fff':'#2b2418';g.textAlign='left';if(img){g.shadowColor='rgba(0,0,0,.42)';g.shadowBlur=22}
+  let y=low?1120:290;
+  if(s.k){g.fillStyle=img?'#f6d9a8':'#8c2d1f';g.font='700 34px '+SANS;spaced(g,1,8);g.fillText(String(s.k).toUpperCase(),100,y);spaced(g,0);y+=46}
+  g.fillStyle=ink;const len=s.t.length,size=len>40?72:len>26?84:98;g.font='700 '+size+'px '+SERIF;wrapLines(g,s.t,840).forEach(l=>{y+=size*1.13;g.fillText(l,100,y)});
+  if(s.s){g.font='400 44px '+SANS;y+=24;wrapLines(g,s.s,800).forEach(l=>{y+=58;g.fillText(l,100,y)})}
+  g.shadowBlur=0;
+  if(s.cta){rr(g,100,1388,560,92,46,'rgba(255,255,255,.94)');g.fillStyle='#1d201e';g.font='700 38px '+SANS;g.fillText(SITE,140,1448)}}
 function renderSlide(g,s,cw,ch){
   g.save();g.scale(cw/1080,ch/1920);g.clearRect(0,0,1080,1920);
-  if(s.crop){ /* reference photo slide (AI-generated image: label posts as AI-generated) */
+  if(s.bgUrl!==undefined){const e=bgImage(s.bgUrl);renderBgSlide(g,s,e.state==='ok'?e.img:null)}
+  else if(s.crop){ /* reference photo slide (AI-generated image: label posts as AI-generated) */
     const [sx,sy,sw,sh]=CROPS[s.crop]||CROPS.full;
     if(photo.complete&&photo.naturalWidth)g.drawImage(photo,sx,sy,sw,sh,0,0,1080,1920);else{g.fillStyle='#d9d4c8';g.fillRect(0,0,1080,1920)}
     const low=s.crop==='books',gr=low?g.createLinearGradient(0,1750,0,800):g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(10,14,12,'+(low?.74:.6)+')');gr.addColorStop(1,'rgba(10,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,800,1080,1120);else g.fillRect(0,0,1080,1000);
@@ -120,4 +136,4 @@ function renderSlide(g,s,cw,ch){
     g.strokeStyle=p.soft;g.globalAlpha=.35;g.lineWidth=2;g.strokeRect(40,40,1000,1840);g.globalAlpha=1
   }
   g.restore()}
-const imgLabel=s=>s.crop?'photo:'+s.crop:'art:'+(s.art||'text');
+const imgLabel=s=>s.bgUrl!==undefined?'ai-photo':s.crop?'photo:'+s.crop:'art:'+(s.art||'text');

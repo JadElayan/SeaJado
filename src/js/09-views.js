@@ -140,6 +140,7 @@ const CSV_COLS=['id','date','show','pillar','account','hookType','hook','caption
 function toCSV(ps){return [CSV_COLS.join(',')].concat(ps.map(p=>CSV_COLS.map(c=>csvEsc(c==='images'?p.images.join('|'):p[c])).join(','))).join('\n')}
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function fromCSV(t){const rows=parseCSV(t).filter(r=>r.length>1);if(rows.length<2)return[];const h=rows[0];return rows.slice(1).map(r=>{const o={};h.forEach((c,i)=>o[c]=r[i]);o.images=(o.images||'').split('|').filter(Boolean);o.slideCount=+o.slideCount||o.images.length;MET.forEach(k=>o[k]=+o[k]||0);o.id=o.id||'p'+Math.random().toString(36).slice(2,8);return o}).filter(o=>o.show&&o.hook!=null)}
+const AI_PROMPT='You have access to the TikTok analytics for our Meiya Candle Studio accounts. Below is a CSV of our logged posts. For each row, find the matching TikTok post (by date, account and caption) and fill in the metric columns views, likes, comments, shares, saves, visits, clicks, orders and revenue using only numbers you can actually see. Leave a metric as 0 if you cannot see it. Do not guess, estimate or invent anything. Keep the id column and every other column exactly as it is. Reply with ONLY the CSV, including the header line.';
 function trackerView(){
   const root=mk('div','tracker');let posts=loadPosts(),dim='Pillar',kpi='Orders per 1k views';
   const top=mk('div','ttop'),tiles=mk('div','tiles');
@@ -159,9 +160,16 @@ function trackerView(){
   const logWrap=mk('div','tblwrap log');
   const io=mk('div','actions');const ex=mk('button',null,'Export CSV'),im=mk('button',null,'Import CSV'),file=mk('input'),ioStat=mk('span','small');file.type='file';file.accept='.csv,text/csv';file.hidden=true;
   ex.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([toCSV(posts)],{type:'text/csv'}));a.href=u;a.download='meiya-tracker.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);ioStat.textContent='Exported '+posts.length+' posts'};
-  im.onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;const add=fromCSV(await f.text()),have=new Set(posts.map(p=>p.id));let n=0;add.forEach(p=>{if(!have.has(p.id)){posts.push(p);n++}});savePosts(posts);ioStat.textContent='Imported '+n+' new posts';renderAll()};
+  im.onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;const[u,n]=merge(fromCSV(await f.text()));ioStat.textContent='Imported: '+n+' new, '+u+' updated';renderAll()};
   io.append(ex,im,file,ioStat);
-  root.append(top,ctrl,ins,insNote,addBox,logWrap,io);top.append(tiles);
+  const merge=add=>{const by=new Map(posts.map(p=>[p.id,p]));let u=0,n=0;add.forEach(p=>{const e=by.get(p.id);if(e){MET.forEach(k=>e[k]=p[k]);u++}else{posts.push(p);n++}});savePosts(posts);return[u,n]};
+  const aiBox=mk('details','addbox'),aiTa=mk('textarea'),aiStat=mk('span','small'),aiCopy=mk('button',null,'Copy request for ChatGPT'),aiGo=mk('button','prim','Import pasted CSV');
+  aiBox.append(mk('summary',null,'Get results from ChatGPT (no typing)'),mk('p','small','If ChatGPT already posts from the accounts, it can read each post’s numbers and reply with a CSV. Copy the request (it includes your logged posts), paste it into ChatGPT, then paste its reply here. Nothing is sent from this page. Check a few numbers against TikTok before trusting them.'));
+  aiTa.placeholder='Paste the CSV ChatGPT sends back, including the header line';aiTa.setAttribute('aria-label','Pasted CSV');
+  aiCopy.onclick=()=>copyText(AI_PROMPT+'\n\n'+toCSV(posts),aiStat,'Copied. Paste it into ChatGPT.');
+  aiGo.onclick=()=>{const add=fromCSV(aiTa.value);if(!add.length){aiStat.textContent='No rows found. Paste the CSV including its header line.';return}const[u,n]=merge(add);aiStat.textContent='Updated '+u+' posts, added '+n+'.';aiTa.value='';renderAll()};
+  const aiRow=mk('div','arow');aiRow.append(aiCopy,aiGo,aiStat);aiBox.append(aiRow,aiTa);
+  root.append(top,ctrl,ins,insNote,addBox,aiBox,logWrap,io);top.append(tiles);
   function renderTiles(){const a=sumMet(posts);tiles.replaceChildren();[['Posts logged',a.n],['Views',a.views],['Link clicks',a.clicks],['Orders',a.orders],['Revenue',a.revenue?'$'+a.revenue:'0']].forEach(([k,v])=>{const t=mk('div','tile');t.append(mk('b',null,String(v)),mk('span',null,k));tiles.append(t)})}
   function renderIns(){ins.replaceChildren();const overall=sumMet(posts),ov=KPIS[kpi](overall);
     if(!posts.length){ins.append(mk('p','empty','No posts logged yet. Log a post, add its results, and this table shows what to do more of. Nothing is invented: it stays empty until you enter data.'));insNote.textContent='Rule: a group needs 3+ posts and 1,000+ views before it gets a verdict.';return}
@@ -182,7 +190,7 @@ function trackerView(){
 /* ---- Sam: posting queue (a checklist; this app never posts) ---- */
 const QKEY='meiya-queue-v1';
 function queueView(){const root=mk('div','queue'),q=lsGet(QKEY,{});
-  const intro=mk('p','small','This is a checklist. Nothing here posts anything: you post by hand, then tick it. Ticking logs the post for Gabby’s tracker. No accounts are connected yet.');root.append(intro);
+  const intro=mk('p','small','This is a checklist. Nothing here posts anything: you (or ChatGPT) post, then you tick it. Ticking logs the post for Gabby’s tracker. If ChatGPT already created the accounts, send me the handles so this queue can use them.');root.append(intro);
   const order=['Gifting','Scent / tea','Candle care','Spaces','Studio / art'],used={},list=SHOWS.slice().sort((a,b)=>order.indexOf(a.pillar)-order.indexOf(b.pillar));
   const start=new Date(Date.UTC(2026,10,17));
   list.forEach(s=>{const n=used[s.account]=(used[s.account]||0);used[s.account]++;const d=new Date(start.getTime()+n*86400000).toISOString().slice(0,10);

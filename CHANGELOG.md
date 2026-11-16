@@ -1,5 +1,21 @@
 # Change log
 
+## World, weather, file split and tracker import — 2026-11-16 (branch `claude/office-redesign`, Claude)
+Files: `src/` (new, split app), `tools/bundle.py`, `meiya-office.html` (now generated), `research/*`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`.
+
+- **File split:** the app now lives in `src/` (`index.html`, `styles.css`, `js/01-core … 10-nav`, `data/`). Edit `src/`, then run `python3 tools/bundle.py` to rebuild the single double-click file `meiya-office.html`. `src/index.html` also opens directly. Plain scripts (no modules), so both work from a local file. This is the groundwork for several chats working in parallel on different files (see `docs/models-and-chats.md`); not started yet.
+- **Names:** email and retention is **Augustine** (goes by "Agu"); creators and community is **Kaylee**. Both are still placeholders.
+- **Weather (`03-weather.js`):** day, overcast, rain, night. Auto follows the real clock (night after about 7:30 pm, a rain shower roughly one 20-minute block in five); the "Weather" button forces one and remembers it. Lit windows, street-lamp glow, moon and stars, rain streaks and puddle ripples in the city, and the weather shows through the office and café windows.
+- **Office life:** staff leave their desks every so often (never more than two at once) to get coffee, chat or report to your desk, with a walking step, blinking, and a mug in hand. Every desk has a mug with steam and a personal prop (sticky notes, headphones, bar chart, calendar, magnifier, candle, ad sign, envelope, gift box). Posters ("Invest in yourself", "Test. Learn. Repeat."), a coffee corner, a candle display shelf and a flickering candle on your desk.
+- **Matcha café interior (the bigger map):** click the café in the city. Decor only; nothing is sold or connected. Menu board, barista, tables with candles, string lights.
+- **Dialogue box:** Stardew-style guide dialogue with typewriter text (instant with reduced motion), plain flat panel with no wooden frame. Header shows the real clock and weather.
+- **Tracker:** "Get results from ChatGPT (no typing)": copies a request that includes your logged posts, and imports the CSV ChatGPT replies with (updates existing rows by id). The tracker never reads TikTok itself.
+- **Research:** Salt & Stone sells candles too (corrected); added Diptyque; **Song Chao could not be found**, so it is not researched (needs spelling or link). Notes on getting metrics via API added to the playbook.
+- **Left out on purpose:** mini-game and seasonal events (owner asked to wait).
+- **Tests:** 57 checks in real Chromium, all pass, including weather modes, café, walkers, paste import, tracker verdict logic, persistence, CSV, slides, mobile.
+
+**Not done / blockers:** accounts the owner says ChatGPT created are unverified here (need handles). No competitor post or ad viewed directly. No ad account, Shopify or TikTok connection. Song Chao unresearched.
+
 ## Research, new roster and tracker — 2026-11-16 (branch `claude/office-redesign`, Claude)
 Files: `meiya-office.html`, `research/2026-11-16-competitor-research.md`, `research/playbook-v1.md`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`, `CHANGELOG.md`.
 

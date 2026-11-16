@@ -16,7 +16,13 @@ open(os.path.join(root, 'src/data/drafts.js'), 'w', encoding='utf8').write('wind
 photo = base64.b64encode(open(os.path.join(root, 'src/assets/product.jpg'), 'rb').read()).decode()
 open(os.path.join(root, 'src/data/photo.js'), 'w', encoding='utf8').write("window.MEIYA_PHOTO='data:image/jpeg;base64," + photo + "';\n")
 
-html = rd('src/index.html')
+# keep the <script> list in src/index.html in sync with the files in src/js
+import glob
+idx = rd('src/index.html')
+tags = ''.join('<script src="%s"></script>\n' % p for p in ['data/photo.js', 'data/drafts.js'] + sorted('js/' + os.path.basename(f) for f in glob.glob(os.path.join(root, 'src/js/*.js'))))
+idx = re.sub(r'(<script src="[^"]+"></script>\n)+', lambda m: tags, idx, count=1)
+open(os.path.join(root, 'src/index.html'), 'w', encoding='utf8').write(idx)
+html = idx
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: '<style>\n' + rd('src', m.group(1)) + '</style>', html)
 html = re.sub(r'<script src="([^"]+)"></script>', lambda m: '<script>\n' + rd('src', m.group(1)).replace('</script', '<\\/script') + '</script>', html)
 out = os.path.join(root, 'meiya-office.html')

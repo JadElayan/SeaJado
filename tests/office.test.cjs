@@ -8,9 +8,19 @@ const b=await chromium.launch();const res=[];const ok=(n,v,x='')=>res.push((v?'P
 let ctx=await b.newContext({viewport:{width:1440,height:810},acceptDownloads:true});let p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.goto(F);await p.waitForTimeout(500);
-await p.click('button[aria-label="Matcha café"]');ok('cafe msg',/Matcha/.test(await p.textContent('#sceneMsg')));
+// weather: every mode applies, and the choice is remembered
+for(const [m,k,v] of [['night','night',1],['rain','rain',1],['overcast','cloud',1],['day','night',0]]){await p.evaluate(m=>window.meiya.setWeather(m),m);ok('weather '+m,(await p.evaluate(()=>window.meiya.weather))[k]===v)}
+ok('weather choice saved',(await p.evaluate(()=>localStorage.getItem('meiya-weather-v1')))==='day');
+await p.click('#wxToggle');ok('weather button cycles',/Overcast/.test(await p.textContent('#wxToggle')));await p.evaluate(()=>window.meiya.setWeather('day'));
+// cafe interior and back
+await p.click('button[aria-label="Enter the matcha café"]');await p.waitForTimeout(700);ok('cafe opens',(await p.evaluate(()=>window.meiya.scene))==='cafe');
+await p.click('button[aria-label="Talk to the barista"]');await p.waitForTimeout(900);ok('barista speaks',/Barista/.test(await p.textContent('#dlgSr')));
+await p.keyboard.press('Escape');await p.waitForTimeout(300);ok('cafe esc to city',(await p.evaluate(()=>window.meiya.scene))==='city');
 await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(800);
 const names=['Bilal','James','Gabby','Sam','Kian','Liam','Stony','Augustine','Kaylee'];
+// staff wander: someone leaves their desk within 30s, never more than 2 at once, always inside the room
+await p.waitForFunction(()=>walkers.some(w=>w.mode!=='seat'),null,{timeout:30000});ok('staff walk around',true);
+const w0=await p.evaluate(()=>({n:walkers.filter(w=>w.mode!=='seat').length,inside:walkers.every(w=>w.at.x>8&&w.at.x<632&&w.at.y>60&&w.at.y<350)}));ok('walkers: max 2 and inside room',w0.n<=2&&w0.inside,JSON.stringify(w0));
 ok('9 desks + owner reachable',await p.locator('#hotspots button[aria-label^="Visit"]').count()===9&&await p.locator('#hotspots button[aria-label^="Open your desk"]').count()===1);
 for(const n of names){
   await p.click(`button[aria-label^="Visit ${n}"]`);await p.waitForTimeout(650);
@@ -51,6 +61,12 @@ await p.click('button:has-text("Hook length")');ok('dimension switch',/Medium|Sh
 await p.selectOption('.tctrl select','Saves per 1k views');ok('kpi switch',/Overall saves per 1k views/.test(await p.textContent('.tracker')));
 const [csv]=await Promise.all([p.waitForEvent('download'),p.click('text=Export CSV')]);const csvPath=path.join(SH,'t.csv');await csv.saveAs(csvPath);
 const csvText=fs.readFileSync(csvPath,'utf8');ok('csv export',(csvText.match(/^p[0-9a-z]+,/gm)||[]).length===6&&/^id,date,show,pillar/.test(csvText));
+// ChatGPT round trip: paste a CSV with filled-in numbers and the existing rows update
+await p.click('summary:has-text("Get results from ChatGPT")');
+const pasted=await p.evaluate(()=>{const ps=loadPosts();ps.forEach(q=>{q.views=5000;q.saves=50});return toCSV(ps)});
+await p.fill('textarea[aria-label="Pasted CSV"]',pasted);await p.click('text=Import pasted CSV');await p.waitForTimeout(150);
+ok('paste import updates rows',/Updated 6 posts, added 0/.test(await p.textContent('.tracker')),(await p.textContent('.tracker')).match(/Updated[^.]*\./)?.[0]);
+ok('views updated to 30000',(await p.evaluate(()=>loadPosts().reduce((a,q)=>a+q.views,0)))===30000);
 await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(700);await p.click('button[aria-label^="Visit Gabby"]');await p.waitForTimeout(600);
 ok('tracker persists after reload',(await p.locator('.log tr').count())===7);
 await p.keyboard.press('Escape');

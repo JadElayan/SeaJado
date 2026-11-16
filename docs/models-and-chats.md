@@ -33,5 +33,5 @@ The repo is the shared memory. Chats do not see each other, so every chat reads 
   4. Ads, email and community plans: write only `docs/` or `plans/`.
   5. World art: writes only the scene drawing code.
 - **Rules:** one chat per file at a time, one branch per chat (`claude/<job>`), never push to `main`, never commit keys or private business records.
-- **Prerequisite:** `meiya-office.html` is one big file, so two chats editing it will collide. Before running several chats, split it into `index.html`, `world.js`, `views.js`, `data.js` and `styles.css`. Until then run one chat at a time on the HTML and use extra chats only for `research/` and `docs/`.
+- **Prerequisite (done):** `meiya-office.html` used to be one big file, so two chats editing it would collide. The app is now split into `src/js/*` (01-core, 02-helpers, 03-weather, 04/05 characters, 06-city, 07-office, 08-cafe, 09-views, 10-nav) plus `src/styles.css`, so different chats can own different files. After any change run `python3 tools/bundle.py`. Still avoid two chats editing the same file.
 - **Cost:** every chat draws on your plan's usage limit. Two or three at once is plenty.

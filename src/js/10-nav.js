@@ -2,9 +2,15 @@
 /* ---------- NAVIGATION, HUD, SPLIT VIEW ---------- */
 const hs=el('hotspots'),msg=el('sceneMsg'),pcWrap=el('portraitWrap');
 function hotspot(label,x,y,w,h,fn,tip){const b=document.createElement('button');b.setAttribute('aria-label',label);b.dataset.label=tip||label;b.style.cssText='left:'+x/6.4+'%;top:'+y/3.6+'%;width:'+w/6.4+'%;height:'+h/3.6+'%';if(y<60)b.classList.add('low');b.onclick=fn;hs.append(b);return b}
-function say(t){msg.textContent=t}
+let typeTimer=null;
+function say(t){clearInterval(typeTimer);const out=el('dlgText');el('dlgSr').textContent=t;if(reducedMQ.matches||motionPaused){out.textContent=t;return}out.textContent='';let i=0;typeTimer=setInterval(()=>{i+=2;out.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typeTimer)},22)}
+(function guideFace(){const g=el('dlgFace').getContext('2d');g.imageSmoothingEnabled=false;const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  R(0,0,32,32,'#e9dfc2');R(7,14,18,15,'#2f2326');R(8,15,16,13,'#efe6d0');R(8,15,16,2,'#fff');R(11,19,10,6,'#c9372f');R(14,11,4,4,'#2f2326');R(15,12,2,3,'#555');R(13,3,6,8,'#ffb347');R(14,5,4,6,'#ffd45a');R(15,2,2,3,'#ff9a3c')})();
+const WXLABEL={auto:'Auto',day:'Clear',overcast:'Overcast',rain:'Rain',night:'Night'};
+function updateClock(){const d=new Date();let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0'),ap=h>=12?'PM':'AM';h=h%12||12;el('clock').textContent='MEIYA HQ · '+h+':'+m+' '+ap+' · '+wxLabel();el('wxToggle').textContent='Weather: '+WXLABEL[WX.mode]}
+function setWeather(m){WX.mode=m;try{localStorage.setItem('meiya-weather-v1',m)}catch{}wxStep(0,true);updateClock();renderScene()}
 function chip(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;el('roster').append(b);return b}
-function renderScene(){if(scene==='city')drawCity(motionTime);else if(scene==='office')drawOffice(motionTime)}
+function renderScene(){if(scene==='city')drawCity(motionTime);else if(scene==='office')drawOffice(motionTime);else if(scene==='cafe')drawCafe(motionTime)}
 function nav(){
   const inProfile=scene==='profile';
   el('stage').hidden=inProfile;el('profile').style.display=inProfile?'flex':'none';
@@ -14,11 +20,17 @@ function nav(){
   if(scene==='city'){
     say('Welcome to Seajado. Click the MEIYA tower.');
     hotspot('Enter Meiya HQ',246,22,148,266,enterOffice,'Enter MEIYA HQ');
-    hotspot('Matcha café',396,238,84,50,()=>say('Matcha café · a little corner of the street. Nothing to connect here.'),'Matcha café');
+    hotspot('Enter the matcha café',396,238,84,50,enterCafe,'Matcha café');
     hotspot('Future building · no project connected',118,60,94,228,()=>say('Future building · no project connected yet.'),'Future project');
     hotspot('Future building · no project connected',440,50,96,190,()=>say('Future building · no project connected yet.'),'Future project');
     hotspot('Future building · no project connected',20,160,76,128,()=>say('Future building · no project connected yet.'),'Future project');
-    chip('Enter Meiya',enterOffice);
+    chip('Enter Meiya',enterOffice);chip('Matcha café',enterCafe);
+  }else if(scene==='cafe'){
+    say('Matcha café. Just for atmosphere: nothing is sold or connected here.');
+    hotspot('Talk to the barista',300,100,46,52,()=>say('Barista: “Welcome! The menu is just decoration. The real candles are back at HQ.”'),'Barista');
+    hotspot('Menu board',262,14,116,80,()=>say('Menu: matcha, latte, iced, hojicha, tea. Decor only.'),'Menu');
+    hotspot('Back to the street',550,290,68,70,()=>{scene='city';push();nav()},'Back to the street');
+    chip('Back to the street',()=>{scene='city';push();nav()});
   }else if(scene==='office'){
     say('Click a teammate or your desk. Esc goes back.');
     hotspot('Open your desk and campaign overview',256,26,128,76,()=>visit(OWNER),'Your desk');
@@ -30,9 +42,10 @@ function nav(){
 }
 function zoomTo(x,y,done){if(transitioning)return;if(reducedMQ.matches||motionPaused){done();return}transitioning=true;const cam=el('camera');cam.style.transformOrigin=x+'% '+y+'%';cam.classList.add('zoom');setTimeout(()=>{cam.classList.remove('zoom');cam.style.transformOrigin='center';transitioning=false;done()},480)}
 function push(){try{history.pushState({scene,selected},'')}catch{}}
+function enterCafe(){zoomTo(68,73,()=>{scene='cafe';push();nav();el('goBack').focus({preventScroll:true})})}
 function enterOffice(){zoomTo(50,55,()=>{scene='office';push();nav();el('goBack').focus({preventScroll:true})})}
 function visit(i){selected=i;const d=i===OWNER?{x:262,y:60}:desks[i];zoomTo((d.x+40)/6.4,(d.y+20)/3.6,()=>{scene='profile';push();nav();profile(i)})}
-function back(){if(scene==='profile')scene='office';else if(scene==='office')scene='city';else return;push();nav()}
+function back(){if(scene==='profile')scene='office';else if(scene==='office'||scene==='cafe')scene='city';else return;push();nav()}
 el('goBack').onclick=back;el('goCity').onclick=()=>{scene='city';push();nav()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){back()}});
 addEventListener('popstate',e=>{const s=e.state&&e.state.scene;if(s){scene=s;selected=e.state.selected||0;nav();if(scene==='profile')profile(selected)}else{scene='city';nav()}});
@@ -47,7 +60,7 @@ function profile(i){
   const h=mk('h2'),role=mk('div','role'),badge=mk('span','badge');h.id='npcName';meta.append(h,role,badge);who.append(meta);lb.append(who);
   setTab('work');
   if(i<OWNER){
-    const t=team[i];sprite(4,-8,t.shirt,t.hair,pctx,3);h.textContent=t.name;role.textContent=t.role;badge.textContent=t.badge;
+    const t=team[i];sprite(4,-8,t.shirt,t.hair,pctx,3);h.textContent=t.name;role.textContent=t.role+(t.nick?' · goes by “'+t.nick+'”':'');badge.textContent=t.badge;
     el('leftTitle').textContent=t.name+' · '+t.role;
     const dl=mk('dl');[['Now',t.now],['Next',t.next],['Best model for this job',t.model]].forEach(([k,v])=>{dl.append(mk('dt',null,k),mk('dd',null,v))});lb.append(dl);
     if(t.plan.length){lb.append(mk('h3',null,'Plan'));const ul=mk('ul','plan');t.plan.forEach(p=>ul.append(mk('li',null,p)));lb.append(ul)}
@@ -71,12 +84,13 @@ function profile(i){
 
 /* motion */
 let last=0;
-function frame(ts){if(!motionPaused&&(scene==='city'||scene==='office')&&!transitioning&&ts-last>66){motionTime+=ts-last>200?66:ts-last;last=ts;renderScene()}else if(ts-last>200)last=ts;requestAnimationFrame(frame)}
+function frame(ts){if(!motionPaused&&(scene==='city'||scene==='office'||scene==='cafe')&&!transitioning&&ts-last>66){const dt=ts-last>200?66:ts-last;motionTime+=dt;last=ts;wxStep(dt);renderScene()}else if(ts-last>200)last=ts;requestAnimationFrame(frame)}
 function setMotion(on){motionPaused=!on;const b=el('motionToggle');b.textContent=on?'Motion on':'Motion off';b.setAttribute('aria-pressed',String(on));renderScene()}
 el('motionToggle').onclick=()=>setMotion(motionPaused);
 reducedMQ.addEventListener?.('change',e=>{if(e.matches)setMotion(false)});
-buildCity();buildOffice();
+buildCity();buildOffice();buildCafe();wxStep(0,true);updateClock();setInterval(updateClock,20000);
+el('wxToggle').onclick=()=>setWeather(WX_MODES[(WX_MODES.indexOf(WX.mode)+1)%WX_MODES.length]);
 setMotion(!motionPaused);
 try{history.replaceState({scene:'city',selected:0},'')}catch{}
 nav();requestAnimationFrame(frame);
-window.meiya={get scene(){return scene},setMotion};
+window.meiya={get scene(){return scene},setMotion,setWeather,get weather(){return {...WX}}};

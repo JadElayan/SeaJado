@@ -1,6 +1,6 @@
 'use strict';
 /* Chunky "village" style sprites: big head, dark outline, small body. Original art, drawn procedurally. */
-function sprite(x,y,shirt,hair,ctx=c,scale=1){
+function sprite(x,y,shirt,hair,ctx=c,scale=1,pose={}){
  const look=characterLooks[shirt]||{skin:'#e3b794',shade:'#c98e76',hair,height:40,highlight:'#79604b',style:'short'};hair=look.hair;
  const T=Math.round(32+(look.height-40)*.55),top=y+(40-T)*scale,OL='#2f2326';
  const ox=x+4*scale,R=[];/* fill rects [dx,dy,w,h,col] */
@@ -8,7 +8,8 @@ function sprite(x,y,shirt,hair,ctx=c,scale=1){
  const dark=(col,k=.78)=>{const n=parseInt(col.slice(1),16);return'rgb('+[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*k))+')'};
  const pants=look.name==='Bilal'?'#2e3744':'#3d4a5e',shoe='#352a28',legTop=T-9;
  /* legs + shoes */
- f(4,legTop,3,T-legTop-2,pants);f(9,legTop,3,T-legTop-2,pants);f(3,T-3,5,3,shoe);f(8,T-3,5,3,shoe);f(4,T-3,3,1,'#5b4a45');f(9,T-3,3,1,'#5b4a45');
+ const lL=pose.leg===1?2:0,lR=pose.leg===2?2:0;/* a lifted foot gives a walking step */
+ f(4,legTop,3,T-legTop-2-lL,pants);f(9,legTop,3,T-legTop-2-lR,pants);f(3,T-3-lL,5,3,shoe);f(8,T-3-lR,5,3,shoe);f(4,T-3-lL,3,1,'#5b4a45');f(9,T-3-lR,3,1,'#5b4a45');
  /* torso + arms */
  const ty=14,th=legTop-ty+1;
  f(3,ty,10,th,shirt);f(3,ty,10,2,dark(shirt,.88));f(10,ty+2,3,th-2,dark(shirt,.84));f(2,ty+1,2,th-2,shirt);f(12,ty+1,2,th-2,dark(shirt,.84));
@@ -49,12 +50,13 @@ function sprite(x,y,shirt,hair,ctx=c,scale=1){
   f(7,2,3,1,look.highlight);f(4,1,3,1,look.highlight);f(9,0,3,1,look.highlight);f(6,4,2,1,look.highlight);f(10,3,2,1,look.highlight)}
  if(look.goatee){f(6,12,4,1,hair);f(7,13,2,2,hair)}
  /* face */
- const ey=look.goatee?7:8,face=[[4,ey,2,3,'#2a1f2c'],[10,ey,2,3,'#2a1f2c'],[4,ey,1,1,'#ffffff'],[10,ey,1,1,'#ffffff']].concat(look.goatee?[]:[[3,11,2,1,'#e49b94'],[11,11,2,1,'#e49b94'],[7,11,2,1,'#a5584f']]);
+ const ey=look.goatee?7:8,face=(pose.blink?[[4,ey+1,2,1,'#2a1f2c'],[10,ey+1,2,1,'#2a1f2c']]:[[4,ey,2,3,'#2a1f2c'],[10,ey,2,3,'#2a1f2c'],[4,ey,1,1,'#ffffff'],[10,ey,1,1,'#ffffff']]).concat(look.goatee?[]:[[3,11,2,1,'#e49b94'],[11,11,2,1,'#e49b94'],[7,11,2,1,'#a5584f']]);
  /* outline pass, then fills, then face */
  const sil=R.map(([dx,dy,w,h])=>[dx-1,dy-1,w+2,h+2]);
  [[0,T,16,1,'rgba(0,0,0,.18)']].forEach(([dx,dy,w,h,col])=>r(ox+dx*scale,top+dy*scale+scale,w*scale,h*scale,col,ctx));
  sil.forEach(([dx,dy,w,h])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,OL,ctx));
  R.forEach(([dx,dy,w,h,col])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,col,ctx));
  if(look.goatee){face.push([3,10,1,1,'#e49b94'],[12,10,1,1,'#e49b94'],[5,10,6,1,hair],[7,11,2,1,'#a5584f'])}
+ if(pose.mug){const hy=ty+th-3;r(ox+13*scale,top+hy*scale,4*scale,4*scale,OL,ctx);r(ox+14*scale,top+(hy+1)*scale,2*scale,2*scale,'#f6efe0',ctx);r(ox+14*scale,top+(hy+1)*scale,2*scale,1*scale,'#7a5a3c',ctx)}
  face.forEach(([dx,dy,w,h,col])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,col,ctx));
 }

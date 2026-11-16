@@ -5,6 +5,7 @@ button,select,textarea{font:inherit}
 #game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#5c9ed4,#fbe3b8)}
 body[data-scene=office] #game{background:#4a3d34}
 body[data-scene=profile] #game{background:#182d3b}
+body[data-scene=cafe] #game{background:#6f9d52}
 #stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #stage[hidden]{display:none}
 #camera{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;transform-origin:center;transition:transform .48s cubic-bezier(.2,.7,.2,1),filter .48s}
@@ -29,7 +30,10 @@ button{border-radius:0;border:2px solid #657b7c;background:#e6dab5;color:#243b44
 button:hover{background:#fff0c7}
 button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffdd79;outline-offset:2px}
 button[hidden]{display:none}
-#sceneMsg{position:fixed;left:14px;bottom:14px;z-index:4;max-width:min(520px,calc(100vw - 28px));background:#193f46ee;color:#f5edcf;border:2px solid #a1bfab;box-shadow:3px 3px 0 #0c1d2a;padding:9px 12px;margin:0;font-size:13px}
+#sceneMsg{position:fixed;left:14px;bottom:8px;z-index:4;display:flex;gap:10px;align-items:center;max-width:min(560px,calc(100vw - 28px));min-height:46px;background:#fbf3da;color:#2b3a36;border:3px solid #2f3b46;box-shadow:3px 3px 0 #0c1d2a;padding:4px 14px 4px 5px;margin:0;font-size:13px;line-height:1.35}
+#dlgFace{width:36px;height:36px;flex:none;image-rendering:pixelated;background:#e9dfc2;border:2px solid #2f3b46}
+.dlgBody{display:flex;flex-direction:column;min-width:0}.dlgBody b{font-size:10px;letter-spacing:.14em;color:#c43d36}#dlgText{min-height:1.35em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #sceneMsg[hidden]{display:none}
 #roster{position:fixed;right:14px;bottom:12px;z-index:4;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:min(820px,calc(100vw - 28px))}
 #roster button{font-size:12px;padding:3px 7px;box-shadow:1px 1px 0 #10202c}

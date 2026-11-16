@@ -36,7 +36,7 @@ Claude ↔ ChatGPT: repository inbox files, asynchronously when an assistant run
 1. Resolve an authorized website-to-Metricool route that works on the owner's plan. A chat connector alone is insufficient. Do not bypass the plan or credential boundary.
 2. Implement and test real media upload, AI/brand disclosures, publishing result polling, and external usage reconciliation. Test with exactly the reviewed account/content.
 3. Add authenticated campaign import/revision, durable analytics ingest and actual runner telemetry before claiming ongoing autonomous handoffs. Current seed imports one completed creative; it is not an automated content factory.
-4. Update the existing Codex preparation automation to read this schema, prepare at most 20 monthly posting slots for @matchastudy56 and report blockers. It should not claim a website approval has reached Metricool.
+4. The existing Codex preparation automation was successfully updated to read this schema and PR #5, prepare at most 20 unique monthly posting slots for @matchastudy56, and report blockers. It remains ACTIVE at 6 p.m. Pacific and does not claim a website approval has reached Metricool. No unattended run of this revised prompt has been verified.
 
 ## Validation
 `node --test tests/workflow.test.mjs`: six passed. Tests use explicit fakes, covering absent adapter, concurrency/idempotence, scheduled vs published, uncertain writes, revision/quality/cap checks, persisted feedback.

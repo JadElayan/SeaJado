@@ -4,7 +4,7 @@ Shared by every AI assistant working in this repo. Claude reads `CLAUDE.md`, whi
 
 1. Read `CLAUDE_HANDOFF.md` and `CHANGELOG.md` before editing. Use repo files as shared state, not chat memory.
 2. Work on your own branch: `claude/<topic>` or `chatgpt/<topic>`. Never push to `main` directly; open a pull request.
-3. One owner per file at a time, especially `meiya-office.html` (large, mostly embedded data). Say in `CHANGELOG.md` which files you touched.
+3. The app source is in `src/` (split into small files). Edit `src/`, then run `python3 tools/bundle.py` to rebuild the single-file `meiya-office.html`. One owner per file at a time. Say in `CHANGELOG.md` which files you touched.
 4. Do not dump or search-and-replace inside base64 payloads. Look at bounded line ranges.
 5. Never commit credentials, API keys, EIN/SSN, addresses, formation PDFs or other private business records. See `.gitignore`.
 6. Brand is spelled MEIYA / Meiya. City is Seajado.

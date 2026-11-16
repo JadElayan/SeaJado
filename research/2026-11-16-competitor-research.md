@@ -18,11 +18,12 @@ Prepared by Kian (research intern). First pass, done by web search on 2026-11-16
 - **Ads.** Their TikTok ads are tracked on [AdLibrary](https://adlibrary.com/brands/boy-smells-tiktok-ads), but the creatives are paywalled; I could not see them.
 - **Takeaway for Meiya:** a strong, consistent point of view and lots of creator content. Don't dilute the identity.
 
-### Salt & Stone
-- **Caveat: this is mainly a body-care brand (deodorant, body wash), not a candle brand, per the sources found.** If you meant a different "Salt and Stone"-style candle brand, tell me.
+### Salt & Stone (body care and candles)
+- **Sells both**, per the owner. A fashion retailer lists several of its candles as best sellers at about $49 (Saffron & Cedar, Santal & Vetiver, Bergamot & Hinoki). [Reported — [Revolve](https://www.revolve.com/content/best-sellers/e130db3)]
+- **But its social story is mostly body care.** An October 2026 social index counts 174 TikTok videos about the brand, 3.4% sponsored, mostly body care. I found no candle-specific campaign. [Reported — [Syncly](https://syncly.app/social-index/brands/salt-and-stone-2026-10)]
 - **TikTok-led creator seeding.** Of about 4.9k sponsored posts analysed, 65% were on TikTok and 33.7% on Instagram, and 62.5% of partnerships were with creators averaging under 1K views, which suggests gifting/affiliate with small creators. [Reported — [Modash](https://www.modash.io/breakdowns/salt-and-stone-influencer-marketing-strategy)]
 - **Organic discovery first.** One breakdown says TikTok creators found the brand before a program was built around it. [Vendor — [OptiMonk](https://www.optimonk.com/saltandstone-marketing-breakdown)]
-- **Takeaway:** gifting to many very small creators is a cheap, repeatable play.
+- **Takeaway:** gifting to many very small creators is a cheap, repeatable play, and the candle line can ride on a body-care audience.
 
 ### Le Labo
 - **Restrained digital voice**, relies on community proof and strong visual codes (minimal labels). [Opinion — [Latterly](https://www.latterly.org/le-labo-marketing-strategy/); I only saw the search summary]
@@ -48,6 +49,14 @@ Prepared by Kian (research intern). First pass, done by web search on 2026-11-16
 ### Brooklyn Candle Studio
 - **Place-based "Escapist" collection**; paid activity described as Meta, not TikTok. No TikTok strategy found. [Vendor — [AdLibrary](https://adlibrary.com/brands/brooklyn-candle-studio?geo=US)]
 
+### Diptyque
+- **Instagram is the main owned channel**: collection launches, seasonal storytelling, behind-the-scenes making; paid social is limited and editorial, with artist collaborations for limited drops. [Vendor/Opinion — [Latterly](https://www.latterly.org/diptyque-marketing-strategy/), [AdLibrary](https://adlibrary.com/brands/diptyque)]
+- **A Valentine's candle set was reported as viral on TikTok** (I only saw the headline). [Unverified — [AOL](https://www.aol.com/lifestyle/diptyques-valentines-day-candle-set-164100012.html)]
+- **Takeaway:** art-directed, unhurried visuals and seasonal gift sets. Meiya's illustrated label fits this lane.
+
+### Song Chao (Chinese home-fragrance / diffuser / car-scent brand)
+- **Not found.** Searches in English and Chinese returned nothing about a brand by this name, so I have **not** researched it and will not guess. Please send the exact spelling, the Chinese name, or a link. Related context: Chinese home-fragrance brands such as To Summer, Scent Library and Scentooze are described as building niche products around cultural themes and "emotional consumption". [Reported — [Equal Ocean](https://equalocean.com/analysis/2022041717337-chinas-multi-billion-dollar-fragrances-market-center-home-applications)]
+
 ### Others (lower confidence)
 - **Voluspa "5.7M TikTok views":** one blog, unsourced stats. [Unverified — [Osmoz](https://www.osmoz.fr/en/?p=14158)] Do not rely on it.
 - **NaturalAnnie Essentials:** "5.5x conversions", up to 75 videos a month, self-reported in a video-tool vendor case study. [Vendor — [Vimeo](https://vimeo.com/blog/post/natural-annie-essentials/)]
@@ -65,8 +74,9 @@ Prepared by Kian (research intern). First pass, done by web search on 2026-11-16
 - Which competitor posts or ads are working *right now* (needs direct viewing).
 - Any competitor's real sales, ad spend or conversion rate.
 - Whether our audience prefers slideshows or video. Gabby's tracker is how we find out.
-- Salt & Stone's candle activity, if any.
+- Song Chao (brand not found; need spelling or a link).
+- Salt & Stone's candle-specific social activity (little found).
 
 ## Questions for the owner
-- Which "Salt and Stone" did you mean (the body-care brand or another candle brand)?
+- Song Chao: the exact spelling, Chinese name or a link.
 - Can you screenshot 10–20 competitor ads from the Meta Ad Library / TikTok Creative Center for the next pass?

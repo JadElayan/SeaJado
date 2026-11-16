@@ -29,6 +29,11 @@ Every slideshow belongs to exactly one pillar so Gabby can compare them.
 - **Whether to film short videos.** Care education works best as video; we can only do slideshows with the current assets.
 - **Spending on ads.** Ad spend is real money. Nothing is spent. See Stony's plan.
 
+## Getting results into the tracker without typing
+- **Possible:** whoever has access to the accounts' analytics (a person, or ChatGPT's agent logged in) can read views, likes, comments and shares and hand them back as a CSV in the tracker's format, which the tracker imports or pastes. TikTok's developer API (v2 "List Videos") can return views, likes, comments and shares for your own videos once an app is approved. Saves and link clicks may not be available that way, and orders come from Shopify (via the tagged links), not TikTok.
+- **Not verified:** I cannot see what your ChatGPT setup can access, and I could not confirm TikTok's exact API approval steps. Treat this as the plan, not a fact.
+- **Risk:** giving an AI agent a logged-in TikTok session can break platform rules or get an account restricted. Use official APIs where you can.
+
 ## Measurement (Gabby's tracker)
 - Each post gets a row: date, account, slideshow id, hook, caption, images used per slide, slide count, CTA type.
 - Metrics typed in from TikTok analytics: views, likes, comments, shares, saves, profile visits, link clicks.

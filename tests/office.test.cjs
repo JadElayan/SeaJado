@@ -10,7 +10,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 await p.goto(F);await p.waitForTimeout(500);
 await p.click('button[aria-label="Matcha café"]');ok('cafe msg',/Matcha/.test(await p.textContent('#sceneMsg')));
 await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(800);
-const names=['Bilal','James','Gabby','Sam','Kian','Liam','Stony','Remy','Cleo'];
+const names=['Bilal','James','Gabby','Sam','Kian','Liam','Stony','Augustine','Kaylee'];
 ok('9 desks + owner reachable',await p.locator('#hotspots button[aria-label^="Visit"]').count()===9&&await p.locator('#hotspots button[aria-label^="Open your desk"]').count()===1);
 for(const n of names){
   await p.click(`button[aria-label^="Visit ${n}"]`);await p.waitForTimeout(650);

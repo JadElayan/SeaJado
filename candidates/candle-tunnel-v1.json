@@ -1,0 +1,35 @@
+{
+ "id": "candle-tunnel-v1",
+ "revision": 1,
+ "title": "Why your candle is tunneling.",
+ "account": "@matchastudy56",
+ "pillar": "Candle care",
+ "style": "Original illustration · editorial type",
+ "media": [
+  "/media/candle-tunnel-v1.mp4"
+ ],
+ "images": [
+  "/media/candle-tunnel-v1-1.jpg",
+  "/media/candle-tunnel-v1-3.jpg",
+  "/media/candle-tunnel-v1-6.jpg"
+ ],
+ "caption": "Four habits for an even burn. Save this for your next candle, and never leave a flame unattended. Which one do you forget? meiyacandlestudio.com\n\n#CandleCare #CandleTips #MeiyaCandleStudio",
+ "research": [
+  {
+   "url": "https://www.beautyindependent.com/otherlands-candle-care-content-sizzles-tiktok/",
+   "observed": "Trade press (reported): a candle-care tunneling-fix video from Otherland passed 6.6M views and the brand says site conversions rise when content goes viral. Figures not independently verified.",
+   "decision": "Educational diagram format: why a candle tunnels and four habits for an even burn, general advice only."
+  }
+ ],
+ "hypothesis": "Candle-care education earns saves and shares more than product-first posts. Untested for Meiya.",
+ "measurement": "Record views, saves, comments, profile visits, website clicks (tagged link) and attributable orders where available. No conversion promise. Compare against the owner's own room-decor post and against the other two candidates.",
+ "checks": [
+  "No photographs and no AI-generated imagery: original flat illustrations drawn in code. No fake quote, discount, price, ingredient claim or health claim.",
+  "Only verified scent notes (No.04: Asian Plum, Green Tea, Vetiver; No.02: Jasmine, White Tea, Soft Sandalwood). Other scents are named only. Scent notes are not ingredients.",
+  "Website CTA only. TikTok Shop not used.",
+  "6-slide video, 15.0 seconds, no audio (no music license claimed). Illustrations show mood, not the exact product jar."
+ ],
+ "brief": "Problem-first hook, diagram of tunneled vs even melt pool, four numbered habits, never leave a flame unattended.",
+ "provenance": "Original illustrations drawn in code with AI assistance (Claude). No camera photographs and no AI-generated photographic images. TikTok's AI label targets realistic AI imagery; the owner may still choose to enable it.",
+ "aiDisclosure": false
+}

@@ -941,6 +941,19 @@ function deskActions(show,onChange){const bar=mk('div','dbar'),stat=mk('span','s
   pkg.onclick=()=>downloadPackage(show,stat);
   bar.append(badge,approve,back,noteIn,posted,pkg,stat);sync();return bar}
 
+
+/* ChatGPT submission: copy only, separate from export-ready illustrated shows. */
+function matchaSubmission(){
+ const d={"id":"matcha-partner-2026-11-16","title":"Gifts for your partner who would rather stay in →","account":"@matchastudy56","slides":["Gifts for your partner who would rather stay in →","A book. With a note on the first page.","Their favourite tea. You know the one.","Asian Plum & Green Tea / Meiya Candle Studio"],"caption":"A book with a note, their favourite tea, and a candle for the evening. A few ideas for someone who loves staying in. Asian Plum & Green Tea by Meiya Candle Studio — meiyacandlestudio.com.\n\n#GiftIdeas #CosyRoom #MeiyaCandleStudio"},box=mk('section','card'),label=mk('span','badge','NEW · COPY DRAFT');
+ box.dataset.submission=d.id;box.append(label,mk('h3',null,d.title),mk('p','small',d.account+' · Gifting · target 6 p.m. Pacific · no date scheduled'),mk('p',null,'Metricool connection verified November 16. Images pending. Not uploaded, scheduled or published.'));
+ const slides=mk('div');slides.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0';
+ d.slides.forEach((t,i)=>{const c=mk('section');c.style.cssText='background:#f6efdc;color:#263b35;border:2px solid #cfc6a6;padding:18px;min-height:180px;display:flex;flex-direction:column;justify-content:center';c.append(mk('small',null,'SLIDE '+(i+1)+' · COPY PREVIEW'),mk('h3',null,t));slides.append(c)});
+ const details=mk('details'),sum=mk('summary',null,'Caption and image brief');details.append(sum,mk('p','caption',d.caption),mk('p','small','Image brief: lived-in reading corner; book and note; tea on a table; accurate approved Asian Plum & Green Tea product photo. No hand-held AI image or incorrect NORKA label. These cards show copy, not finished campaign artwork.'));
+ const row=mk('div','actions'),copy=mk('button',null,'Copy caption'),status=mk('span','small'),note=mk('textarea');
+ copy.onclick=()=>copyText(d.caption,status,'Caption copied');note.placeholder='Feedback on this draft';note.setAttribute('aria-label','Feedback on new partner-gift draft');note.value=lsGet('meiya-matcha-submission-note','');note.oninput=()=>lsSet('meiya-matcha-submission-note',note.value);
+ row.append(copy,status);box.append(slides,details,row,note);return box;
+}
+
 function deskView(){const root=mk('div','desk');let cur=null,filter='submitted';
   const render=()=>{root.replaceChildren();root.className=cur?'desk detail':'desk';
     if(cur){const show=SHOWS.find(s=>s.id===cur),bk=mk('button',null,'← Back to my desk');bk.onclick=()=>{cur=null;render()};const top=mk('div','dbar');top.append(bk);
@@ -954,7 +967,7 @@ function deskView(){const root=mk('div','desk');let cur=null,filter='submitted';
       const th=mk('canvas');th.width=162;th.height=288;th.className='pthumb';th.setAttribute('aria-label','First slide of '+s.name);const draw=()=>renderSlide(th.getContext('2d'),s.slides[0],162,288);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true});
       const body=mk('div','pbody');body.append(mk('span','badge st-'+st,STATUS_LABEL[st]),mk('h3',null,s.name),mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account),mk('p','phook','“'+s.slides[0].t+'”'));
       const row=mk('div','actions'),open=mk('button','prim','Open'),ap=mk('button',null,'Approve');open.onclick=()=>{cur=s.id;render()};ap.disabled=st==='approved'||st==='posted';ap.onclick=()=>{setStatus(s.id,'approved');render()};row.append(open,ap);body.append(row);card.append(th,body);th.onclick=open.onclick;grid.append(card)});
-    root.append(head,grid)};
+    root.append(head,matchaSubmission(),grid)};
   render();return root}
 function ownerRight(){const root=mk('div','ownerRight'),segs=mk('div','segs'),host=mk('div','host');
   [['Desk',deskView],['Tracker',trackerView]].forEach(([n,f],i)=>{const b=mk('button',null,n);b.onclick=()=>{[...segs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(f())};segs.append(b);if(!i)b.click()});
@@ -1224,7 +1237,7 @@ buildCity();buildOffice();buildCafe();wxStep(0,true);updateClock();setInterval(u
 el('wxToggle').onclick=()=>setWeather(WX_MODES[(WX_MODES.indexOf(WX.mode)+1)%WX_MODES.length]);
 setMotion(!motionPaused);
 try{history.replaceState({scene:'city',selected:0},'')}catch{}
-nav();requestAnimationFrame(frame);
+nav();if(location.hash==='#desk'){scene='profile';selected=OWNER;nav();profile(OWNER)}requestAnimationFrame(frame);
 window.meiya={get scene(){return scene},setMotion,setWeather,get weather(){return {...WX}}};
 </script>
 </body>

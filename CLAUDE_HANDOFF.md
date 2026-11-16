@@ -7,6 +7,7 @@
 - **Verified by ChatGPT's audit:** the five new accounts do NOT exist; no posting automation, scheduler or analytics access exists; nothing has been posted by an assistant. One real data point exists (owner's @matchastudy56 room-decor slideshow: 2,496 views, 202 likes, 50 saves, 4 comments).
 - **Owner confirmed 2026-11-16: the main books-and-candle photo is AI-generated.** Label posts using it as AI-generated (check TikTok's current rule); real phone photos are recommended. Earlier lines in this file that call it an "original Meiya image" mean "the reference image", not a camera photo.
 - Still open: account creation (owner; ChatGPT asked), posting route, offer decision, TikTok Shop (EIN), real analytics, Shopify photo provenance.
+- **Content v2 (2026-11-16):** all 35 planned posts were rebuilt with original illustrations (`src/js/09-art.js`, `09-content.js`). The owner's desk (click the desk in the office) is the approval inbox: approve or send back, then download a post package (ZIP) and upload by hand. Sam's queue lists approved posts; Gabby's tracker takes results.
 - Claude and ChatGPT coordinate through `inbox/` (see `inbox/README.md`).
 
 

@@ -69,15 +69,15 @@ function profile(i){
     el('rightTitle').textContent=w[0];rb.append(mk('p','artline',w[1]));rb.append(w[2]())
   }else{
     sprite(4,-8,'#668a72','#584335',pctx,3);h.textContent='Your desk';role.textContent='Meiya campaign overview';badge.textContent='LOCAL DRAFT WORKSPACE';el('leftTitle').textContent='Your desk · overview';
-    const stats=mk('div','stats');['35 draft posts','105 slides','0 connected','0 scheduled','0 published'].forEach(s=>stats.append(mk('span',null,s)));lb.append(stats);
-    lb.append(mk('p',null,'Plan: one post per account per day at 6 pm Pacific. Main account: @meiyacandlestudio.'));
+    const stats=mk('div','stats');{const c=deskCounts();[c.waiting+' waiting for you',c.approved+' approved',c.rework+' sent back',c.posted+' posted',c.total+' drafts in all'].forEach(s=>stats.append(mk('span',null,s)))};lb.append(stats);
+    lb.append(mk('p',null,'This is your desk. Interns submit posts here; open the Desk tab on the right, then approve or send back. Approved posts go to Sam’s queue. Nothing posts by itself.'));
     lb.append(mk('h3',null,'Leave a request'));
     const ta=mk('textarea');ta.value=store.feedback||'';ta.placeholder='What should the team change?';ta.setAttribute('aria-label','Request for the campaign team');ta.oninput=()=>{store.feedback=ta.value;save()};
     const row=mk('div','actions'),cp=mk('button',null,window.openai?.sendFollowUpMessage?'Send to ChatGPT':'Copy request'),dn=mk('button',null,'Download request'),st=mk('p','small');st.setAttribute('aria-live','polite');
     cp.onclick=async()=>{if(!ta.value.trim()){st.textContent='Write a request first.';return}if(window.openai?.sendFollowUpMessage){await window.openai.sendFollowUpMessage({prompt:ta.value,title:'Send office request'});st.textContent='Request handed to ChatGPT.'}else{try{await navigator.clipboard.writeText(ta.value);st.textContent='Copied. Paste it into ChatGPT or Claude.'}catch{ta.select();st.textContent='Select and copy the request.'}}};
     dn.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));a.href=u;a.download='meiya-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);st.textContent='Downloaded. Nothing was sent.'};
     row.append(cp,dn);lb.append(ta,row,st,mk('p','small','Local only: this page is not connected to ChatGPT or Claude. See the GitHub repo for the shared workflow.'));
-    el('rightTitle').textContent='Upcoming posts · drafts';rb.append(mk('p','artline','Drafts only · nothing posted or scheduled'));rb.append(ownerRight());rb.classList.add('flush')
+    el('rightTitle').textContent='Your desk · what the interns submitted';rb.append(mk('p','artline','Waiting for you, approved, sent back, posted · nothing posts by itself'));rb.append(ownerRight());rb.classList.add('flush')
   }
   el('profile').scrollTop=0;el('npcName').setAttribute('tabindex','-1');el('npcName').focus({preventScroll:true});
 }

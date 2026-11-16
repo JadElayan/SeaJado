@@ -31,7 +31,17 @@ for(const n of names){
 }
 // owner
 await p.click('button[aria-label^="Open your desk"]');await p.waitForTimeout(650);
-await p.click('text=Post outlines');await p.waitForTimeout(200);ok('owner outlines',/DRAFT/.test(await p.textContent('.docbody')));
+ok('desk shows 35 waiting',/35 waiting for you/.test(await p.textContent('#leftBody')));
+await p.click('.pcard >> nth=0 >> text=Open');await p.waitForTimeout(500);
+ok('desk detail shows who submitted',/Submitted by Bilal/.test(await p.textContent('#rightBody')));
+await p.fill('input[aria-label^="Note to"]','shorter hook please');await p.click('button:has-text("Send back")');await p.waitForTimeout(150);
+ok('send back keeps the note',/Sent back: shorter hook please/.test(await p.textContent('#rightBody')));
+await p.click('button:has-text("Approve") >> nth=0');await p.waitForTimeout(150);
+const [pk]=await Promise.all([p.waitForEvent('download'),p.click('text=Download post package')]);const zp=path.join(SH,'pkg.zip');await pk.saveAs(zp);
+ok('post package is a valid zip',/^meiya-gift-1\.zip$/.test(pk.suggestedFilename())&&require('child_process').execSync('python3 -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip(),len(z.namelist()))" '+zp).toString().trim()==='None 8');
+await p.click('text=← Back to my desk');await p.waitForTimeout(200);
+ok('desk counts update',(await p.evaluate(()=>deskCounts())).waiting===34&&(await p.evaluate(()=>deskCounts())).approved===1);
+ok('all 35 posts render without errors',await p.evaluate(()=>{try{const cv=document.createElement('canvas');cv.width=216;cv.height=384;const g=cv.getContext('2d');SHOWS.forEach(s=>s.slides.forEach(sl=>renderSlide(g,sl,216,384)));return SHOWS.length===35}catch(e){return String(e)}}));
 await p.keyboard.press('Escape');
 // research pane has linked sources and honest limits
 await p.click('button[aria-label^="Visit Kian"]');await p.waitForTimeout(650);
@@ -47,15 +57,15 @@ ok('note persists',(await p.inputValue('#roleNote'))==='remember the matcha shot
 ok('tracker empty state',/No posts logged yet/.test(await p.textContent('.ins')));
 await p.click('.addbox summary');
 const addPost=async(show)=>{await p.selectOption('.arow select',show);await p.click('text=Add to tracker')};
-for(let i=0;i<3;i++)await addPost('gift-impossible-1');
-for(let i=0;i<3;i++)await addPost('tea-quiz-1');
+for(let i=0;i<3;i++)await addPost('gift-1');
+for(let i=0;i<3;i++)await addPost('scent-1');
 ok('6 rows logged',await p.locator('.log tbody tr, .log tr').count()===7);
 await p.click('text=Add my @matchastudy56 post');await p.click('text=Add my @matchastudy56 post');
 ok('baseline post added once',(await p.evaluate(()=>loadPosts().filter(q=>q.id==='baseline-matchastudy56').length))===1&&(await p.evaluate(()=>loadPosts().find(q=>q.id==='baseline-matchastudy56').views))===2496);
 await p.evaluate(()=>{savePosts(loadPosts().filter(q=>q.id!=='baseline-matchastudy56'))});await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(700);await p.click('button[aria-label^="Visit Gabby"]');await p.waitForTimeout(600);
 const rows=await p.locator('.log tr').count();
 for(let r=1;r<rows;r++){const row=p.locator('.log tr').nth(r);const show=(await row.locator('td.hk b').textContent()).trim();
-  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='gift-impossible-1'?'3':'0')}
+  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='gift-1'?'3':'0')}
 await p.waitForTimeout(100);
 const insText=await p.textContent('.ins');
 const gift=await p.locator('.ins tr',{hasText:'Gifting'}).textContent(),scent=await p.locator('.ins tr',{hasText:'Scent / tea'}).textContent();
@@ -74,17 +84,19 @@ await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="E
 ok('tracker persists after reload',(await p.locator('.log tr').count())===7);
 await p.keyboard.press('Escape');
 // queue: ticking posted logs a row for Gabby (once)
+await p.evaluate(()=>setStatus('space-1','approved'));
 await p.click('button[aria-label^="Visit Sam"]');await p.waitForTimeout(600);
-await p.check('#q-room-decor-1');await p.uncheck('#q-room-decor-1');await p.check('#q-room-decor-1');
+ok('queue shows only approved posts',(await p.locator('.qcard').count())>=1&&await p.locator('#q-space-1').count()===1);
+await p.check('#q-space-1');await p.uncheck('#q-space-1');await p.check('#q-space-1');
 await p.keyboard.press('Escape');await p.click('button[aria-label^="Visit Gabby"]');await p.waitForTimeout(600);
 ok('queue logs exactly once',(await p.locator('.log tr').count())===8);
 await p.keyboard.press('Escape');
 // slides: 9 shows, nav, export, ratio
 await p.click('button[aria-label^="Visit James"]');await p.waitForTimeout(650);
-ok('10 slideshows',await p.locator('.vbar select option').count()===10);
+ok('35 slideshows',await p.locator('.vbar select option').count()===35);
 await p.click('button[aria-label="Next slide"]');ok('next slide',/Slide 2 of 5/.test(await p.textContent('.count')));
 await p.focus('.viewer');await p.keyboard.press('ArrowRight');ok('arrow key',/Slide 3 of 5/.test(await p.textContent('.count')));
-const [dl]=await Promise.all([p.waitForEvent('download'),p.click('text=Export slide PNG')]);ok('export png',/meiya-room-decor-1-slide-3\.png/.test(dl.suggestedFilename()),dl.suggestedFilename());
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('text=Export slide PNG')]);ok('export png',/meiya-gift-1-slide-3\.png/.test(dl.suggestedFilename()),dl.suggestedFilename());
 const bb=await p.evaluate(()=>{const c=document.querySelector('.slideBox canvas').getBoundingClientRect();return c.width/c.height});ok('slide 9:16',Math.abs(bb-0.5625)<0.01,String(bb));
 await p.click('#goBack');ok('back button',(await p.evaluate(()=>window.meiya.scene))==='office');
 await p.click('button[aria-label^="Visit Sam"]');await p.waitForTimeout(600);await p.goBack();await p.waitForTimeout(300);

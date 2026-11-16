@@ -1,5 +1,17 @@
 # Change log
 
+## Content v2, owner desk and post packages — 2026-11-16 (branch `claude/content-v2-desk`, Claude)
+Files: `src/js/09-art.js` (new), `09-content.js` (new), `09-desk.js` (new), `09-views.js`, `07-office.js`, `10-nav.js`, `src/styles.css`, `tests/office.test.cjs`, `meiya-office.html`.
+- **Why:** the owner found the old content weak (one AI photo reused on every slide). Rebuilt from the research playbook.
+- **Art engine (`09-art.js`):** original illustrations drawn in code (tea cup, plum branch, jasmine, yuzu and orange, osmanthus, books, lamp, gift, candle-care diagrams, a generic jar) on a colour palette per scent, editorial serif headlines inside TikTok's safe area. No stock images; the AI reference photo is now used on only 2 of 35 posts.
+- **Content (`09-content.js`):** all 35 planned posts rewritten (5 accounts x 7 days from Tue 17 Nov at 6 pm Pacific): Gifting, Scent / tea, Candle care, Spaces, Studio / art. Each names the intern who "submitted" it (Bilal, James, Kian, Kaylee). Rules kept: no prices or offers, scent notes are not ingredients, only verified notes (No.04, No.02), 240 g soy wax and bamboo wick. The 10 old drafts were replaced.
+- **Owner desk (`09-desk.js`):** click your desk. Cards show who submitted each post, when and for which account. Open, Approve, Send back (with a note for the intern), Mark as posted. A red count of posts waiting appears on your desk in the office.
+- **Post package:** one tap downloads a ZIP: slide PNGs, caption, tagged link and a posting checklist (including the AI-label reminder where the AI photo is used). Valid ZIP built in the browser, no library.
+- **Sam's queue:** now shows only posts you approved; ticking Posted logs the post for Gabby once.
+- **Tests:** 64 checks pass, including desk flow, send-back note, ZIP validity, queue and all 35 posts rendering.
+
+**Honest limits:** nothing posts automatically; the five new accounts still do not exist; the illustrations are original art, not product photos, so they show mood, not the real jar. A real photo shoot of the four candles is still recommended for ads.
+
 ## Photo is AI-generated, and the inbox — 2026-11-16 (branch `claude/chatgpt-audit-update`, Claude)
 - Owner confirmed the main reference photo is AI-generated. Updated the app note, playbook (with a TikTok AI-label note and a real-photo shoot recommendation), audit summary, `CLAUDE_HANDOFF.md` and `AGENTS.md` (rules 11-12). Product claims must not go beyond what the real candle looks like.
 - New `inbox/` (README, `for-chatgpt.md`, `for-claude.md`): a shared message board so Claude and ChatGPT can pass messages through the repo with one-line prompts instead of long pastes. First message to ChatGPT asks for the account status and analytics. It needs to be on `main` for ChatGPT to read it.

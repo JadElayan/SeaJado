@@ -1,4 +1,4 @@
-import http from 'node:http';import {readFile,mkdir} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {Workflow,campaignDigest} from './workflow.mjs';import {safeStaticPath} from './static-guard.mjs';
+import http from 'node:http';import {readFile,mkdir,readdir,stat,rename} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {Workflow,campaignDigest} from './workflow.mjs';import {safeStaticPath} from './static-guard.mjs';
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';import {writeFile} from 'node:fs/promises';
 import {open,unlink} from 'node:fs/promises';import {readFileSync,unlinkSync} from 'node:fs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),port=Number(process.env.PORT||4175),origin='http://127.0.0.1:'+port,hosts=new Set(['127.0.0.1:'+port,'localhost:'+port]),origins=new Set([...hosts].map(h=>'http://'+h)),runtimeDir=process.env.SEAJADO_RUNTIME?path.resolve(process.env.SEAJADO_RUNTIME):path.join(root,'.runtime');
@@ -15,13 +15,28 @@ const fingerprint=async p=>{const hash=createHash('sha256').update(campaignDiges
 const workflow=await new Workflow(path.join(runtimeDir,'workflow.json'),seed,provider,{workerEnabled,fingerprint}).init();
 // Ignored local runtime secret; never served, logged, returned to the browser or committed.
 await writeFile(path.join(runtimeDir,'worker-session.json'),JSON.stringify({origin,token:workerToken}),{mode:0o600});
+const briefsDir=path.join(root,'briefs'),mediaDir=process.env.SEAJADO_MEDIA?path.resolve(process.env.SEAJADO_MEDIA):path.join(root,'media');
+const loadBriefs=async()=>{const out=[];try{for(const f of (await readdir(briefsDir)).filter(f=>f.endsWith('.json')).sort())out.push(JSON.parse(await readFile(path.join(briefsDir,f),'utf8')));}catch(e){if(e.code!=='ENOENT')throw e;}return out;};
+const exists=async f=>{try{await stat(f);return true;}catch{return false;}};
+// Production stages are read from real files, never guessed.
+const briefStatus=async()=>Promise.all((await loadBriefs()).map(async b=>({id:b.id,title:b.title,slides:b.slides.length,bg:await Promise.all(b.slides.map(s=>exists(path.join(mediaDir,b.id+'-bg-'+s.n+'.png')))),finals:await Promise.all(b.slides.map(s=>exists(path.join(mediaDir,b.id+'-'+s.n+'.png')))),mp4:await exists(path.join(mediaDir,b.id+'.mp4')),imported:workflow.state.campaigns.some(c=>c.id===b.id)})));
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4'};
 http.createServer(async(req,res)=>{try{
  if(!hosts.has(req.headers.host)){json(res,403,{error:'Invalid host'});return;}
  const u=new URL(req.url,origin);
  if(u.pathname==='/api/workflow'&&req.method==='GET'){json(res,200,workflow.view());return;}
+ if(u.pathname==='/api/briefs'&&req.method==='GET'){json(res,200,{briefs:await briefStatus()});return;}
  if(u.pathname.startsWith('/api/worker/')){const auth=req.headers['x-seajado-worker'];if(req.method!=='POST'||typeof auth!=='string'||auth.length!==workerToken.length||!timingSafeEqual(Buffer.from(auth),Buffer.from(workerToken))){json(res,403,{error:'Authorized local worker required'});return;}let text='';for await(const c of req){text+=c;if(text.length>24000)throw Error('Worker request too large');}const b=JSON.parse(text);let p;if(u.pathname==='/api/worker/claim')p=await workflow.claim(b.id,b.revision);else if(u.pathname==='/api/worker/receipt')p=await workflow.receipt(b.id,b.claimId,b.result);else if(u.pathname==='/api/worker/import')p=await workflow.importCampaign(b.campaign);else{json(res,404,{error:'Unknown worker action'});return;}json(res,200,{campaign:p});return;}
+ if(u.pathname==='/api/slides'){/* saves one finished slide (PNG) for a known brief; same-origin only */
+  if(req.method!=='POST'||!origins.has(req.headers.origin)||req.headers['content-type']!=='application/json'){json(res,403,{error:'Same-origin JSON POST required'});return;}
+  let body='';for await(const chunk of req){body+=chunk;if(body.length>7e6){json(res,413,{error:'Slide too large'});return;}}
+  const b=JSON.parse(body),brief=(await loadBriefs()).find(x=>x.id===b.id);if(!brief)throw Error('Unknown brief');
+  if(!Number.isInteger(b.n)||b.n<1||b.n>brief.slides.length)throw Error('Unknown slide number');
+  if(workflow.state.campaigns.some(c=>c.id===brief.id&&['queued','publishing','scheduled','published','uncertain'].includes(c.status)))throw Error('This post is already approved or sent. Send it back before replacing slides.');
+  const m=/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.png||''));if(!m)throw Error('PNG data required');const buf=Buffer.from(m[1],'base64');
+  if(buf.length<8||buf.length>5e6||!buf.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])))throw Error('Not a PNG image');
+  const file=path.join(mediaDir,brief.id+'-'+b.n+'.png');await mkdir(mediaDir,{recursive:true});await writeFile(file+'.tmp',buf);await rename(file+'.tmp',file);json(res,200,{ok:true,bytes:buf.length});return;}
  if(u.pathname.startsWith('/api/')){if(req.method!=='POST'||!origins.has(req.headers.origin)||req.headers['content-type']!=='application/json'){json(res,403,{error:'Same-origin JSON POST required'});return;}let body='';for await(const chunk of req){body+=chunk;if(body.length>8000){json(res,413,{error:'Request too large'});return;}}const b=JSON.parse(body);let p;if(u.pathname==='/api/approve')p=await workflow.approve(b.id,b.revision);else if(u.pathname==='/api/feedback')p=await workflow.feedback(b.id,b.note);else{json(res,404,{error:'Unknown action'});return;}json(res,200,{campaign:p,workflow:workflow.view()});return;}
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return;}
  let name=decodeURIComponent(u.pathname);if(name==='/'){res.writeHead(302,{Location:'/src/index.html'});res.end();return;}

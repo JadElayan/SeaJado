@@ -1,0 +1,106 @@
+{
+ "id": "gift-impossible-v1",
+ "title": "Impossible to shop for? Start here.",
+ "pillar": "Gifting",
+ "hookType": "problem",
+ "day": 3,
+ "submittedBy": "Bilal",
+ "stages": {
+  "research": "Kian",
+  "brief": "Bilal",
+  "creative": "James"
+ },
+ "note": "Holiday window: Black Friday is Nov 27. A problem-first hook, a gift idea and not a packaged set. No offer is mentioned until the owner decides one.",
+ "hypothesis": "A problem-first gift hook that lists three easy ideas will earn more saves and shares than a product-first post in the week before Black Friday. Untested.",
+ "measurement": "Saves and shares per 1,000 views (gift lists get saved), tagged-link clicks (utm_campaign=gift-impossible-v1), attributable orders, and the share of orders that are two candles or more. No conversion promise.",
+ "research": [
+  {
+   "url": "https://jetfuel.agency/holiday-marketing-playbook-gift-brands/",
+   "observed": "Agency playbook (vendor, 2024 data): email and text drove about 42% of Black Friday weekend revenue for Klaviyo brands; a December gifting push can beat Black Friday for returns.",
+   "decision": "Post gifting content in the two weeks before Black Friday and keep the link tagged so orders can be traced."
+  },
+  {
+   "url": "https://www.candlescience.com/the-candle-maker-s-guide-to-a-successful-fall-and-holiday-season/",
+   "observed": "Supplier guide: small candle brands lean on value-adds like gift with purchase rather than plain discounts.",
+   "decision": "No discount in the post; the owner may add a value-add later."
+  },
+  {
+   "url": "https://www.krumzi.com/blog/how-to-make-tiktok-carousel-posts-a-complete-guide-2026",
+   "observed": "Vendor guide (directional): list-style carousels are saved for later.",
+   "decision": "Three numbered gift ideas, one per slide, built to be saved."
+  }
+ ],
+ "caption": "Impossible to shop for? A book they will reread, a tea they would not buy themselves and a candle for their favourite corner. Which would you add? meiyacandlestudio.com. AI-generated imagery.\n\n#MeiyaCandleStudio #GiftIdeas #HolidayGifts #CandleGift",
+ "slides": [
+  {
+   "n": 1,
+   "t": "Impossible to shop for? Start here.",
+   "s": "",
+   "k": "GIFT IDEAS",
+   "pos": "top",
+   "cta": false,
+   "prompt": "Flat-lay gift arrangement on a cream linen surface: a hardcover book wrapped in kraft paper with twine, a small tin of tea, and the candle from the reference image, plus a sprig of dried eucalyptus. Generous empty margins. The candle is a clear glass jar of cream wax with the small wick and the cream label shown in the reference image. Reproduce the label EXACTLY as in the reference: same layout, same words, same artwork. Do not invent, change or add any label text. If you cannot match the label exactly, keep the label softly out of focus instead of inventing words. The candle is unlit."
+  },
+  {
+   "n": 2,
+   "t": "A book they will reread.",
+   "s": "Pick one you love.",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A hardcover novel on a bedside table beside a reading lamp, a folded knit blanket, soft evening light."
+  },
+  {
+   "n": 3,
+   "t": "A tea they would not buy themselves.",
+   "s": "",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A small tin of loose-leaf tea and a ceramic cup of steaming tea on a kitchen counter, soft morning light."
+  },
+  {
+   "n": 4,
+   "t": "A candle for their favourite corner.",
+   "s": "",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "The candle from the reference image on a small side table beside a lamp and a plant in a cosy corner, warm evening glow. The candle is a clear glass jar of cream wax with the small wick and the cream label shown in the reference image. Reproduce the label EXACTLY as in the reference: same layout, same words, same artwork. Do not invent, change or add any label text. If you cannot match the label exactly, keep the label softly out of focus instead of inventing words. The candle is unlit."
+  },
+  {
+   "n": 5,
+   "t": "Add a note.",
+   "s": "It makes it feel planned.",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A blank cream gift note card with a pencil, tucked under the twine of a kraft-wrapped gift. The card must stay completely blank: no writing at all."
+  },
+  {
+   "n": 6,
+   "t": "Which would you add?",
+   "s": "Find a scent at meiyacandlestudio.com",
+   "k": "",
+   "pos": "top",
+   "cta": true,
+   "prompt": "The candle from the reference image tied with a ribbon on top of a wrapped gift box, soft warm light. The candle is a clear glass jar of cream wax with the small wick and the cream label shown in the reference image. Reproduce the label EXACTLY as in the reference: same layout, same words, same artwork. Do not invent, change or add any label text. If you cannot match the label exactly, keep the label softly out of focus instead of inventing words. The candle is unlit."
+  }
+ ],
+ "account": "@matchastudy56",
+ "style": "Photorealistic lifestyle photograph for TikTok, vertical 9:16 (generate at 1024x1792 or the closest 9:16 size). Natural window light from the left, soft and slightly warm. Palette: oat, sage, walnut, cream, with one small touch of deep red. 35mm lens look, shallow depth of field, gentle film grain. A real lived-in home, slightly imperfect, never a glossy studio render. No people, no hands, no faces. NO TEXT of any kind in the image (no captions, logos or watermarks; the only words allowed are the ones printed on the candle label). Keep the top third and the lower third of the frame calm and uncluttered, because text is added on top later; keep the subject in the middle band.",
+ "references": [
+  "src/assets/product.jpg",
+  "media/01-studio.png"
+ ],
+ "checks": [
+  "No price, discount, offer, testimonial, health claim or ingredient claim. Scent notes are not ingredients.",
+  "Only verified scent notes: No.04 Asian Plum, Green Tea, Vetiver; No.02 Jasmine, White Tea, Soft Sandalwood. Other scents are named only.",
+  "Compare the candle label in every image with the real jar. If any word or artwork differs, regenerate that image before approving.",
+  "Images are AI-generated (ChatGPT Images, OpenAI). Turn on TikTok's AI-generated label when posting. Never describe them as camera photographs.",
+  "Website CTA only; TikTok Shop is not used. Tagged link in the bio."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Images generated with ChatGPT Images (OpenAI) from the prompts in this brief and the candle reference image; text overlays added by the Meiya app. Not camera photographs.",
+ "brief": "Slide-by-slide plan with one image prompt per slide. ChatGPT generates the images; the app adds the text."
+}

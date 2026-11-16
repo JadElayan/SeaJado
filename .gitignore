@@ -9,3 +9,11 @@ Thumbs.db
 private/
 credentials/
 business-documents/
+
+# Generated post images and videos (large; made on the owner computer, not committed)
+media/*-bg-*.png
+media/*-[0-9].png
+media/*-[0-9][0-9].png
+media/room-decor-arrow-v1.mp4
+media/tea-order-quiz-v1.mp4
+media/gift-impossible-v1.mp4

@@ -7,7 +7,7 @@ function r(x,y,w,h,col,ctx=c){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.
 '#ba8b50':{name:'Kian',skin:'#ddbd9b',shade:'#c49a7e',hair:'#171c24',highlight:'#444956',height:29,style:'fringe'},
 '#6d938a':{name:'Liam',skin:'#e0bf9d',shade:'#c59a7d',hair:'#171c24',highlight:'#424753',height:46,style:'middle'},
 '#668a72':{name:'Owner',skin:'#d6a67c',shade:'#b98a61',hair:'#14181d',highlight:'#3f434d',height:40,style:'middlecurly',goatee:true},
-'#c26d5a':{name:'Augustine',skin:'#b97f5b',shade:'#9c6646',hair:'#3a2a22',highlight:'#6a5445',height:40,style:'sidepart'},
-'#d6b04a':{name:'Kaylee',skin:'#f0cfb2',shade:'#d9ad92',hair:'#7a4a2c',highlight:'#a8703f',height:38,style:'bob'},
-'#8b788f':{name:'Stony',skin:'#dfbf9c',shade:'#c59a7e',hair:'#171c24',highlight:'#424854',height:28,style:'middle'}
+'#c26d5a':{name:'Augustine',skin:'#b97f5b',shade:'#9c6646',hair:'#14181d',highlight:'#3f434d',height:40,style:'sidepart'},
+'#d6b04a':{name:'Kaylee',skin:'#f0cfb2',shade:'#d9ad92',hair:'#14181d',highlight:'#3f434d',height:38,style:'bob'},
+'#8b788f':{name:'Stony',skin:'#a77a52',shade:'#8a5f3d',hair:'#171c24',highlight:'#424854',height:28,style:'middle'}
 };

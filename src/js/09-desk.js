@@ -1,13 +1,27 @@
 'use strict';
-/* ---------- OWNER'S DESK: what the interns submitted, what you approved, what is ready to post ---------- */
-const DKEY='meiya-desk-v1';
-const deskState=()=>lsGet(DKEY,{});
-const statusOf=id=>(deskState()[id]||{}).status||'submitted';
-function setStatus(id,status,note){const d=deskState();d[id]={...(d[id]||{}),status,at:new Date().toISOString()};if(note!=null)d[id].note=note;lsSet(DKEY,d)}
-function deskCounts(){const d=deskState(),c={submitted:0,approved:0,rework:0,posted:0};SHOWS.forEach(s=>{c[(d[s.id]||{}).status||'submitted']++});return{waiting:c.submitted,approved:c.approved,rework:c.rework,posted:c.posted,total:SHOWS.length}}
-const STATUS_LABEL={submitted:'WAITING FOR YOU',approved:'APPROVED · READY TO POST',rework:'SENT BACK',posted:'POSTED'};
+/* ---------- OWNER'S DESK: every post, who submitted it, and where it is in production ----------
+   Production posts (briefs) move: needs images (ChatGPT) -> build final slides (this app) -> worker makes the video and imports it
+   -> waiting for you -> approved/queued -> scheduled/published. Stages are read from real files and the server, never faked. */
 const roleOf=n=>(team.find(t=>t.name===n)||{role:'Intern'}).role;
 const dateLabel=s=>new Date(s.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+let briefInfo={};
+async function refreshBriefs(){try{if(!/^https?:$/.test(location.protocol))return false;const r=await fetch('/api/briefs',{cache:'no-store'});if(!r.ok)return false;const d=await r.json();briefInfo=Object.fromEntries(d.briefs.map(b=>[b.id,b]));return true}catch{return false}}
+const wfCampaigns=()=>{try{return workflowData?.campaigns||[]}catch{return[]}};
+const campaignFor=id=>wfCampaigns().find(c=>c.id===id);
+function stageOf(s){if(campaignFor(s.id))return'campaign';const i=briefInfo[s.id];if(!i)return'offline';if(i.finals.every(Boolean))return'finals';if(i.bg.every(Boolean))return'images';return'needs-images'}
+const STAGE_LABEL={'needs-images':'NEEDS IMAGES FROM CHATGPT',images:'IMAGES READY · BUILD FINAL SLIDES',finals:'SLIDES SAVED · WAITING FOR THE WORKER',offline:'OPEN THE LOCAL SERVER TO SEE PRODUCTION STATUS'};
+const stageLabel=s=>STAGE_LABEL[stageOf(s)]||'IN REVIEW';
+const CAMPAIGN_LABEL={review:'WAITING FOR YOU',queued:'APPROVED · QUEUED FOR THE WORKER',publishing:'WORKER PROCESSING',scheduled:'SCHEDULED · NOT YET PUBLISHED',published:'POSTED',rework:'SENT BACK',uncertain:'CHECK METRICOOL BEFORE RETRYING'};
+function deskCounts(){const c=wfCampaigns(),prod=SHOWS.filter(s=>!campaignFor(s.id)).length;return{waiting:c.filter(p=>p.status==='review').length,approved:c.filter(p=>['queued','publishing','scheduled','uncertain'].includes(p.status)).length,rework:c.filter(p=>p.status==='rework').length,posted:c.filter(p=>p.status==='published').length,production:prod,total:c.length+prod}}
+
+/* ---- the one block the owner (or ChatGPT) pastes to get all the pictures ---- */
+function promptBlock(b){const n=b.slides.length,L=[
+  'You are making the pictures for one TikTok slideshow for Meiya Candle Studio.','POST: '+b.title+' ('+b.pillar+')','',
+  'RULES FOR EVERY IMAGE:',b.style,'',
+  'REFERENCE IMAGES (attach these so the candle label is copied exactly): '+b.references.join(', '),'',
+  'HOW TO RETURN THEM: make '+n+' separate images. Save each one as a PNG in the repo folder media/ with EXACTLY the file name shown. Put NO text in the pictures: the Meiya app adds the words.',''];
+  b.slides.forEach(s=>{L.push('IMAGE '+s.n+' of '+n+' — save as media/'+b.id+'-bg-'+s.n+'.png (words added later: "'+s.t+'")');L.push(s.prompt);L.push('')});
+  L.push('When all '+n+' images are saved, reply: "images ready for '+b.id+'".');return L.join('\n')}
 
 /* ---- ZIP (store-only) so one tap gives a phone-ready post package ---- */
 const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -17,53 +31,62 @@ function makeZip(files){const enc=new TextEncoder(),u16=v=>[v&255,(v>>8)&255],u3
   let cd=0;const cparts=[];cen.forEach(c=>{const h=new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c.crc),...u32(c.sz),...u32(c.sz),...u16(c.nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);cd+=h.length+c.nm.length;cparts.push(h,c.nm)});
   const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cd),...u32(off),...u16(0)]);return new Blob([...parts,...cparts,end],{type:'application/zip'})}
 const canvasBlob=cv=>new Promise(res=>cv.toBlob(res,'image/png'));
-async function buildPackage(show){const files=[],cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');
-  for(let i=0;i<show.slides.length;i++){renderSlide(g,show.slides[i],1080,1920);files.push({name:'slide-'+(i+1)+'.png',data:new Uint8Array(await (await canvasBlob(cv)).arrayBuffer())})}
-  const enc=new TextEncoder(),usesPhoto=show.slides.some(s=>s.crop);
-  files.push({name:'caption.txt',data:enc.encode(show.caption+'\n')});
-  files.push({name:'tagged-link.txt',data:enc.encode(taggedLink(show)+'\n')});
-  files.push({name:'POSTING-CHECKLIST.txt',data:enc.encode(['POSTING CHECKLIST — '+show.name,'Account: '+show.account,'Planned: '+dateLabel(show)+' at '+show.time,'Submitted by: '+show.by+' ('+roleOf(show.by)+')','','1. Open TikTok on the account above (log in yourself).','2. Create a photo post / slideshow and add slide-1.png to slide-'+show.slides.length+'.png in order.','3. Paste caption.txt as the caption.',usesPhoto?'4. TURN ON the "AI-generated content" label: these slides use the AI-generated reference photo.':'4. These slides are original illustrations (no AI photo). Add the AI label only if TikTok asks.','5. Put the tagged link in the bio link, or follow TikTok rules for links.','6. Post, then tick "Posted" in the Meiya office so Gabby can track it.','','Reminder: no prices, offers or health claims. Scent notes are not ingredients.'].join('\n'))});
-  return makeZip(files)}
-async function downloadPackage(show,statEl){if(statEl)statEl.textContent='Building package…';const blob=await buildPackage(show),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='meiya-'+show.id+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);if(statEl)statEl.textContent='Package downloaded: '+show.slides.length+' slides, caption, link, checklist'}
+async function downloadCampaignPackage(p,statEl){if(statEl)statEl.textContent='Building package…';const files=[],enc=new TextEncoder();
+  try{for(let i=0;i<p.images.length;i++){const r=await fetch(p.images[i]);if(!r.ok)throw Error('missing '+p.images[i]);files.push({name:'slide-'+(i+1)+(/\.jpe?g$/i.test(p.images[i])?'.jpg':'.png'),data:new Uint8Array(await r.arrayBuffer())})}}catch(e){if(statEl)statEl.textContent='Could not read the slides ('+e.message+'). Open the local server.';return}
+  const link=taggedLink({id:p.id,account:p.account});
+  files.push({name:'caption.txt',data:enc.encode(p.caption+'\n')},{name:'tagged-link.txt',data:enc.encode(link+'\n')});
+  files.push({name:'POSTING-CHECKLIST.txt',data:enc.encode(['POSTING CHECKLIST — '+p.title,'Account: '+p.account,'Submitted by: '+(p.submittedBy||'James'),'','1. Open TikTok on the account above (log in yourself).','2. Create a photo post and add slide-1 to slide-'+p.images.length+' in order (or upload the video from the desk).','3. Paste caption.txt as the caption.',(p.aiDisclosure===false?'4. These are original illustrations. Add the AI label only if TikTok asks.':'4. TURN ON the "AI-generated content" label: these images are AI-generated.'),'5. Put the tagged link in the bio link, or follow TikTok rules for links.','6. Post, then record the result in the Meiya tracker.','','Reminder: no prices, offers or health claims. Scent notes are not ingredients.'].join('\n'))});
+  const blob=makeZip(files),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='meiya-'+p.id+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);if(statEl)statEl.textContent='Package downloaded'}
 
-/* ---- action bar used on a post's detail page ---- */
-function deskActions(show,onChange){const bar=mk('div','dbar'),stat=mk('span','small'),badge=mk('span','badge'),noteIn=mk('input');noteIn.placeholder='Note to '+show.by+' (what to change)';noteIn.setAttribute('aria-label','Note to '+show.by);
-  const approve=mk('button','prim','Approve'),back=mk('button',null,'Send back'),posted=mk('button',null,'Mark as posted'),pkg=mk('button',null,'Download post package');
-  const sync=()=>{const st=statusOf(show.id),note=(deskState()[show.id]||{}).note;badge.textContent=STATUS_LABEL[st];approve.disabled=st==='approved'||st==='posted';back.disabled=st==='posted';posted.disabled=st==='posted';stat.textContent=st==='rework'&&note?'Sent back: '+note:''};
-  approve.onclick=()=>{setStatus(show.id,'approved');sync();onChange&&onChange()};
-  back.onclick=()=>{setStatus(show.id,'rework',noteIn.value.trim()||'Please revise.');sync();onChange&&onChange()};
-  posted.onclick=()=>{if(statusOf(show.id)!=='posted'){const d=deskState();setStatus(show.id,'posted');if(!(d[show.id]||{}).logged){logPost(show,new Date().toISOString().slice(0,10));const d2=deskState();d2[show.id].logged=true;lsSet(DKEY,d2)}}sync();onChange&&onChange()};
-  pkg.onclick=()=>downloadPackage(show,stat);
-  bar.append(badge,approve,back,noteIn,posted,pkg,stat);sync();return bar}
+/* ---- compose: put the Meiya text on the generated pictures and save the finished slides on the server ---- */
+async function buildFinalSlides(show,statEl){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');
+  try{for(let i=0;i<show.slides.length;i++){if(statEl)statEl.textContent='Saving slide '+(i+1)+' of '+show.slides.length+'…';renderSlide(g,show.slides[i],1080,1920);
+      const blob=await canvasBlob(cv),dataUrl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+      const r=await fetch('/api/slides',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:show.id,n:show.slides[i].n,png:dataUrl})});const d=await r.json();if(!r.ok)throw Error(d.error)}
+    if(statEl)statEl.textContent='All '+show.slides.length+' slides saved. Next the worker runs: node tools/finish-post.mjs '+show.id;await refreshBriefs();return true}
+  catch(e){if(statEl)statEl.textContent='Could not save slides: '+e.message+(/tainted|insecure/i.test(e.message)?' (open the app from the local server, not as a file)':'');return false}}
 
-function deskView(){const root=mk('div','desk');let cur=null,filter='submitted';
+/* ---- the desk ---- */
+function deskView(){const root=mk('div','desk');let cur=null,filter='review',touched=false,timer=null;
+  const onBg=()=>{if(!root.isConnected){window.removeEventListener('meiya-bg',onBg);return}root.querySelectorAll('canvas.pthumb').forEach(t=>{const s=SHOWS.find(x=>x.id===t.dataset.id);if(s)renderSlide(t.getContext('2d'),s.slides[0],162,288)})};
+  window.addEventListener('meiya-bg',onBg);
+  const approve=async p=>{try{const r=await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,revision:p.revision})});const d=await r.json();if(!r.ok)throw Error(d.error);await workflowRefresh();return null}catch(e){return e.message}};
   const render=()=>{root.replaceChildren();root.className=cur?'desk detail':'desk';
-    if(cur){const show=SHOWS.find(s=>s.id===cur),bk=mk('button',null,'← Back to my desk');bk.onclick=()=>{cur=null;render()};const top=mk('div','dbar');top.append(bk);
-      const host=mk('div','dhost');host.append(top);const v=slidesView({only:cur,extra:()=>deskActions(show,()=>{})});v.classList.add('inpane');host.append(v);root.append(host);return}
-    const c=deskCounts(),tiles=mk('div','tiles');[['Waiting for you',c.waiting],['Approved',c.approved],['Sent back',c.rework],['Posted',c.posted]].forEach(([k,v])=>{const t=mk('div','tile');t.append(mk('b',null,String(v)),mk('span',null,k));tiles.append(t)});
-    const segs=mk('div','segs flat');[['submitted','Waiting for you'],['approved','Approved'],['rework','Sent back'],['posted','Posted'],['all','All']].forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(k===filter));b.onclick=()=>{filter=k;render()};segs.append(b)});
-    const head=mk('div','dhead');head.append(tiles,mk('p','small','Each card is a post an intern drafted for you. Open it, approve it or send it back with a note. Approved posts go to Sam’s posting queue. Nothing posts by itself: you upload with the post package, then mark it posted.'),segs);
-    const PO=['Gifting','Scent / tea','Candle care','Spaces','Studio / art'],grid=mk('div','dgrid'),list=SHOWS.filter(s=>filter==='all'||statusOf(s.id)===filter).sort((a,b)=>a.day-b.day||PO.indexOf(a.pillar)-PO.indexOf(b.pillar));
-    if(!list.length)grid.append(mk('p','empty',filter==='submitted'?'Nothing is waiting for you. Everything has been reviewed.':'Nothing here yet.'));
-    list.forEach(s=>{const st=statusOf(s.id),card=mk('article','pcard');card.dataset.id=s.id;
-      const th=mk('canvas');th.width=162;th.height=288;th.className='pthumb';th.setAttribute('aria-label','First slide of '+s.name);const draw=()=>renderSlide(th.getContext('2d'),s.slides[0],162,288);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true});
-      const body=mk('div','pbody');body.append(mk('span','badge st-'+st,STATUS_LABEL[st]),mk('h3',null,s.name),mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account),mk('p','phook','“'+s.slides[0].t+'”'));
-      const row=mk('div','actions'),open=mk('button','prim','Open'),ap=mk('button',null,'Approve');open.onclick=()=>{cur=s.id;render()};ap.disabled=st==='approved'||st==='posted';ap.onclick=()=>{setStatus(s.id,'approved');render()};row.append(open,ap);body.append(row);card.append(th,body);th.onclick=open.onclick;grid.append(card)});
+    if(cur){const show=SHOWS.find(s=>s.id===cur.id),camp=wfCampaigns().find(c=>c.id===cur.id),bk=mk('button',null,'← Back to my desk'),top=mk('div','dbar');bk.onclick=()=>{cur=null;render()};top.append(bk);const host=mk('div','dhost');host.append(top);
+      if(camp){const pane=mk('div','campDetail');pane.append(workflowCard(camp));const st=mk('p','small'),pk=mk('button',null,'Download post package (slides, caption, link, checklist)');pk.onclick=()=>downloadCampaignPackage(camp,st);pane.append(pk,st);host.append(pane)}
+      else if(show){const stage=stageOf(show),bar=mk('div','dbar'),st=mk('span','small'),badge=mk('span','badge',STAGE_LABEL[stage]||'');bar.append(badge);
+        const cp=mk('button','prim','Copy ChatGPT image prompts');cp.onclick=()=>copyText(promptBlock(show.brief),st,'Prompts copied: paste them into ChatGPT');bar.append(cp);
+        if(stage==='images'){const bd=mk('button','prim','Build final slides');bd.onclick=async()=>{bd.disabled=true;await buildFinalSlides(show,st);bd.disabled=false;render()};bar.append(bd)}
+        if(stage==='finals'){const cm=mk('button',null,'Copy worker command');cm.onclick=()=>copyText('node tools/finish-post.mjs '+show.id,st,'Copied. The worker runs this to make the video and send it to your review.');bar.append(cm)}
+        bar.append(st);host.append(bar);host.append(slidesView({only:show.id}));
+        const det=mk('details','promptDetails');det.append(mk('summary',null,'Image prompts, one per slide'));show.slides.forEach(s=>det.append(mk('h4',null,'Slide '+s.n+': '+s.t),mk('p','small',s.prompt)));host.append(det)}
+      root.append(host);return}
+    const c=deskCounts();if(!touched&&c.waiting===0&&c.production>0)filter='production';const tiles=mk('div','tiles');[['Waiting for you',c.waiting],['In production',c.production],['Approved',c.approved],['Posted',c.posted]].forEach(([k,v])=>{const t=mk('div','tile');t.append(mk('b',null,String(v)),mk('span',null,k));tiles.append(t)});
+    const items=[...SHOWS.filter(s=>!campaignFor(s.id)).map(s=>({kind:'brief',id:s.id,show:s,order:s.day,bucket:'production'})),...wfCampaigns().map(p=>({kind:'camp',id:p.id,p,order:(SHOWS.find(s=>s.id===p.id)||{day:0}).day,bucket:p.status==='review'?'review':['queued','publishing','scheduled','uncertain'].includes(p.status)?'queue':p.status==='rework'?'rework':'posted'}))];
+    const FILTERS=[['review','Waiting for you'],['production','In production'],['queue','Approved'],['rework','Sent back'],['posted','Posted'],['all','All']];
+    const segs=mk('div','segs flat');FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(k===filter));b.onclick=()=>{filter=k;touched=true;render()};segs.append(b)});
+    const head=mk('div','dhead');head.append(tiles,mk('p','small','Each card is a post an intern drafted. “In production” posts wait for ChatGPT’s pictures, then become ready for your review. Open a card, approve it or send it back. Approved posts go to the worker, which posts through Metricool. Nothing posts by itself.'),segs);
+    const grid=mk('div','dgrid'),list=items.filter(i=>filter==='all'||i.bucket===filter).sort((a,b)=>a.order-b.order);
+    if(!list.length)grid.append(mk('p','empty',filter==='review'?'Nothing is waiting for you right now. Check “In production” to see what is being made.':'Nothing here yet.'));
+    list.forEach(it=>{const card=mk('article','pcard'),body=mk('div','pbody');card.dataset.id=it.id;let open;
+      if(it.kind==='brief'){const s=it.show,th=mk('canvas');th.width=162;th.height=288;th.className='pthumb';th.dataset.id=s.id;th.setAttribute('aria-label','First slide of '+s.name);renderSlide(th.getContext('2d'),s.slides[0],162,288);
+        body.append(mk('span','badge st-submitted',stageLabel(s)),mk('h3',null,s.name),mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)+' · research by '+s.brief.stages.research+', brief by '+s.brief.stages.brief),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account),mk('p','phook','“'+s.slides[0].t+'”'));
+        const row=mk('div','actions');open=mk('button','prim','Open');open.onclick=()=>{cur={id:s.id};render()};const cp=mk('button',null,'Copy ChatGPT prompts');cp.onclick=()=>copyText(promptBlock(s.brief),cp,'Copied');row.append(open,cp);body.append(row);card.append(th,body);th.onclick=open.onclick}
+      else{const p=it.p,img=mk('img');img.className='pthumb';img.src=p.images[0];img.alt='First image of '+p.title;
+        body.append(mk('span','badge st-'+(p.status==='review'?'submitted':p.status==='published'?'posted':p.status==='rework'?'rework':'approved'),CAMPAIGN_LABEL[p.status]||p.status),mk('h3',null,p.title),mk('p','small','Submitted by '+(p.submittedBy||'James')+' · '+roleOf(p.submittedBy||'James')),mk('p','small',p.account+' · revision '+p.revision),mk('p','phook','“'+p.title+'”'));
+        const row=mk('div','actions'),note=mk('p','small');open=mk('button','prim','Open');open.onclick=()=>{cur={id:p.id};render()};const ap=mk('button',null,'Approve');ap.disabled=p.status!=='review';ap.onclick=async()=>{ap.disabled=true;note.textContent='Saving exact revision for the worker…';const err=await approve(p);if(err){note.textContent=err;ap.disabled=false}else render()};row.append(open,ap);body.append(row,note);card.append(img,body);img.onclick=open.onclick}
+      grid.append(card)});
     root.append(head,grid)};
+  (async()=>{await refreshBriefs();try{await workflowRefresh()}catch{}render();timer=setInterval(async()=>{if(!root.isConnected){clearInterval(timer);return}if(cur)return;const was=JSON.stringify(briefInfo);await refreshBriefs();if(JSON.stringify(briefInfo)!==was)render()},8000)})();
   render();return root}
-function ownerRight(){const root=mk('div','ownerRight'),segs=mk('div','segs'),host=mk('div','host');
-  [['Desk',deskView],['Tracker',trackerView]].forEach(([n,f],i)=>{const b=mk('button',null,n);b.onclick=()=>{[...segs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(f())};segs.append(b);if(!i)b.click()});
-  root.append(segs,host);return root}
+function ownerRight(){return deskView()}
 
-/* ---- Sam: approved posts ready to upload ---- */
+/* ---- Sam: what the worker has been asked to post ---- */
 function queueView(){const root=mk('div','queue');
-  root.append(mk('p','small','Posts you approved at your desk appear here. This is a checklist: nothing here posts anything. Download the post package, upload it from your phone, then tick Posted (that also logs it for Gabby). No new accounts exist yet; the main @meiyacandlestudio account does.'));
-  const d=deskState(),list=SHOWS.filter(s=>['approved','posted'].includes((d[s.id]||{}).status)).sort((a,b)=>a.day-b.day);
-  if(!list.length){root.append(mk('p','empty','Nothing approved yet. Approve posts on your desk (click your desk in the office) and they appear here.'));return root}
-  list.forEach(s=>{const st=statusOf(s.id),card=mk('section','card qcard');card.append(mk('h3',null,s.name),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account+' · submitted by '+s.by));
-    const row=mk('div','actions'),cb=mk('input');cb.type='checkbox';cb.checked=st==='posted';cb.id='q-'+s.id;const lb=mk('label','inl','Posted');lb.htmlFor=cb.id;lb.style.margin='0';
-    const pkg=mk('button',null,'Download post package'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),stat=mk('span','small');
-    pkg.onclick=()=>downloadPackage(s,stat);cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');
-    cb.onchange=()=>{if(cb.checked){const dd=deskState();setStatus(s.id,'posted');if(!(dd[s.id]||{}).logged){logPost(s,new Date().toISOString().slice(0,10));const d2=deskState();d2[s.id].logged=true;lsSet(DKEY,d2)}stat.textContent='Marked posted and logged for Gabby.'}else{setStatus(s.id,'approved');stat.textContent='Moved back to approved.'}};
-    row.append(cb,lb,pkg,cp,cl,stat);card.append(row);root.append(card)});
+  root.append(mk('p','small','Sam’s list is what you approved. This is a checklist, not a poster: the ChatGPT worker sends queued posts to Metricool when it runs. No new accounts exist yet; @matchastudy56 is the first account.'));
+  const list=wfCampaigns().filter(p=>['queued','publishing','scheduled','published','uncertain'].includes(p.status));
+  if(!list.length){root.append(mk('p','empty','Nothing is queued. Approve a post on your desk and it appears here.'));return root}
+  list.forEach(p=>{const card=mk('section','card qcard'),row=mk('div','actions'),stat=mk('span','small'),pk=mk('button',null,'Download post package'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link');
+    pk.onclick=()=>downloadCampaignPackage(p,stat);cp.onclick=()=>copyText(p.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink({id:p.id,account:p.account}),stat,'Tagged link copied');
+    row.append(pk,cp,cl,stat);card.append(mk('h3',null,p.title),mk('p','small',CAMPAIGN_LABEL[p.status]+' · '+p.account+' · submitted by '+(p.submittedBy||'James')),mk('p','small',p.error||''),row);root.append(card)});
   return root}

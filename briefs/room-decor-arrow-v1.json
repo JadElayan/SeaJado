@@ -1,0 +1,106 @@
+{
+ "id": "room-decor-arrow-v1",
+ "title": "Room Decor Ideas →",
+ "pillar": "Spaces",
+ "hookType": "list",
+ "day": 1,
+ "submittedBy": "James",
+ "stages": {
+  "research": "Kian",
+  "brief": "Bilal",
+  "creative": "James"
+ },
+ "note": "The owner's own proven theme and hook. The owner's @matchastudy56 room-decor slideshow reached 2,496 views, 202 likes, 50 saves (screenshot, not verified analytics).",
+ "hypothesis": "Rebuilding the owner's proven format (arrow hook, personal lifestyle scenes, candle placed last) with consistent photographic scenes will match or beat its saves per 1,000 views (about 20 from the original screenshot). Only one variable differs from the original: the images. Untested.",
+ "measurement": "Saves, likes, comments and shares per 1,000 views, profile visits, tagged-link clicks (utm_campaign=room-decor-arrow-v1), attributable orders. Compare with the original post's 81 likes and 20 saves per 1,000 views. No conversion promise.",
+ "research": [
+  {
+   "url": "https://www.krumzi.com/blog/how-to-make-tiktok-carousel-posts-a-complete-guide-2026",
+   "observed": "Vendor guide (directional, not verified): carousels earn more saves than video; the first slide matters most; 5 to 10 slides; keep a consistent visual style.",
+   "decision": "Six slides in one consistent photographic style; the hook is slide 1; the candle is the last, natural step."
+  },
+  {
+   "url": "https://www.cinerads.com/blog/how-to-add-text-hooks-to-tiktok-product-slideshows",
+   "observed": "Vendor guide: keep each slide's text very short, one claim per slide, hooks work best when specific.",
+   "decision": "Every slide carries one short line (eight words or fewer) and no paragraph text."
+  },
+  {
+   "url": "https://www.cinerads.com/blog/tiktok-ai-content-policy",
+   "observed": "Vendor blog (check TikTok's own page): TikTok asks creators to label realistic AI-generated content.",
+   "decision": "Images are labelled AI-generated in the caption and the post settings."
+  }
+ ],
+ "caption": "Give me recommendations! What would you add to this corner? Asian Plum & Green Tea at meiyacandlestudio.com. AI-generated imagery.\n\n#MeiyaCandleStudio #RoomDecor #CosyHome #ReadingCorner",
+ "slides": [
+  {
+   "n": 1,
+   "t": "Room Decor Ideas →",
+   "s": "",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A cozy reading corner seen from across the room: a worn linen armchair by a window, a chunky knit throw, a small walnut side table with a stack of books. Soft morning light."
+  },
+  {
+   "n": 2,
+   "t": "A stack of books you keep coming back to",
+   "s": "",
+   "k": "",
+   "pos": "low",
+   "cta": false,
+   "prompt": "Three vintage hardcover books stacked on a walnut side table, a fourth book lying open beside them, soft window light, a quiet warm mood."
+  },
+  {
+   "n": 3,
+   "t": "Something green on the shelf",
+   "s": "",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A wall-mounted wooden pegboard painted soft sage with a few hooks, and a trailing green pothos in a small terracotta pot on a shelf below it, natural light from the left."
+  },
+  {
+   "n": 4,
+   "t": "A little matcha ritual",
+   "s": "Slow mornings count.",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A small bamboo whisk and a ceramic matcha bowl with bright green matcha on a wooden tray beside a window, a little matcha powder on the tray."
+  },
+  {
+   "n": 5,
+   "t": "Warm light, low and soft",
+   "s": "",
+   "k": "",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A paper string lamp glowing warmly on a shelf at dusk, soft warm light, cozy evening atmosphere."
+  },
+  {
+   "n": 6,
+   "t": "And a candle for the corner",
+   "s": "Meiya · Asian Plum & Green Tea",
+   "k": "",
+   "pos": "top",
+   "cta": true,
+   "prompt": "The candle from the reference image sitting on top of a stack of books on a walnut side table, a green plant softly blurred behind, window light. The candle is a clear glass jar of cream wax with the small wick and the cream label shown in the reference image. Reproduce the label EXACTLY as in the reference: same layout, same words, same artwork. Do not invent, change or add any label text. If you cannot match the label exactly, keep the label softly out of focus instead of inventing words. The candle is unlit."
+  }
+ ],
+ "account": "@matchastudy56",
+ "style": "Photorealistic lifestyle photograph for TikTok, vertical 9:16 (generate at 1024x1792 or the closest 9:16 size). Natural window light from the left, soft and slightly warm. Palette: oat, sage, walnut, cream, with one small touch of deep red. 35mm lens look, shallow depth of field, gentle film grain. A real lived-in home, slightly imperfect, never a glossy studio render. No people, no hands, no faces. NO TEXT of any kind in the image (no captions, logos or watermarks; the only words allowed are the ones printed on the candle label). Keep the top third and the lower third of the frame calm and uncluttered, because text is added on top later; keep the subject in the middle band.",
+ "references": [
+  "src/assets/product.jpg",
+  "media/01-studio.png"
+ ],
+ "checks": [
+  "No price, discount, offer, testimonial, health claim or ingredient claim. Scent notes are not ingredients.",
+  "Only verified scent notes: No.04 Asian Plum, Green Tea, Vetiver; No.02 Jasmine, White Tea, Soft Sandalwood. Other scents are named only.",
+  "Compare the candle label in every image with the real jar. If any word or artwork differs, regenerate that image before approving.",
+  "Images are AI-generated (ChatGPT Images, OpenAI). Turn on TikTok's AI-generated label when posting. Never describe them as camera photographs.",
+  "Website CTA only; TikTok Shop is not used. Tagged link in the bio."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Images generated with ChatGPT Images (OpenAI) from the prompts in this brief and the candle reference image; text overlays added by the Meiya app. Not camera photographs.",
+ "brief": "Slide-by-slide plan with one image prompt per slide. ChatGPT generates the images; the app adds the text."
+}

@@ -131,3 +131,6 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 .twoTab{display:flex;flex-direction:column;flex:1;min-height:0}.twoTab>.tabA,.twoTab>.tabB{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}.twoTab>[hidden]{display:none}.tabA.pad,.tabB{padding:16px}
 
 @media(max-width:560px){.brand strong{white-space:nowrap;font-size:12px}#metricoolRemaining{font-size:10px;padding:2px 6px}#metricoolRemaining .qlong{display:none}#profile{top:112px}}
+
+.flowPath.pending{stroke:#f0c969;stroke-opacity:.95;animation:transferFlow 3.2s linear infinite}.flowLegend{position:absolute;left:8px;top:92px;z-index:4;display:none;flex-direction:column;gap:2px;background:#14273aee;border:2px solid #a5c4b3;padding:5px 9px;font-size:11px;color:#dfe8e4;pointer-events:none}.flowLegend b{color:#fff0c8}.flowLegend .g{color:#6ef0a4}.flowLegend .y{color:#f0c969}@media(prefers-reduced-motion:reduce){.flowPath.pending{animation:none}}
+.campDetail{padding:14px;overflow:auto;flex:1;min-height:0}.promptDetails{padding:10px 14px;background:#fbf7e7;border-top:1px solid #cfc6a6;max-height:200px;overflow:auto}

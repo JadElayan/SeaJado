@@ -1,0 +1,106 @@
+{
+ "id": "tea-order-quiz-v1",
+ "title": "Which Meiya matches your tea order?",
+ "pillar": "Scent / tea",
+ "hookType": "quiz",
+ "day": 2,
+ "submittedBy": "Kian",
+ "stages": {
+  "research": "Kian",
+  "brief": "Bilal",
+  "creative": "James"
+ },
+ "note": "Research-led: tea and matcha are rising 2026 scent themes, and a quiz asks for comments. Scent notes only, no ingredient claims.",
+ "hypothesis": "A tea-order quiz that asks viewers to comment will earn more comments per 1,000 views than the owner's statement-style room post, at similar saves. Untested.",
+ "measurement": "Comments and saves per 1,000 views, shares, profile visits, tagged-link clicks (utm_campaign=tea-order-quiz-v1), attributable orders. Count which tea orders viewers comment, to learn which scent is asked for most.",
+ "research": [
+  {
+   "url": "https://www.qogita.com/blog/7-fragrance-trends-of-2026/",
+   "observed": "Retailer blog (vendor, no method shown): matcha as a fragrance note up 173% in search interest; tea scents up 45% in social mentions.",
+   "decision": "A tea-led hook for the whole post."
+  },
+  {
+   "url": "https://www.livingetc.com/us/features/tea-home-fragrance-trend",
+   "observed": "Editorial: tea is a rising home-fragrance theme, with white tea and jasmine blends appearing.",
+   "decision": "Four tea moments mapped to the four current scents."
+  },
+  {
+   "url": "https://www.cinerads.com/blog/how-to-add-text-hooks-to-tiktok-product-slideshows",
+   "observed": "Vendor guide: hooks that name something specific stop the scroll better than generic product shots.",
+   "decision": "Slide 1 asks a specific question and names the product."
+  }
+ ],
+ "caption": "Comment your tea order and we will match it to a Meiya scent. Scent notes, not ingredients. meiyacandlestudio.com. AI-generated imagery.\n\n#MeiyaCandleStudio #TeaLover #CandleTok #ScentNotes",
+ "slides": [
+  {
+   "n": 1,
+   "t": "Which Meiya matches your tea order?",
+   "s": "",
+   "k": "TEA LOVERS",
+   "pos": "top",
+   "cta": false,
+   "prompt": "Top-down flat lay of four different drinks on a pale linen cloth: a bowl of green matcha, a clear glass cup of pale jasmine tea, a glass of iced tea with a citrus slice, and a small amber tea in a ceramic cup. Tidy composition, generous empty margins, soft daylight."
+  },
+  {
+   "n": 2,
+   "t": "Green tea, no sugar.",
+   "s": "No.04 · Asian Plum & Green Tea",
+   "k": "YOUR ORDER",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A bowl of vivid green tea beside a small branch of pink plum blossoms on a pale surface, soft window light, calm negative space."
+  },
+  {
+   "n": 3,
+   "t": "Jasmine tea in the afternoon.",
+   "s": "No.02 · Jasmine & White Tea",
+   "k": "YOUR ORDER",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A white porcelain cup of pale jasmine tea with a few fresh white jasmine flowers on the saucer, soft afternoon light."
+  },
+  {
+   "n": 4,
+   "t": "Iced citrus tea.",
+   "s": "No.01 · Yuzu & Sweet Orange",
+   "k": "YOUR ORDER",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A tall glass of iced tea with ice, a slice of yellow citrus and a slice of orange, condensation on the glass, bright morning light."
+  },
+  {
+   "n": 5,
+   "t": "A warm osmanthus cup.",
+   "s": "No.03 · Mandarin & Osmanthus",
+   "k": "YOUR ORDER",
+   "pos": "top",
+   "cta": false,
+   "prompt": "A small ceramic cup of warm amber tea with tiny orange osmanthus blossoms scattered beside it, warm golden light."
+  },
+  {
+   "n": 6,
+   "t": "Comment your tea order.",
+   "s": "We will match it.",
+   "k": "",
+   "pos": "top",
+   "cta": true,
+   "prompt": "The candle from the reference image on a small wooden tray next to a cup of green tea, soft window light. The candle is a clear glass jar of cream wax with the small wick and the cream label shown in the reference image. Reproduce the label EXACTLY as in the reference: same layout, same words, same artwork. Do not invent, change or add any label text. If you cannot match the label exactly, keep the label softly out of focus instead of inventing words. The candle is unlit."
+  }
+ ],
+ "account": "@matchastudy56",
+ "style": "Photorealistic lifestyle photograph for TikTok, vertical 9:16 (generate at 1024x1792 or the closest 9:16 size). Natural window light from the left, soft and slightly warm. Palette: oat, sage, walnut, cream, with one small touch of deep red. 35mm lens look, shallow depth of field, gentle film grain. A real lived-in home, slightly imperfect, never a glossy studio render. No people, no hands, no faces. NO TEXT of any kind in the image (no captions, logos or watermarks; the only words allowed are the ones printed on the candle label). Keep the top third and the lower third of the frame calm and uncluttered, because text is added on top later; keep the subject in the middle band.",
+ "references": [
+  "src/assets/product.jpg",
+  "media/01-studio.png"
+ ],
+ "checks": [
+  "No price, discount, offer, testimonial, health claim or ingredient claim. Scent notes are not ingredients.",
+  "Only verified scent notes: No.04 Asian Plum, Green Tea, Vetiver; No.02 Jasmine, White Tea, Soft Sandalwood. Other scents are named only.",
+  "Compare the candle label in every image with the real jar. If any word or artwork differs, regenerate that image before approving.",
+  "Images are AI-generated (ChatGPT Images, OpenAI). Turn on TikTok's AI-generated label when posting. Never describe them as camera photographs.",
+  "Website CTA only; TikTok Shop is not used. Tagged link in the bio."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Images generated with ChatGPT Images (OpenAI) from the prompts in this brief and the candle reference image; text overlays added by the Meiya app. Not camera photographs.",
+ "brief": "Slide-by-slide plan with one image prompt per slide. ChatGPT generates the images; the app adds the text."
+}

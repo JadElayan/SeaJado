@@ -8,8 +8,8 @@ const team=[
  {name:'Kian',role:'Research intern',shirt:'#ba8b50',hair:'#624731',badge:'RESEARCHING',now:'First research pass done (web search, sources linked).',next:'Needs real ad screenshots to go deeper.',plan:['Boy Smells, Salt & Stone, Le Labo, Margiela, Otherland','Repeat monthly','Flag what cannot be verified'],model:'Top tier with web search. Research quality is the whole point.',work:'research'},
  {name:'Liam',role:'Catalog and pricing',shirt:'#6d938a',hair:'#181e24',badge:'CATALOG',now:'4 current scents. Current prices kept.',next:'Recheck live Shopify before showing any price or offer.',plan:['Exclude No.05 (archived)','Original photos only','Gift-set and offer ideas need your approval'],model:'Small tier. Facts and formatting, as long as you recheck Shopify.',work:'liam'},
  {name:'Stony',role:'Ads intern',shirt:'#8b788f',hair:'#171d25',badge:'PLANNING',now:'Ad test plan drafted. Nothing spent, no ad account connected.',next:'Waiting for organic winners and your budget decision.',plan:['3-5 hooks per concept','Change one thing at a time','Tag every link'],model:'Mid tier for hook variants; top tier for budget and offer decisions.',work:'ads'},
- {name:'Augustine',role:'Email and retention intern',nick:'Agu',shirt:'#c26d5a',hair:'#3a2a22',badge:'PLACEHOLDER',now:'Placeholder desk. Nothing is connected.',next:'Plan an email sign-up and a thank-you email.',plan:['Welcome email','Post-purchase thank-you','Holiday reminders'],model:'Mid tier for email drafts.',work:'email'},
- {name:'Kaylee',role:'Creator and community intern',shirt:'#d6b04a',hair:'#7a4a2c',badge:'PLACEHOLDER',now:'Placeholder desk. Nothing is connected.',next:'Plan small-creator gifting and comment replies.',plan:['Pick small creators to gift','Draft a polite outreach note','Reply to comments in the brand voice'],model:'Small tier for comment replies; mid tier for outreach notes.',work:'community'}
+ {name:'Augustine',role:'Email and retention intern',nick:'Agu',shirt:'#c26d5a',hair:'#14181d',badge:'PLACEHOLDER',now:'Placeholder desk. Nothing is connected.',next:'Plan an email sign-up and a thank-you email.',plan:['Welcome email','Post-purchase thank-you','Holiday reminders'],model:'Mid tier for email drafts.',work:'email'},
+ {name:'Kaylee',role:'Creator and community intern',shirt:'#d6b04a',hair:'#14181d',badge:'PLACEHOLDER',now:'Placeholder desk. Nothing is connected.',next:'Plan small-creator gifting and comment replies.',plan:['Pick small creators to gift','Draft a polite outreach note','Reply to comments in the brand voice'],model:'Small tier for comment replies; mid tier for outreach notes.',work:'community'}
 ];
 const OWNER=team.length;
 const rowA=[55,205,355,505].map(x=>({x,y:140})),rowB=[48,159,270,381,492].map(x=>({x,y:248}));
@@ -127,7 +127,7 @@ function drawOffice(t){
     sprite(w.at.x-12,w.at.y-40-lift,m.shirt,m.hair,c,1,pose);
     if(w.mode==='hold'&&w.emote)emoteBubble(w.at.x,w.at.y-40,w.emote,t)});
   OFFICE_FLAMES.forEach(f=>flame(f,t));
-  {const w=(window.meiyaReviewCount||0)+deskCounts().waiting;
+  {const w=deskCounts().waiting;
     if(w>0){const label=String(w),bw=tw(label)+8,bx=276,by=40+(Math.floor(t/500)%2);r(bx,by,bw,11,'#2f2326');r(bx+1,by+1,bw-2,9,'#e8493e');txt(label,bx+bw/2,by+2,'#fff',1,'c');r(bx+3,by+11,3,2,'#2f2326')}}
   if(Math.floor(t/600)%2)r(604,172,2,2,'#ff6a5a');
   wxTint(.3,.16);

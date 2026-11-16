@@ -19,7 +19,7 @@ const taggedLink=(s,medium='organic')=>'https://'+SITE+'/?utm_source=tiktok&utm_
 function slidesView(opts={}){
   const root=mk('div','viewer');let si=0,ci=0;const list=opts.only?SHOWS.filter(s=>s.id===opts.only):SHOWS;
   const bar=mk('div','vbar'),sel=mk('select');sel.setAttribute('aria-label','Choose slideshow');
-  if(opts.only)sel.hidden=true;else['Gifting','Scent / tea','Candle care','Spaces','Studio / art'].forEach(pl=>{const og=document.createElement('optgroup');og.label=pl;list.forEach((s,i)=>{if(s.pillar===pl)og.append(new Option('Day '+s.day+' · '+s.name,i))});sel.append(og)});
+  if(opts.only)sel.hidden=true;else[...new Set(list.map(x=>x.pillar))].forEach(pl=>{const og=document.createElement('optgroup');og.label=pl;list.forEach((s,i)=>{if(s.pillar===pl)og.append(new Option('Day '+s.day+' · '+s.name,i))});sel.append(og)});
   const prev=mk('button','sq','◀'),next=mk('button','sq','▶'),count=mk('span','count');prev.title='Previous slide (←)';next.title='Next slide (→)';prev.setAttribute('aria-label','Previous slide');next.setAttribute('aria-label','Next slide');
   const exp=mk('button','prim','Export slide PNG'),all=mk('button','','Export all'),stat=mk('span','vstat','Draft · not posted');
   bar.append(sel,prev,count,next,exp,all,stat);
@@ -28,13 +28,13 @@ function slidesView(opts={}){
   const g=cv.getContext('2d');
   function fit(){root.classList.toggle('narrow',root.clientWidth>0&&root.clientWidth<640);const w=box.clientWidth-24,h=box.clientHeight-24;if(w<=0||h<=0)return;const hh=Math.max(120,Math.min(h,w*16/9)),ww=hh*9/16;cv.style.width=Math.floor(ww)+'px';cv.style.height=Math.floor(hh)+'px'}
   function infoPanel(){const s=list[ci],sl=s.slides[si];info.replaceChildren();
-    info.append(mk('h3',null,s.name),mk('span','badge st-'+statusOf(s.id),STATUS_LABEL[statusOf(s.id)]));
+    info.append(mk('h3',null,s.name),mk('span','badge',stageLabel(s)));
     info.append(mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account+' · '+s.pillar+' · hook: '+s.hook));
     info.append(mk('h4',null,'This slide'),mk('p','slidetext',(sl.k?sl.k+' — ':'')+sl.t.replace(/\n/g,' ')+(sl.s?' — '+sl.s:'')),mk('p','small','Visual: '+imgLabel(sl)));
     info.append(mk('h4',null,'Caption'),mk('p','caption',s.caption));
-    const row=mk('div','actions'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),pk=mk('button',null,'Download post package');
-    cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');pk.onclick=()=>downloadPackage(s,stat);row.append(cp,cl,pk);
-    info.append(row,mk('p','small',s.note+(s.slides.some(x=>x.crop)?' This post uses the AI-generated reference photo: turn on TikTok’s AI-generated label.':' All visuals are original illustrations drawn for Meiya.')+' Website link only; no TikTok Shop tag.'))}
+    const row=mk('div','actions'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),pk=mk('button',null,'Copy image prompts');
+    cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');pk.onclick=()=>copyText(promptBlock(s.brief),stat,'Image prompts copied: paste them into ChatGPT');row.append(cp,cl,pk);
+    info.append(row,mk('p','small',s.note+(s.brief&&s.brief.aiDisclosure!==false?' The pictures are AI-generated (ChatGPT Images): turn on TikTok’s AI-generated label.':' All visuals are original illustrations drawn for Meiya.')+' Website link only; no TikTok Shop tag.'))}
   function show(){const s=list[ci];count.textContent='Slide '+(si+1)+' of '+s.slides.length;renderSlide(g,s.slides[si],1080,1920);[...strip.children].forEach((b,i)=>{b.setAttribute('aria-current',i===si?'true':'false')});infoPanel();fit()}
   function build(){strip.replaceChildren();list[ci].slides.forEach((s,i)=>{const b=mk('button','thumb');b.setAttribute('aria-label','Go to slide '+(i+1));const t=mk('canvas');t.width=108;t.height=192;b.append(t);b.onclick=()=>{si=i;show()};strip.append(b);const draw=()=>renderSlide(t.getContext('2d'),s,108,192);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true})});show()}
   sel.onchange=()=>{ci=+sel.value;si=0;build()};
@@ -46,6 +46,7 @@ function slidesView(opts={}){
   all.onclick=async()=>{const keep=si;for(let i=0;i<list[ci].slides.length;i++){si=i;show();await dl('meiya-'+list[ci].id+'-slide-'+(i+1)+'.png');await new Promise(r=>setTimeout(r,350))}si=keep;show();stat.textContent='All slides downloaded'};
   const ro=new ResizeObserver(fit);ro.observe(box);ro.observe(root);
   if(!photo.complete)photo.addEventListener('load',()=>show(),{once:true});
+  const onBg=()=>{if(!root.isConnected){window.removeEventListener('meiya-bg',onBg);return}show();[...strip.querySelectorAll('canvas')].forEach((t,i)=>{const sl=list[ci].slides[i];if(sl)renderSlide(t.getContext('2d'),sl,108,192)})};window.addEventListener('meiya-bg',onBg);
   build();return root}
 
 /* ---- markdown reader (headings, lists, tables, links) ---- */
@@ -128,7 +129,7 @@ function trackerView(){
   ksel.onchange=()=>{kpi=ksel.value;renderIns()};renderAll();return root}
 
 /* ---- Stony: ad test plan + link tagger ---- */
-const HOOKS={'gift-1':['Impossible to shop for? Start here.','The gift they will actually use.','A book, a tea and a candle.','3 gift ideas for the hard-to-shop-for.','Cosy-night-in gift idea.'],'scent-1':['Which Meiya matches your tea order?','Your tea order says a lot.','Tea people: this candle is for you.','Green tea, no sugar? Meet your candle.','Order tea, light a candle.'],'care-1':['Why your candle is tunneling.','Do this before you light it.','The first burn matters.','Your candle should not look like this.','Four habits for an even burn.']};
+const HOOKS={'gift-impossible-v1':['Impossible to shop for? Start here.','The gift they will actually use.','A book, a tea and a candle.','3 gift ideas for the hard-to-shop-for.','Cosy-night-in gift idea.'],'tea-order-quiz-v1':['Which Meiya matches your tea order?','Your tea order says a lot.','Tea people: this candle is for you.','Green tea, no sugar? Meet your candle.','Order tea, light a candle.'],'room-decor-arrow-v1':['Room Decor Ideas →','Small things that make a room feel like yours.','Your reading corner, finished.','A cozy corner in 5 steps.','Give me recommendations!']};
 function utmBuilder(){const box=mk('section','card'),sel=mk('select'),med=mk('select'),out=mk('input'),cp=mk('button',null,'Copy'),stat=mk('span','small');
   box.append(mk('h3',null,'Link tagger'));SHOWS.forEach(s=>sel.append(new Option(s.name,s.id)));[['organic','Organic post'],['paid','Paid ad']].forEach(([v,l])=>med.append(new Option(l,v)));sel.setAttribute('aria-label','Slideshow');med.setAttribute('aria-label','Organic or paid');out.readOnly=true;out.setAttribute('aria-label','Tagged link');
   const upd=()=>{out.value=taggedLink(SHOWS.find(s=>s.id===sel.value),med.value)};sel.onchange=upd;med.onchange=upd;upd();cp.onclick=()=>copyText(out.value,stat,'Copied');

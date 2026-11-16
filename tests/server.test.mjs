@@ -10,6 +10,7 @@ before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=a
  token=JSON.parse(await readFile(path.join(dir,'worker-session.json'),'utf8')).token;});
 after(()=>{proc?.kill();});
 const post=(p,body,h={})=>fetch(base+p,{method:'POST',headers:{...J,...h},body:JSON.stringify(body)});
+test('image requests require owner-origin POST and deduplicate per brief',async()=>{assert.equal((await post('/api/images/request',{id:'gift-impossible-v1'})).status,403);const o={Origin:base};const a=await (await post('/api/images/request',{id:'gift-impossible-v1'},o)).json();assert.equal(a.job.state,'queued');const b=await (await post('/api/images/request',{id:'gift-impossible-v1'},o)).json();assert.equal(a.job.id,b.job.id);const list=await (await fetch(base+'/api/images')).json();assert.equal(list.jobs.length,1);assert.equal(list.jobs[0].prompts.length,6);assert.equal((await post('/api/worker/images/claim',{id:a.job.id})).status,403);const c=await (await post('/api/worker/images/claim',{id:a.job.id},{'X-Seajado-Worker':token})).json();assert.equal(c.job.state,'generating');assert.equal((await post('/api/worker/images/complete',{id:a.job.id,claimId:c.job.claimId,notes:[]},{'X-Seajado-Worker':token})).status,400);const wf=await (await fetch(base+'/api/workflow')).json();assert.equal(wf.quota.reserved||0,0,'image requests never reserve posting slots');});
 test('static guard: secrets and runtime files are never served, including Windows-style paths',()=>{
  for(const lib of [path,path.win32]){const r=lib===path.win32?'C:\\proj':'/proj';
   for(const bad of ['/.runtime/worker-session.json','/src/../.runtime/x','/src/%2e%2e/.runtime/x','/src/x\\..\\..\\.runtime\\worker-session.json','/media/a\\..\\..\\.runtime\\workflow.json','/server/server.mjs','/.git/config','/src/.hidden','/src/%00']){assert.equal(safeStaticPath(r,bad,lib),null,lib===path.win32?'win32 '+bad:bad);}
@@ -48,3 +49,4 @@ test('slides: only same-origin, known brief, real PNG',async()=>{
  assert.equal((await post('/api/slides',{id:'../x',n:1,png},o)).status,400,'path trick');
  assert.equal((await post('/api/slides',{id:'gift-impossible-v1',n:1,png},o)).status,200);
  const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.find(b=>b.id==='gift-impossible-v1').finals[0],true);});
+

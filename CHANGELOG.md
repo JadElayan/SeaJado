@@ -1,3 +1,13 @@
+## Campaign handoffs and allowance — 2026-11-16 (chatgpt/campaign-workflow, Codex)
+Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/styles.css, meiya-office.html, server/*, tools/bundle.mjs, tests/workflow.test.mjs, media/*, docs/PUBLISHING_AND_HANDOFFS.md, inbox/for-claude.md, .gitignore.
+- New campaign desk with saved photo option v2, actual MP4, research-to-creative decisions and feedback history.
+- Top-left allowance: verified 0/20 baseline; tracked reservations; explicitly not a live Metricool quota feed.
+- Recorded-handoff green line replay, respecting motion pause; no fake autonomous agents.
+- Local durable backend with exact revision validation, duplicate prevention, monthly cap, uncertain-outcome handling and server-only adapter contract.
+- Publishing BLOCKED: no website publishing adapter, no credentials/plan upgrade purchased, no real provider write. Approve returns a concrete error instead of faking publication. See docs for next integration work.
+- Tests: six backend tests pass; real browser desk/source/preview/blocked approval/replay/return verified at 1280×720. No full legacy/mobile/live-provider test.
+
+
 # Change log
 
 ## Content v2, owner desk and post packages — 2026-11-16 (branch `claude/content-v2-desk`, Claude)
@@ -89,3 +99,4 @@ Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/offic
 - Existing pixel city/office with 7 staff, owner computer, profiles, local notes, motion controls and embedded post preview.
 - Last completed character change: James, Bilal, Gabby, Sam, Kian, Liam and Stony, with user-specified hair/skin/height differences.
 - Nothing posted/scheduled; five proposed accounts remain uncreated/unconnected. TikTok Shop pending EIN/verification.
+

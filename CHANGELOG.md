@@ -1,5 +1,19 @@
 # Change log
 
+## Research, new roster and tracker — 2026-11-16 (branch `claude/office-redesign`, Claude)
+Files: `meiya-office.html`, `research/2026-11-16-competitor-research.md`, `research/playbook-v1.md`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`, `CHANGELOG.md`.
+
+- **Roster (9 staff + owner):** Bilal marketing lead; James content creation (now also layouts and creative); Gabby analytics; Sam posting; Kian research (his shop-ops tasks moved to Liam as catalog and pricing); Stony ads; Remy email and retention (placeholder); Cleo creator and community (placeholder). Remy and Cleo are placeholder characters with invented names and looks; rename or redraw them. Every desk shows a suggested model tier.
+- **Research (Kian):** first pass on Boy Smells, Salt & Stone, Le Labo, Maison Margiela Replica, Otherland, Homesick, Brooklyn Candle Studio and the category. Done by web search only; TikTok, Instagram and the Meta Ad Library could not be opened, so no competitor post or ad was actually viewed. Every claim is labelled Reported / Vendor / Unverified / Opinion with a link. Salt & Stone appears to be a body-care brand, not candles; flagged. The research is readable in the app (Kian and Bilal).
+- **Playbook v1 (Bilal):** five content pillars, slideshow rules, measurement rules, ad test plan, 14-day order of work.
+- **New slideshows (James):** 6 new drafts built from the research (gift problem-hook, tea-order quiz, candle-care tunneling, 3 candle habits, winter room reset, label close-up) plus the 3 originals kept as baselines for A/B comparison. Only verified facts, no offers, no prices, other scents shown as type cards (never with the wrong label). New card slide style; text moved below the candle on book slides so the label stays readable.
+- **Tracker (Gabby):** log each post (hook, caption, images used, slide count) and type in views, likes, comments, shares, saves, visits, clicks, orders, revenue. Compares by pillar, hook type, hook length, slide-1 image, caption question, caption length, slide count, account, slideshow, against orders / saves / clicks / engagement / revenue per 1k views. Verdicts only after 3+ posts and 1,000+ views. Stays empty until real data is entered. CSV export and import. Stored in the browser (`meiya-tracker-v1`).
+- **Posting queue (Sam):** checklist with suggested dates, copy caption, copy tagged link; ticking "Posted" logs the post for Gabby once. It does not post anything.
+- **Ads (Stony):** plan, hook-variant ideas and a link tagger (`utm_*` per slideshow and account). No ad account; nothing spent.
+- **Tests:** `node tests/office.test.cjs`, 45 checks in real Chromium, all pass (9 desks + owner, panes, tracker verdict logic, persistence, CSV round-trip, queue-to-tracker link, slides, export, mobile).
+
+**Not done / blockers:** no competitor post or ad was viewed directly (needs screenshots from the owner or allowed hosts). No accounts, ad account, Shopify or TikTok connection. No offer, price or video assets decided. The HTML should be split into modules before several chats work on it at once.
+
 ## Office redesign — 2026-11-16 (branch `claude/office-redesign`, Claude)
 Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/office.test.cjs`, `AGENTS.md`, `CLAUDE.md`. `upcoming-posts.html` left untouched as the old baseline.
 

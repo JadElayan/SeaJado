@@ -10,3 +10,5 @@ Shared by every AI assistant working in this repo. Claude reads `CLAUDE.md`, whi
 6. Brand is spelled MEIYA / Meiya. City is Seajado.
 7. Do not fake connections: no live agent telemetry, no pretend publishing. Drafts stay labelled as drafts.
 8. Test in a real browser before saying something works. Update `CHANGELOG.md` with changes, tests and blockers.
+9. Research and metrics must be honest: cite a link, label how reliable it is, and never invent numbers, reviews, competitor results or sales. Unknown stays unknown.
+10. Model tiers and the multi-chat plan are in `docs/models-and-chats.md`.

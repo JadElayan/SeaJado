@@ -1,5 +1,7 @@
 # Seajado campaign system — November 16, 2026
 
+Historical first-backend handoff. The owner subsequently selected a ChatGPT worker queue and renamed the city San Fran Jado. Read ../README_SAN_FRAN_JADO_BACKEND.md and WORKER_PROMPT.md for the current implementation; the direct-adapter blocker described below is not the selected route. The worker queue is implemented, but live external upload/publication still needs verification.
+
 ## Run
 From the repository folder: `node server/server.mjs`. Open http://127.0.0.1:4173/src/index.html#desk (or the PORT printed by the server). This is a local application, not a deployed public website. The current preview runs on port 4175.
 

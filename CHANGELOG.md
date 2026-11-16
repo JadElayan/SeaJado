@@ -1,3 +1,11 @@
+## San Fran Jado + asynchronous publishing worker — 2026-11-16 (chatgpt/san-fran-jado, Codex)
+Files: AGENTS.md, README.md, README_SAN_FRAN_JADO_BACKEND.md, docs/WORKER_PROMPT.md, docs/PUBLISHING_AND_HANDOFFS.md, src/index.html, src/js/06-city.js, src/js/10-nav.js, src/js/11-workflow.js, server/server.mjs, server/workflow.mjs, tools/worker-job.mjs, tests/workflow.test.mjs, meiya-office.html, inbox/for-claude.md.
+- Owner renamed the visible city; repository/storage identifiers preserved.
+- Owner selected queue → ChatGPT worker → existing Metricool connector; no direct API subscription purchased.
+- Added real queued state, reserved slots, authenticated local import/claim/receipt commands, content/media fingerprints, withdrawal, higher-revision import and uncertain-write protection. Single-server lock prevents competing instances.
+- Added detailed backend README and installed prompt documentation; updated the existing daily 6 p.m. worker successfully.
+- Validation: 15 backend tests pass; renamed responsive UI and worker list command verified; duplicate-server start rejected. No live external upload/publication or unattended run verified.
+
 ## Campaign handoffs and allowance — 2026-11-16 (chatgpt/campaign-workflow, Codex)
 Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/styles.css, meiya-office.html, server/*, tools/bundle.mjs, tests/workflow.test.mjs, media/*, docs/PUBLISHING_AND_HANDOFFS.md, inbox/for-claude.md, .gitignore.
 - New campaign desk with saved photo option v2, actual MP4, research-to-creative decisions and feedback history.
@@ -9,6 +17,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 
 # Change log
+
+## Claude review of PR #6 — 2026-11-16 (branch `claude/review-fixes`)
+See `docs/CLAUDE_REVIEW_2026-11-16.md`. Fixed: Windows path gap in static serving, staff panes wiped by the campaign override (now tabs), phone header overlap, AI-label confirmation on receipts, `localhost` accepted, honest button/alt wording; added `SEAJADO_RUNTIME`, `tests/server.test.mjs` (HTTP layer), three illustrated review candidates in `candidates/` and `tools/render-candidates.cjs`. Tests: 23 backend + 65 browser pass. Not verified: any real Metricool upload or TikTok publication.
 
 ## Content v2, owner desk and post packages — 2026-11-16 (branch `claude/content-v2-desk`, Claude)
 Files: `src/js/09-art.js` (new), `09-content.js` (new), `09-desk.js` (new), `09-views.js`, `07-office.js`, `10-nav.js`, `src/styles.css`, `tests/office.test.cjs`, `meiya-office.html`.

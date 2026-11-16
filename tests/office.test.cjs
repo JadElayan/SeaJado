@@ -31,7 +31,9 @@ for(const n of names){
 }
 // owner
 await p.click('button[aria-label^="Open your desk"]');await p.waitForTimeout(650);
-ok('desk shows 35 waiting',/35 waiting for you/.test(await p.textContent('#leftBody')));
+ok('owner desk opens on the worker-queue campaigns',/Your campaign desk/.test(await p.textContent('#rightBody')));
+await p.click('text=Illustrated posts (upload by hand)');await p.waitForTimeout(300);
+ok('illustrated desk shows 35 waiting',/35/.test(await p.textContent('.tiles')));
 await p.click('.pcard >> nth=0 >> text=Open');await p.waitForTimeout(500);
 ok('desk detail shows who submitted',/Submitted by Bilal/.test(await p.textContent('#rightBody')));
 await p.fill('input[aria-label^="Note to"]','shorter hook please');await p.click('button:has-text("Send back")');await p.waitForTimeout(150);

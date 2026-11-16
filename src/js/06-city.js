@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- CITY: Seajado ---------- */
+/* ---------- CITY: San Fran Jado ---------- */
 let cityBg,cityMid,cityFg,cityBgNight,cityBgOver;
 const BASE=288;
 function glassTower(x,top,w,pal,sign){const h=BASE-top;
@@ -162,3 +162,4 @@ function drawCity(t){
   if(WX.rain>.3)for(let i=0;i<10;i++){const slot=Math.floor(t/400)+i*7;r(Math.floor(hsh(slot,i)*W),306+Math.floor(hsh(i,slot)*34),3,1,'rgba(220,235,250,.5)')}
   wxRain(t);
 }
+

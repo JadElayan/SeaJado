@@ -95,6 +95,15 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 .viewer.narrow{overflow:auto;display:block}.viewer.narrow .vmain{display:flex;flex-direction:column}
 .viewer.narrow .strip{flex-direction:row}.viewer.narrow .slideBox{height:min(74dvh,640px)}.viewer.narrow .vinfo{border-left:0}
 .viewer.narrow .vbar{position:sticky;top:0;z-index:2}
+/* owner desk */
+.desk{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}.dhead{display:flex;flex-direction:column;gap:8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.pcard{display:flex;gap:12px;background:#fbf7e7;border:2px solid var(--line);padding:10px}.pthumb{width:108px;height:192px;flex:none;border:1px solid #cfc6a6;cursor:pointer;background:#fff}
+.pbody{display:flex;flex-direction:column;gap:4px;min-width:0}.pbody h3{margin:2px 0;font-size:15px}.pbody p{margin:0}.phook{font-family:Georgia,serif;font-size:14px;color:#3a3a34}
+.st-submitted{background:#f6d98a}.st-approved{background:#bfe0b0}.st-rework{background:#f2b5a8}.st-posted{background:#b8d4ee}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#efe6c8;border-bottom:1px solid var(--line)}.dbar input{flex:1;min-width:160px;padding:6px 8px;border:2px solid #b9ad88;background:#fffcf0}
+.dhost{display:flex;flex-direction:column;flex:1;min-height:0;height:100%}.dhost>.viewer{flex:1;min-height:0}
+.ownerRight>.host{flex:1;min-height:0;overflow:auto}.host>.desk.detail{height:100%;padding:0}.host>.desk.detail .dhost{height:100%}.dhost>.viewer.inpane{border:0}
 /* tables, tracker, queue */
 .pane a{color:#2f6a8f}.pane code{background:#e8dfc3;padding:0 4px;font-size:.92em}
 .tblwrap{overflow:auto;margin:10px 0;border:1px solid var(--line);background:#fbf7e7;max-width:100%}
@@ -577,6 +586,8 @@ function drawOffice(t){
     sprite(w.at.x-12,w.at.y-40-lift,m.shirt,m.hair,c,1,pose);
     if(w.mode==='hold'&&w.emote)emoteBubble(w.at.x,w.at.y-40,w.emote,t)});
   OFFICE_FLAMES.forEach(f=>flame(f,t));
+  {const w=deskCounts().waiting;
+    if(w>0){const label=String(w),bw=tw(label)+8,bx=276,by=40+(Math.floor(t/500)%2);r(bx,by,bw,11,'#2f2326');r(bx+1,by+1,bw-2,9,'#e8493e');txt(label,bx+bw/2,by+2,'#fff',1,'c');r(bx+3,by+11,3,2,'#2f2326')}}
   if(Math.floor(t/600)%2)r(604,172,2,2,'#ff6a5a');
   wxTint(.3,.16);
   if(WX.night>.02)[[96,10],[450,10]].forEach(([x,y])=>{c.globalAlpha=WX.night;for(let k=0;k<44;k++)r(x+Math.floor(hsh(k,x)*92),y+16+Math.floor(hsh(k,y)*18),1,2,'#ffd987');c.globalAlpha=1;glow(x+47,y+46,60,.12*WX.night)});
@@ -641,6 +652,329 @@ function drawCafe(t){
 </script>
 <script>
 'use strict';
+/* ---------- SLIDE ART ENGINE: original illustrations + editorial layouts (1080 x 1920) ----------
+   Everything is drawn in code, so there are no stock or AI images except the optional reference photo. */
+const SITE='meiyacandlestudio.com';
+const SERIF='Georgia,"Times New Roman",serif',SANS='"Helvetica Neue",Helvetica,Arial,sans-serif';
+const PAL={
+ cream:{bg:['#f6eedc','#efe3c8'],ink:'#1d201e',acc:'#c9372f',soft:'#8a8068'},
+ plum:{bg:['#f6dde0','#ebc4cb'],ink:'#2b1a20',acc:'#8c2d4b',soft:'#8a5a66'},
+ tea:{bg:['#e3ecd3','#cddcb8'],ink:'#1f2b1d',acc:'#3f6a3a',soft:'#5f7556'},
+ jasmine:{bg:['#f8f4ea','#ece7d7'],ink:'#222522',acc:'#5f8a55',soft:'#7a7f70'},
+ citrus:{bg:['#fcecb0','#f7d775'],ink:'#2b2210',acc:'#d2761f',soft:'#8a6f2a'},
+ osman:{bg:['#f9dcb6','#f1bb82'],ink:'#2e1c0f',acc:'#b24a1b',soft:'#8a5a38'},
+ ink:{bg:['#1c2024','#111416'],ink:'#f5f0e4',acc:'#e8493e',soft:'#a9a493'},
+ sage:{bg:['#d3dfc9','#bccdae'],ink:'#1d2a1d',acc:'#2f5a38',soft:'#5d7358'},
+ blush:{bg:['#f7e4de','#efd0c7'],ink:'#2b1d1b',acc:'#b24a3b',soft:'#8a6358'},
+ night:{bg:['#263243','#18202c'],ink:'#f5f0e4',acc:'#f2c46d',soft:'#a9b3c4'}
+};
+/* ---- drawing helpers ---- */
+function rr(g,x,y,w,h,r,fill,stroke,lw){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||3;g.stroke()}}
+function ell(g,x,y,rx,ry,fill,rot=0){g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fillStyle=fill;g.fill()}
+function poly(g,pts,fill){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()}
+function leaf(g,x,y,len,wid,ang,col,rib){g.save();g.translate(x,y);g.rotate(ang);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.5,-wid,len,0);g.quadraticCurveTo(len*.5,wid,0,0);g.fillStyle=col;g.fill();if(rib){g.strokeStyle=rib;g.lineWidth=Math.max(2,wid*.08);g.beginPath();g.moveTo(len*.05,0);g.lineTo(len*.85,0);g.stroke()}g.restore()}
+function blossom(g,x,y,r,ang,col,core){g.save();g.translate(x,y);g.rotate(ang);for(let i=0;i<5;i++){g.rotate(Math.PI*2/5);ell(g,0,-r*.62,r*.46,r*.58,col)}ell(g,0,0,r*.26,r*.26,core);for(let i=0;i<6;i++){g.rotate(Math.PI/3);ell(g,0,-r*.14,r*.04,r*.12,'rgba(0,0,0,.25)')}g.restore()}
+function curve(g,pts,col,w){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i+=3)g.bezierCurveTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],pts[i+2][0],pts[i+2][1]);g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.stroke()}
+function steam(g,x,y,h,col,n=3){g.strokeStyle=col;g.lineWidth=9;g.lineCap='round';for(let i=0;i<n;i++){const o=(i-1)*34;g.beginPath();g.moveTo(x+o,y);g.bezierCurveTo(x+o-26,y-h*.3,x+o+26,y-h*.6,x+o,y-h);g.stroke()}}
+function shadow(g,x,y,w,a=.18){const gr=g.createRadialGradient(x,y,2,x,y,w);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(0,y);g.scale(1,.18);g.translate(0,-y);g.fillStyle=gr;g.beginPath();g.arc(x,y,w,0,Math.PI*2);g.fill();g.restore()}
+function flameAt(g,x,y,s,bent=0){const gl=g.createRadialGradient(x,y-s*.4,2,x,y-s*.4,s*2.6);gl.addColorStop(0,'rgba(255,214,120,.55)');gl.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y-s*.4,s*2.6,0,Math.PI*2);g.fill();
+  g.save();g.translate(x,y);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-s*.5,-s*.3,-s*.4+bent,-s*.9,bent,-s*1.5);g.bezierCurveTo(s*.5+bent,-s*.9,s*.5,-s*.3,0,0);const f=g.createLinearGradient(0,0,0,-s*1.5);f.addColorStop(0,'#ff9a3c');f.addColorStop(1,'#ffe27a');g.fillStyle=f;g.fill();g.beginPath();g.ellipse(bent*.3,-s*.35,s*.14,s*.3,0,0,Math.PI*2);g.fillStyle='#fff4c8';g.fill();g.restore()}
+/* ---- objects ---- */
+function jar(g,x,y,w,h,o={}){const wax=o.wax||'#f5eedd',lab=o.label||'#f3e8cf',acc=o.acc||'#c9372f';shadow(g,x,y+4,w*.7);
+  rr(g,x-w/2,y-h,w,h,w*.09,'rgba(255,255,255,.55)','rgba(40,40,40,.28)',4);
+  rr(g,x-w/2+10,y-h*.82,w-20,h*.82-10,w*.07,wax);ell(g,x,y-h*.82,w/2-10,h*.06,'#fffaf0');ell(g,x,y-h*.82,w/2-30,h*.035,'#efe2c4');
+  g.fillStyle='#2b2623';g.fillRect(x-3,y-h*.82-h*.11,6,h*.11);
+  if(o.lit!==false)flameAt(g,x,y-h*.82-h*.1,h*.12);
+  if(o.label!==null){rr(g,x-w*.28,y-h*.66,w*.56,h*.46,6,lab,'rgba(60,40,30,.35)',2);ell(g,x,y-h*.5,w*.07,w*.07,acc);g.fillStyle='rgba(40,30,25,.6)';[[.13,.1],[.1,.15],[.12,.2]].forEach(([a,b])=>g.fillRect(x-w*a,y-h*.5+w*b+4,w*a*2,3))}
+  rr(g,x-w/2+16,y-h+14,w*.08,h*.7,10,'rgba(255,255,255,.35)')}
+function cup(g,x,y,s,tea='#9bb26e',body='#f7f3ea',stm=true){shadow(g,x,y+8,170*s,.2);ell(g,x,y,150*s,26*s,'#e8e1d2');ell(g,x,y-4*s,130*s,20*s,'#fbf8f0');
+  g.beginPath();g.moveTo(x-105*s,y-150*s);g.bezierCurveTo(x-105*s,y-20*s,x-60*s,y-6*s,x,y-6*s);g.bezierCurveTo(x+60*s,y-6*s,x+105*s,y-20*s,x+105*s,y-150*s);g.closePath();g.fillStyle=body;g.fill();
+  g.strokeStyle=body;g.lineWidth=26*s;g.beginPath();g.arc(x+118*s,y-95*s,34*s,-1.2,1.5);g.stroke();
+  ell(g,x,y-150*s,105*s,24*s,'#e9e2d3');ell(g,x,y-148*s,92*s,17*s,tea);ell(g,x-22*s,y-152*s,34*s,5*s,'rgba(255,255,255,.35)');
+  g.fillStyle='rgba(180,60,50,.55)';g.fillRect(x-100*s,y-90*s,200*s,5*s);
+  if(stm)steam(g,x,y-190*s,150*s,'rgba(255,255,255,.7)')}
+function books(g,x,y,s,cols){cols=cols||['#a33d36','#2f4a52','#d9a441'];shadow(g,x,y+6,230*s);
+  [[0,380,74,0],[ -8,340,64,-.012],[10,300,68,.015]].forEach(([dx,w,h,rot],i)=>{const yy=y-[0,74,138][i]*s;g.save();g.translate(x+dx*s,yy);g.rotate(rot);rr(g,-w*s/2,-h*s,w*s,h*s,8*s,cols[i]);rr(g,-w*s/2+12*s,-h*s+8*s,w*s-24*s,h*s-16*s,4*s,'#f5eddc');g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-w*s/2+12*s,-h*s/2,w*s-24*s,3*s);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-w*s/2+4*s,-h*s+10*s,5*s,h*s-20*s);g.restore()})}
+function pot(g,x,y,s,leafc='#3f7a49'){shadow(g,x,y+4,120*s);for(let i=0;i<8;i++){const a=-Math.PI/2+(i-3.5)*.34;leaf(g,x,y-120*s,170*s,34*s,a,i%2?leafc:'#5c9a58','rgba(255,255,255,.2)')}poly(g,[[x-70*s,y-120*s],[x+70*s,y-120*s],[x+54*s,y],[x-54*s,y]],'#b9683f');rr(g,x-78*s,y-140*s,156*s,28*s,8*s,'#cf7d4d')}
+function artLamp(g,x,y,s){const gl=g.createRadialGradient(x,y-250*s,10,x,y-250*s,420*s);gl.addColorStop(0,'rgba(255,214,130,.55)');gl.addColorStop(1,'rgba(255,214,130,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y-250*s,420*s,0,Math.PI*2);g.fill();
+  shadow(g,x,y+4,110*s);rr(g,x-8*s,y-260*s,16*s,260*s,6*s,'#3a3330');ell(g,x,y,80*s,14*s,'#3a3330');poly(g,[[x-80*s,y-250*s],[x+80*s,y-250*s],[x+120*s,y-390*s],[x-120*s,y-390*s]],'#f4c875');poly(g,[[x-30*s,y-250*s],[x+30*s,y-250*s],[x+44*s,y-390*s],[x-44*s,y-390*s]],'rgba(255,255,255,.35)')}
+function gift(g,x,y,s,col='#c9372f',rib='#f6eedc'){shadow(g,x,y+4,150*s);rr(g,x-120*s,y-170*s,240*s,170*s,10*s,col);rr(g,x-132*s,y-210*s,264*s,52*s,10*s,col);g.fillStyle=rib;g.fillRect(x-16*s,y-210*s,32*s,210*s);
+  ell(g,x-38*s,y-236*s,40*s,24*s,rib,-.5);ell(g,x+38*s,y-236*s,40*s,24*s,rib,.5);ell(g,x,y-232*s,14*s,14*s,rib);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+40*s,y-160*s,80*s,160*s)}
+function plum(g,x0,y0,x1,y1,s=1){curve(g,[[x0,y0],[x0+(x1-x0)*.3,y0-60*s],[x0+(x1-x0)*.6,y1+120*s],[x1,y1]],'#4a2c2a',16*s);curve(g,[[x0+(x1-x0)*.45,y0-(y0-y1)*.5],[x0+(x1-x0)*.55,y0-(y0-y1)*.62],[x0+(x1-x0)*.7,y0-(y0-y1)*.7],[x0+(x1-x0)*.8,y0-(y0-y1)*.95]],'#4a2c2a',9*s);
+  [[.25,.12,34],[.42,.34,40],[.58,.52,44],[.72,.78,38],[.92,.98,34],[.5,.8,30],[.8,.55,30]].forEach(([a,b,r],i)=>blossom(g,x0+(x1-x0)*a,y0-(y0-y1)*b-(i%2?10:-30)*s,r*s,i,i%3?'#f6c3cf':'#fbe1e7','#e8a23b'));
+  [[.35,.2],[.65,.6],[.88,.85]].forEach(([a,b])=>ell(g,x0+(x1-x0)*a,y0-(y0-y1)*b,10*s,13*s,'#c7566f'))}
+function teaLeaves(g,x,y,s,n=7,ang0=0){for(let i=0;i<n;i++){const a=ang0+i*(Math.PI*2/n);leaf(g,x,y,120*s,26*s,a,i%2?'#6f9a52':'#8cb06a','rgba(255,255,255,.35)')}}
+function citrus(g,x,y,r,rind,pulp,segs=9){ell(g,x,y,r,r,rind);ell(g,x,y,r*.9,r*.9,'#fbf3d0');ell(g,x,y,r*.82,r*.82,pulp);g.strokeStyle='#fbf3d0';g.lineWidth=r*.05;for(let i=0;i<segs;i++){const a=i*Math.PI*2/segs;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82);g.stroke()}ell(g,x,y,r*.09,r*.09,'#fbf3d0')}
+function jasminef(g,x,y,r,ang){g.save();g.translate(x,y);g.rotate(ang);for(let i=0;i<6;i++){g.rotate(Math.PI/3);ell(g,0,-r*.6,r*.22,r*.62,'#ffffff')}ell(g,0,0,r*.2,r*.2,'#f1dca0');g.restore();g.save();g.translate(x,y);g.rotate(ang);for(let i=0;i<6;i++){g.rotate(Math.PI/3);ell(g,0,-r*.62,r*.05,r*.4,'rgba(120,140,100,.22)')}g.restore()}
+function osman(g,x,y,s,ang){g.save();g.translate(x,y);g.rotate(ang);g.strokeStyle='#6b4a2c';g.lineWidth=7*s;g.beginPath();g.moveTo(0,0);g.lineTo(0,-120*s);g.stroke();for(let i=0;i<9;i++){const px=((i*37)%50-25)*s*.4,py=-(i*14+6)*s;for(let k=0;k<4;k++){g.save();g.translate(px,py);g.rotate(k*Math.PI/2);ell(g,0,-7*s,5*s,8*s,i%2?'#f0a24a':'#f7b865');g.restore()}ell(g,px,py,3*s,3*s,'#c9631f')}g.restore()}
+function windLines(g,x,y,s,col){g.strokeStyle=col;g.lineWidth=8*s;g.lineCap='round';[[0,0],[40,50],[-20,100]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(x+dx*s,y+dy*s);g.bezierCurveTo(x+dx*s+70*s,y+dy*s-20*s,x+dx*s+130*s,y+dy*s+20*s,x+dx*s+200*s,y+dy*s)});g.stroke()}
+function scissors(g,x,y,s,col='#2b2f33'){g.save();g.translate(x,y);g.rotate(-.5);g.strokeStyle=col;g.lineWidth=14*s;g.lineCap='round';g.beginPath();g.arc(-52*s,70*s,40*s,0,Math.PI*2);g.stroke();g.beginPath();g.arc(52*s,70*s,40*s,0,Math.PI*2);g.stroke();g.lineWidth=16*s;g.beginPath();g.moveTo(-40*s,40*s);g.lineTo(80*s,-240*s);g.stroke();g.beginPath();g.moveTo(40*s,40*s);g.lineTo(-80*s,-240*s);g.stroke();ell(g,0,-4*s,12*s,12*s,'#c9372f');g.restore()}
+/* jar cross-section: even melt pool vs tunnel */
+function section(g,x,y,w,h,mode){rr(g,x-w/2,y-h,w,h,28,'rgba(255,255,255,.5)','#2b2623',6);
+  const top=y-h*.78;rr(g,x-w/2+12,top,w-24,h*.78-12,18,'#f2e7cc');
+  if(mode==='even'){rr(g,x-w/2+12,top,w-24,h*.2,12,'#f9d98a');g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x-w/2+30,top+10,w-60,8)}
+  else{rr(g,x-w*.12,top,w*.24,h*.55,12,'#f9d98a');g.fillStyle='#f2e7cc'}
+  g.fillStyle='#2b2623';g.fillRect(x-3,top-h*.12,6,h*.14);flameAt(g,x,top-h*.12,h*.1,mode==='draft'?30:0);
+  g.strokeStyle='#c9372f';g.lineWidth=7;g.setLineDash([16,12]);g.beginPath();g.moveTo(x-w/2+12,top+h*.22);g.lineTo(x+w/2-12,top+h*.22);g.stroke();g.setLineDash([])}
+/* ---- scenes: background + art (art area is y 760-1560) ---- */
+function bg(g,p){const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,p.bg[0]);gr.addColorStop(1,p.bg[1]);g.fillStyle=gr;g.fillRect(0,0,1080,1920)}
+function grain(g,dark){g.fillStyle=dark?'rgba(255,255,255,.035)':'rgba(60,40,20,.045)';for(let k=0;k<1400;k++)g.fillRect(hsh(k,11)*1080,hsh(k,13)*1920,2,2)}
+const SCENES={
+ tea:g=>{teaLeaves(g,230,1380,1.2,6,.3);teaLeaves(g,880,1250,1,5,1);cup(g,560,1500,2.1);leaf(g,860,1490,150,34,-.4,'#6f9a52','rgba(255,255,255,.3)')},
+ plum:g=>{plum(g,70,1580,1010,820,1.5);cup(g,780,1560,1.2,'#9bb26e','#fbf8f0',false)},
+ jasmine:g=>{curve(g,[[60,1500],[300,1300],[500,1560],[1020,1100]],'#5f8a55',12);[[200,1390,70,.2],[430,1450,80,1],[640,1380,66,.5],[860,1210,76,.9],[960,1120,56,0],[340,1330,54,.7]].forEach(([x,y,r,a])=>jasminef(g,x,y,r,a));[[260,1420],[520,1500],[760,1330]].forEach(([x,y])=>leaf(g,x,y,120,30,-.6,'#6f9a52','rgba(255,255,255,.35)'));cup(g,540,1560,1.5,'#d8d29a')},
+ citrus:g=>{[[270,1270,170,'#f0c23a','#f6d75a'],[740,1160,210,'#e8892b','#f4a346'],[560,1510,130,'#f0c23a','#f6d75a']].forEach(([x,y,r,a,b])=>{shadow(g,x,y+r,r*.9,.15);citrus(g,x,y,r,a,b)});leaf(g,820,1420,200,46,-.7,'#4f8a45','rgba(255,255,255,.3)');leaf(g,130,1450,180,40,-.2,'#5c9a52','rgba(255,255,255,.3)')},
+ osman:g=>{osman(g,260,1560,3,-.2);osman(g,780,1500,2.6,.35);[[520,1330,150],[420,1480,110]].forEach(([x,y,r])=>{shadow(g,x,y+r,r*.9,.15);citrus(g,x,y,r,'#e8892b','#f4a346',10)});leaf(g,560,1470,170,40,-.9,'#4f8a45')},
+ gift:g=>{books(g,300,1540,1.25);jar(g,300,1284,160,180,{lit:false});gift(g,780,1540,1.35,'#c9372f');cup(g,590,1566,.8,'#9bb26e','#fbf8f0',false)},
+ books:g=>{books(g,540,1560,2.1,['#a33d36','#2f4a52','#d9a441']);pot(g,880,1200,.9)},
+ room:g=>{rr(g,100,1160,880,26,8,'#8a6a49');pot(g,230,1160,.8);books(g,520,1160,.95);jar(g,770,1160,150,150,{});artLamp(g,930,1560,.9);rr(g,100,1500,880,22,8,'#8a6a49');cup(g,300,1500,.8);jar(g,640,1500,130,120,{lit:false,label:null})},
+ lamp:g=>{artLamp(g,540,1600,1.6)},
+ tunnel:g=>{section(g,540,1560,520,640,'tunnel')},
+ even:g=>{section(g,540,1560,520,640,'even')},
+ wick:g=>{scissors(g,500,1460,1.5);rr(g,640,1260,12,260,6,'#2b2623');ell(g,646,1262,26,12,'rgba(40,30,25,.35)');jar(g,830,1560,230,260,{lit:false})},
+ draft:g=>{windLines(g,90,1180,1.6,'rgba(70,90,110,.55)');section(g,720,1560,420,520,'draft')},
+ safe:g=>{rr(g,150,1500,780,34,12,'#8a6a49');jar(g,540,1500,230,260,{});g.strokeStyle='#c9372f';g.lineWidth=7;g.setLineDash([22,16]);g.beginPath();g.arc(540,1380,330,Math.PI*1.02,Math.PI*1.98);g.stroke();g.setLineDash([])},
+ shelf:g=>{rr(g,90,1180,900,26,8,'#8a6a49');jar(g,260,1180,150,170,{});books(g,600,1180,.9);pot(g,870,1180,.7)},
+ night:g=>{jar(g,540,1560,360,420,{});for(let i=0;i<40;i++)ell(g,hsh(i,3)*1080,780+hsh(i,5)*400,3,3,'rgba(255,244,200,.5)')},
+ end:g=>{jar(g,540,1290,300,340,{})},
+ none:(g,p)=>{g.globalAlpha=.1;ell(g,900,1470,360,360,p.acc);g.globalAlpha=.07;ell(g,900,1470,250,250,p.acc);g.globalAlpha=.05;ell(g,900,1470,150,150,p.acc);g.globalAlpha=1}
+};
+const SCENE_PAL={tea:'tea',plum:'plum',jasmine:'jasmine',citrus:'citrus',osman:'osman',gift:'cream',books:'sage',room:'blush',lamp:'night',tunnel:'cream',even:'cream',wick:'sage',draft:'blush',safe:'cream',shelf:'sage',night:'night',end:'cream',none:'cream'};
+const CROPS={full:[166,0,789,1403],candle:[60,0,789,1403],books:[150,407,560,996],plant:[420,200,560,996],matcha:[561,407,560,996]};
+function wrapLines(g,text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
+function spaced(g,on,px){if('letterSpacing' in g)g.letterSpacing=on?px+'px':'0px'}
+/* text block, left aligned inside the TikTok safe area (x 100-900, y 220-1500) */
+function textBlock(g,s,p,top=300){let y=top;g.textAlign='left';
+  g.fillStyle=p.soft;g.font='700 30px '+SANS;spaced(g,1,6);g.fillText('MEIYA CANDLE STUDIO',100,150);spaced(g,0);
+  if(s.k){g.fillStyle=p.acc;g.font='700 36px '+SANS;spaced(g,1,8);g.fillText(String(s.k).toUpperCase(),100,y);spaced(g,0);y+=34;g.fillRect(100,y,90,6);y+=62}
+  g.fillStyle=p.ink;const len=s.t.length,size=len>70?66:len>46?76:len>26?88:104;g.font='700 '+size+'px '+SERIF;
+  wrapLines(g,s.t,820).forEach(l=>{y+=size*1.14;g.fillText(l,100,y)});
+  if(s.s){g.fillStyle=p.soft;g.font='400 42px '+SANS;y+=26;wrapLines(g,s.s,800).forEach(l=>{y+=56;g.fillText(l,100,y)})}
+  return y}
+function ctaBar(g,p){g.textAlign='left';g.fillStyle=p.acc;rr(g,100,1380,520,92,46,p.acc);g.fillStyle='#fff';g.font='700 36px '+SANS;g.fillText(SITE,140,1440)}
+function renderSlide(g,s,cw,ch){
+  g.save();g.scale(cw/1080,ch/1920);g.clearRect(0,0,1080,1920);
+  if(s.crop){ /* reference photo slide (AI-generated image: label posts as AI-generated) */
+    const [sx,sy,sw,sh]=CROPS[s.crop]||CROPS.full;
+    if(photo.complete&&photo.naturalWidth)g.drawImage(photo,sx,sy,sw,sh,0,0,1080,1920);else{g.fillStyle='#d9d4c8';g.fillRect(0,0,1080,1920)}
+    const low=s.crop==='books',gr=low?g.createLinearGradient(0,1750,0,800):g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(10,14,12,'+(low?.74:.6)+')');gr.addColorStop(1,'rgba(10,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,800,1080,1120);else g.fillRect(0,0,1080,1000);
+    g.textAlign='left';g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=20;g.fillStyle='#fff';
+    let y=low?1190:300;if(s.k){g.font='700 34px '+SANS;spaced(g,1,8);g.fillText(String(s.k).toUpperCase(),100,y);spaced(g,0);y+=40}
+    const size=s.t.length>40?72:90;g.font='700 '+size+'px '+SERIF;wrapLines(g,s.t,840).forEach(l=>{y+=size*1.14;g.fillText(l,100,y)});
+    if(s.s){g.font='400 42px '+SANS;y+=22;wrapLines(g,s.s,800).forEach(l=>{y+=56;g.fillText(l,100,y)})}
+    if(s.cta){g.shadowBlur=14;g.font='700 38px '+SANS;g.fillText(SITE,100,1440)}
+  }else{
+    const sc=s.art||'none',p=PAL[s.pal||SCENE_PAL[sc]||'cream'];bg(g,p);
+    if(s.pal==='ink'||s.pal==='night'||sc==='night'||sc==='lamp')grain(g,true);else grain(g,false);
+    if(s.num){g.fillStyle=p.acc;g.globalAlpha=.12;g.font='italic 700 520px '+SERIF;g.textAlign='right';g.fillText(String(s.num),1010,760);g.globalAlpha=1}
+    g.save();if(sc!=='end'&&sc!=='none'){g.translate(540,1130);g.scale(1.15,1.15);g.translate(-540,-1280)}(SCENES[sc]||SCENES.none)(g,p);g.restore();
+    textBlock(g,s,p,s.art&&s.art!=='none'?300:640);
+    if(s.cta)ctaBar(g,p);
+    g.strokeStyle=p.soft;g.globalAlpha=.35;g.lineWidth=2;g.strokeRect(40,40,1000,1840);g.globalAlpha=1
+  }
+  g.restore()}
+const imgLabel=s=>s.crop?'photo:'+s.crop:'art:'+(s.art||'text');
+</script>
+<script>
+'use strict';
+/* ---------- CONTENT: 35 slideshow drafts (5 accounts x 7 days), rebuilt from the research playbook ----------
+   Rules baked in: one idea per slide, hook on slide 1, no prices or offers, no ingredient claims (scent notes are not ingredients),
+   only verified notes (No.04: Asian Plum / Green Tea / Vetiver; No.02: Jasmine / White Tea / Soft Sandalwood), 240 g soy wax and bamboo wick. */
+const A=(art,t,s,k,pal)=>({art,t,s,k,pal});
+const N=(num,art,t,s,k,pal)=>({num,art,t,s,k,pal});
+const PH=(crop,t,s,k,cta)=>({crop,t,s,k,cta});
+const END=(t,s,art='end',pal)=>({art,t,s,pal,cta:true});
+const START_DATE=Date.UTC(2026,10,17); /* day 1 = Tuesday 17 Nov 2026 */
+const dayDate=d=>new Date(START_DATE+(d-1)*86400000).toISOString().slice(0,10);
+const ACCOUNT={Gifting:'@meiya.gifting','Scent / tea':'@meiya.scent','Candle care':'@meiya.studiojournal',Spaces:'@meiya.spaces','Studio / art':'@meiya.art'};
+function post(id,day,by,pillar,hook,name,note,slides,caption){return{id,day,date:dayDate(day),time:'6:00 PM Pacific',by,pillar,account:ACCOUNT[pillar],hook,name,note,tag:'DRAFT v2',slides,caption}}
+const HT='#MeiyaCandleStudio';
+const SHOWS=[
+/* ---------- GIFTING ---------- */
+post('gift-1',1,'Bilal','Gifting','problem','Gifts · impossible to shop for','Holiday window: Black Friday is Nov 27. Problem-first hook. A gift idea, not a packaged set. No offer mentioned until the owner decides one.',
+ [A('gift','Impossible to shop for? Start here.','','GIFT IDEAS'),N(1,'books','A book they will reread.','Pick one you love, not one that is trending.'),N(2,'tea','A tea they would not buy themselves.','Something a little special for the evening ritual.'),N(3,'night','A candle for their favourite corner.','The finishing touch.'),END('Which would you add?','Find a scent at '+SITE+'.')],
+ 'Impossible to shop for? A book they will reread, a tea they would not buy themselves and a candle for their favourite corner. Which would you add? '+SITE+'\n\n'+HT+' #GiftIdeas #HolidayGifts #CandleGift'),
+post('gift-2',2,'James','Gifting','list','Gifts · for the cozy-night-in person','A list-style gift post, easy to save.',
+ [A('night','3 gifts for someone who lives for a cozy night in.','','GIFT GUIDE'),N(1,'tea','A tea worth slowing down for.'),N(2,'books','A book to disappear into.'),N(3,'night','A candle for the last hour of the day.'),END('Save this for your gift list.','Then pick the candle at '+SITE+'.')],
+ 'Three gifts for someone who lives for a cozy night in: a good tea, a book to disappear into and a candle for the last hour of the day. Save this for your gift list. '+SITE+'\n\n'+HT+' #GiftGuide #CozyNight #HolidayGifts'),
+post('gift-3',3,'James','Gifting','statement','Gifts · for your partner','Partner gift idea. You choose the book and tea yourself. Not a packaged set.',
+ [A('lamp','A partner gift that says "I know you."','','FOR YOUR PARTNER'),N(1,'books','A book with a note on the first page.','Write why you chose it.'),N(2,'tea','Their favourite tea.','You already know which one.'),N(3,'night','And a candle for the evenings you spend together.'),END('A thoughtful gift is a small ritual.','Explore Meiya at '+SITE+'.')],
+ 'A partner gift that says "I know you": a book with a note on the first page, their favourite tea and a candle for the evenings you spend together. What would you write in the note? '+SITE+'\n\n'+HT+' #GiftForYourPartner #ThoughtfulGifts'),
+post('gift-4',4,'James','Gifting','problem','Gifts · for the tea-obsessed friend','Tie-in with the 2026 tea and matcha scent trend. Scent notes, not ingredients.',
+ [A('tea','What to give the friend who is obsessed with tea.','','GIFT IDEAS','tea'),N(1,'tea','Something to brew in.','A cup they will reach for every day.'),N(2,'jasmine','Something that smells like their favourite cup.','Jasmine & White Tea. Asian Plum & Green Tea.'),N(3,'books','Something to read with it.'),END('Tea-inspired scent notes.','Fragrance notes, not ingredients. '+SITE,'end','tea')],
+ 'What to give the friend who is obsessed with tea: something to brew in, something that smells like their favourite cup and something to read with it. Scent notes, not ingredients. '+SITE+'\n\n'+HT+' #TeaLover #GiftIdeas #CandleGift'),
+post('gift-5',5,'James','Gifting','list','Gifts · host gifts that are not wine','A different angle for the same buyer: the host gift.',
+ [A('tea','Host gifts that are not wine.','','HOLIDAY HOSTING','cream'),N(1,'night','A candle in a scent they can settle into.'),N(2,'tea','A tin of really good tea.'),N(3,'books','A small book of poems.'),N(4,'gift','A handwritten note.','The part they will keep.'),END('Which would you bring?',SITE)],
+ 'Host gifts that are not wine: a candle, a tin of really good tea, a small book of poems and a handwritten note. Which would you bring? '+SITE+'\n\n'+HT+' #HostGift #HolidayGifts #GiftIdeas'),
+post('gift-6',6,'Bilal','Gifting','list','Gifts · last-minute that looks planned','No shipping or delivery promises. Ideas only.',
+ [A('books','Last-minute gift ideas that look planned.','','GIFT HACKS','blush'),N(1,'books','A book, with a favourite line written inside.'),N(2,'tea','Tea and a mug, together.'),N(3,'night','A candle, with a note about why you chose the scent.'),END('The note is what makes it feel planned.',SITE)],
+ 'Last-minute gift ideas that look planned: a book with a favourite line written inside, tea and a mug together, and a candle with a note about why you chose the scent. '+SITE+'\n\n'+HT+' #GiftIdeas #LastMinuteGift #HolidayGifts'),
+post('gift-7',7,'James','Gifting','list','Gifts · what to write in a gift note','Save-friendly. Suggested wording for the giver, not customer quotes.',
+ [A('none','4 things to write in a gift note.','','SAVE THIS','blush'),N(1,'none','"For your favourite corner."'),N(2,'none','"Slow down tonight."'),N(3,'none','"Thank you for always showing up."'),N(4,'none','"Light this and tell me what it reminds you of."'),END('Save these for your gift wrapping.',SITE)],
+ 'Four things to write in a gift note. Save these for your gift wrapping. Which one would you use? '+SITE+'\n\n'+HT+' #GiftNote #GiftIdeas #HolidayGifts'),
+/* ---------- SCENT / TEA ---------- */
+post('scent-1',1,'Kian','Scent / tea','quiz','Scent · which Meiya is your tea order','Research: tea is a rising 2026 scent family. The quiz asks for comments. Matches are playful suggestions about scent notes, not ingredient claims.',
+ [A('tea','Which Meiya matches your tea order?','','TEA LOVERS'),A('plum','Green tea, no sugar.','No.04 · Asian Plum & Green Tea','YOUR ORDER'),A('jasmine','Jasmine tea in the afternoon.','No.02 · Jasmine & White Tea','YOUR ORDER'),A('citrus','Iced citrus tea.','No.01 · Yuzu & Sweet Orange','YOUR ORDER'),A('osman','A warm osmanthus cup.','No.03 · Mandarin & Osmanthus','YOUR ORDER'),END('Comment your tea order.','We will match it.')],
+ 'Comment your tea order and we will match it to a Meiya scent. Scent notes, not ingredients. '+SITE+'\n\n'+HT+' #TeaLover #CandleTok #ScentNotes'),
+post('scent-2',2,'James','Scent / tea','statement','Scent · meet No.04 Asian Plum & Green Tea','Only the verified notes: Asian Plum, Green Tea, Vetiver. Mood lines are creative suggestions, not scent claims.',
+ [A('plum','Meet No.04.','Asian Plum & Green Tea','THE COLLECTION'),A('tea','Asian Plum · Green Tea · Vetiver','Three fragrance notes.','NOTES','tea'),A('books','A scent for slow, quiet evenings.','','WHEN TO LIGHT IT','sage'),A('none','Scent notes are not ingredients.','They describe how a scent smells, not what is in the jar.','GOOD TO KNOW','cream'),END('Find No.04 at '+SITE+'.','Asian Plum & Green Tea','end','plum')],
+ 'Meet No.04, Asian Plum & Green Tea. Three fragrance notes: asian plum, green tea and vetiver. When would you light it? '+SITE+'\n\n'+HT+' #AsianPlum #GreenTea #ScentNotes'),
+post('scent-3',3,'James','Scent / tea','statement','Scent · meet No.02 Jasmine & White Tea','Only the verified notes: Jasmine, White Tea, Soft Sandalwood.',
+ [A('jasmine','Meet No.02.','Jasmine & White Tea','THE COLLECTION'),A('jasmine','Jasmine · White Tea · Soft Sandalwood','Three fragrance notes.','NOTES'),A('lamp','A scent for lazy afternoons.','','WHEN TO LIGHT IT','night'),A('none','Scent notes are not ingredients.','They describe how a scent smells, not what is in the jar.','GOOD TO KNOW','cream'),END('Find No.02 at '+SITE+'.','Jasmine & White Tea','end','jasmine')],
+ 'Meet No.02, Jasmine & White Tea. Fragrance notes of jasmine, white tea and soft sandalwood. Afternoon or evening candle? '+SITE+'\n\n'+HT+' #JasmineTea #WhiteTea #ScentNotes'),
+post('scent-4',4,'James','Scent / tea','statement','Scent · meet No.01 Yuzu & Sweet Orange','Name only: no extra notes are claimed because they are not verified.',
+ [A('citrus','Meet No.01.','Yuzu & Sweet Orange','THE COLLECTION'),A('citrus','A bright name for a bright morning.','','MOOD','citrus'),A('lamp','Light it while you get ready for the day.','','WHEN TO LIGHT IT','night'),A('none','Scent notes are not ingredients.','They describe how a scent smells, not what is in the jar.','GOOD TO KNOW','cream'),END('Find No.01 at '+SITE+'.','Yuzu & Sweet Orange','end','citrus')],
+ 'Meet No.01, Yuzu & Sweet Orange. A bright one for the start of the day. Morning candle person? '+SITE+'\n\n'+HT+' #Yuzu #SweetOrange #MorningRoutine'),
+post('scent-5',5,'James','Scent / tea','statement','Scent · meet No.03 Mandarin & Osmanthus','Name only: no extra notes are claimed because they are not verified.',
+ [A('osman','Meet No.03.','Mandarin & Osmanthus','THE COLLECTION'),A('osman','Warm, golden and a little floral by name.','','MOOD','osman'),A('night','Light it when friends come over.','','WHEN TO LIGHT IT'),A('none','Scent notes are not ingredients.','They describe how a scent smells, not what is in the jar.','GOOD TO KNOW','cream'),END('Find No.03 at '+SITE+'.','Mandarin & Osmanthus','end','osman')],
+ 'Meet No.03, Mandarin & Osmanthus. A candle for when friends come over. Would you light it for guests or keep it for yourself? '+SITE+'\n\n'+HT+' #Osmanthus #Mandarin #HomeFragrance'),
+post('scent-6',6,'Kian','Scent / tea','statement','Scent · what "scent notes" actually means','Honest education that also protects us from ingredient claims. Educational posts are a proven candle format.',
+ [A('none','What does "scent notes" mean?','','EXPLAINED','ink'),A('none','Scent notes describe how a candle smells.','','NOTE 1','cream'),A('none','They are not a list of what is in the wax.','','NOTE 2','cream'),A('none','A "green tea" note does not mean tea is in the jar.','','NOTE 3','sage'),END('Now pick a scent by how it sounds to you.',SITE)],
+ 'What does "scent notes" mean? They describe how a candle smells, not what is in the wax. A green tea note does not mean there is tea in the jar. Did you know? '+SITE+'\n\n'+HT+' #ScentNotes #CandleTips #FragranceBasics'),
+post('scent-7',7,'Kian','Scent / tea','quiz','Scent · pick your scent by mood','A mood quiz that maps to the four current scents. Asks for comments.',
+ [A('lamp','Pick a candle by your mood.','','MOOD QUIZ','night'),A('citrus','A bright, quiet morning.','No.01 · Yuzu & Sweet Orange','YOUR MOOD'),A('jasmine','A slow, rainy afternoon.','No.02 · Jasmine & White Tea','YOUR MOOD'),A('plum','Reading late into the evening.','No.04 · Asian Plum & Green Tea','YOUR MOOD'),A('osman','Friends coming over.','No.03 · Mandarin & Osmanthus','YOUR MOOD'),END('Which mood are you?','Comment the number.')],
+ 'Pick a candle by your mood: a bright morning, a rainy afternoon, a late-night read or friends coming over. Which mood are you? Comment the number. '+SITE+'\n\n'+HT+' #MoodQuiz #CandleTok #HomeFragrance'),
+/* ---------- CANDLE CARE ---------- */
+post('care-1',1,'James','Candle care','problem','Care · why your candle is tunneling','Candle care is the most proven candle format on TikTok. General candle advice, no safety-certification claims. Check the wick advice against our bamboo wick.',
+ [A('tunnel','Why your candle is tunneling.','','CANDLE CARE'),N(1,'tunnel','Tunneling is when the wax melts a narrow well down the middle.'),N(2,'even','First burn: let the wax melt edge to edge.','Set aside enough time.'),N(3,'wick','Trim the wick before every burn.'),N(4,'draft','Keep it away from drafts.'),END('Never leave a flame unattended.','Save this for your next candle.')],
+ 'Four habits for an even burn. Save this for your next candle, and never leave a flame unattended. Which one do you forget? '+SITE+'\n\n#CandleCare #CandleTips '+HT),
+post('care-2',2,'James','Candle care','list','Care · 3 habits to stop','A list-style care post to compare with the problem-style one.',
+ [A('wick','3 candle habits to stop today.','','CANDLE CARE'),N(1,'tunnel','Short burns that never reach the edge.'),N(2,'wick','A long, untrimmed wick.'),N(3,'draft','Burning it in a draft.'),END('Light it. Trim it. Enjoy it.',SITE)],
+ 'Three candle habits to stop today and a better way to enjoy your candle. Which one were you guilty of? '+SITE+'\n\n#CandleCare #CandleTok '+HT),
+post('care-3',3,'James','Candle care','statement','Care · why we trim the wick','Generic wick advice. Verify against the bamboo wick before relying on any measurement.',
+ [A('wick','Trim your wick. Here is why.','','CANDLE CARE'),N(1,'wick','A trimmed wick burns steadier.'),N(2,'wick','Trim when the candle is cool and unlit.'),N(3,'tunnel','Brush any bits out of the wax.'),END('Small habit, nicer candle.',SITE)],
+ 'Trim your wick. A trimmed wick burns steadier, so trim when the candle is cool and unlit, and brush any bits out of the wax. Did you know? '+SITE+'\n\n#CandleCare #CandleTips '+HT),
+post('care-4',4,'Kian','Candle care','statement','Care · the first burn matters','Research-led: care education is the strongest proven candle format.',
+ [A('even','The first burn sets the shape.','','CANDLE CARE'),N(1,'even','Let the wax melt right to the edge.'),N(2,'tunnel','Stopping early can leave a well in the middle.'),N(3,'lamp','Plan the first burn for an evening at home.'),END('Give your candle a good start.',SITE)],
+ 'The first burn sets the shape. Let the wax melt right to the edge, and plan it for an evening at home. Save this for your next candle. '+SITE+'\n\n#CandleCare #FirstBurn '+HT),
+post('care-5',5,'James','Candle care','list','Care · how to put a candle out safely','General safety advice. Not a substitute for the manufacturer guidance.',
+ [A('safe','How to put a candle out safely.','','CANDLE CARE'),N(1,'safe','Use a snuffer or gently cover the jar.'),N(2,'draft','Avoid blowing hard: it can spray hot wax and smoke.'),N(3,'safe','Let it cool before you move it.'),END('Safe habits, calmer evenings.',SITE)],
+ 'How to put a candle out safely: use a snuffer or gently cover the jar, avoid blowing hard and let it cool before you move it. What is your candle routine? '+SITE+'\n\n#CandleSafety #CandleCare '+HT),
+post('care-6',6,'James','Candle care','list','Care · where to put your candle','General placement advice.',
+ [A('safe','Where to put your candle.','','CANDLE CARE'),N(1,'safe','Somewhere stable and flat.'),N(2,'draft','Away from drafts, curtains and anything that can catch.'),N(3,'safe','Out of reach of children and pets.'),END('And never leave a flame unattended.',SITE)],
+ 'Where to put your candle: somewhere stable, away from drafts and curtains, and out of reach of children and pets. And never leave a flame unattended. '+SITE+'\n\n#CandleSafety #CandleCare '+HT),
+post('care-7',7,'James','Candle care','list','Care · when to retire a candle','General advice, plus a reuse idea.',
+ [A('even','When to retire a candle.','','CANDLE CARE'),N(1,'even','Stop when only a thin layer of wax is left.'),N(2,'safe','The jar can get hot near the end.'),N(3,'shelf','Wash the cooled jar and reuse it for small things.'),END('Enjoy every last evening.',SITE)],
+ 'When to retire a candle: stop when only a thin layer of wax is left, because the jar can get hot near the end. Then wash the cooled jar and reuse it. What do you reuse yours for? '+SITE+'\n\n#CandleCare #Reuse '+HT),
+/* ---------- SPACES ---------- */
+post('space-1',1,'James','Spaces','statement','Spaces · small things that make a room feel like yours','The original room-decor direction from the owner, rebuilt with illustrations.',
+ [A('room','Small things that make a room feel like yours.','','ROOM DECOR'),A('books','A stack of books you keep coming back to.','','THING 1'),A('shelf','Something green on the shelf.','','THING 2'),A('tea','A little matcha ritual.','Slow mornings count.','THING 3','tea'),A('night','And a candle for the corner.','','THING 4'),END('What is on your shelf?',SITE)],
+ 'Small things that make a room feel like yours: books, something green, a matcha ritual and a candle for the corner. What is on your shelf? '+SITE+'\n\n'+HT+' #RoomDecor #CosyHome #ShelfStyling'),
+post('space-2',2,'Kaylee','Spaces','list','Spaces · Room Decor Ideas → (photo version)','Copies the arrow hook and caption of the owner\'s own post (2,496 views, 202 likes, 50 saves). Uses the AI-generated reference photo, so use the AI label when posting.',
+ [PH('full','Room Decor Ideas →'),PH('books','A stack of books you keep coming back to'),PH('plant','Something green on the shelf'),PH('matcha','A little matcha ritual','Slow mornings count.'),PH('candle','And a candle for the corner','Meiya · Asian Plum & Green Tea','',true)],
+ 'Give me recommendations! What would you add to this corner? Asian Plum & Green Tea at '+SITE+'.\n\n'+HT+' #RoomDecor #CosyHome'),
+post('space-3',3,'James','Spaces','list','Spaces · winter room reset','A list-style room post to compare with the statement style.',
+ [A('shelf','4 small steps to reset your room for winter.','','WINTER RESET','blush'),N(1,'books','Clear one surface.'),N(2,'shelf','Add something green.'),N(3,'lamp','Warm the lighting.','Lamps over overhead lights.'),N(4,'night','Light a candle.'),END('Which step will you do first?',SITE)],
+ '4 small steps to reset your room for winter. Which one will you do first? '+SITE+'\n\n'+HT+' #RoomReset #CosyHome #WinterVibes'),
+post('space-4',4,'James','Spaces','list','Spaces · your reading corner checklist','A checklist people can save.',
+ [A('books','Your reading corner checklist.','','SAVE THIS'),N(1,'lamp','A lamp, not the big light.'),N(2,'books','Books within arm\'s reach.'),N(3,'tea','Something warm to drink.'),N(4,'night','A candle for the mood.'),END('What would you add?',SITE)],
+ 'Your reading corner checklist: a lamp, books within reach, something warm to drink and a candle for the mood. What would you add? '+SITE+'\n\n'+HT+' #ReadingCorner #CosyHome'),
+post('space-5',5,'James','Spaces','list','Spaces · a 5-minute desk reset','A small, doable idea.',
+ [A('shelf','A 5-minute desk reset.','','TRY THIS'),N(1,'shelf','Clear everything off.'),N(2,'shelf','Put back only what you use daily.'),N(3,'shelf','Add one thing you like looking at.'),END('A calmer desk in five minutes.',SITE)],
+ 'A 5-minute desk reset: clear everything off, put back only what you use daily and add one thing you like looking at. What is on your desk? '+SITE+'\n\n'+HT+' #DeskSetup #DeskReset #HomeOffice'),
+post('space-6',6,'Kaylee','Spaces','statement','Spaces · the easiest way to make a room cozy','Lighting tips; a candle is the last step.',
+ [A('lamp','The easiest way to make a room cozy.','','LIGHTING','night'),N(1,'lamp','Turn off the big light.','','','night'),N(2,'lamp','Use lamps at different heights.','','','night'),N(3,'night','Add a candle for the flicker.'),END('Try it tonight.',SITE)],
+ 'The easiest way to make a room cozy: turn off the big light, use lamps at different heights and add a candle for the flicker. Will you try it tonight? '+SITE+'\n\n'+HT+' #CozyHome #Lighting #HomeDecor'),
+post('space-7',7,'Kaylee','Spaces','question','Spaces · what is in your weekend corner','A pure engagement post: it asks a question and answers none of it.',
+ [A('tea','What does your weekend corner look like?','','TELL US','sage'),N(1,'books','A book.'),N(2,'tea','A warm drink.'),N(3,'night','A candle.'),END('Tell us what is in yours.','Comment below.')],
+ 'What does your weekend corner look like? A book, a warm drink, a candle? Tell us what is in yours. '+SITE+'\n\n'+HT+' #WeekendVibes #CosyHome'),
+/* ---------- STUDIO / ART ---------- */
+post('art-1',1,'James','Studio / art','statement','Art · look closer at the label','Uses the AI-generated reference photo for the label close-up, so use the AI label when posting. Specs verified: 240 g soy wax, bamboo wick.',
+ [PH('candle','Look closer at the label.'),A('none','Asian Plum & Green Tea','','NO.04','ink'),A('none','Asian Plum · Green Tea · Vetiver','Scent notes, not ingredients.','FRAGRANCE NOTES','cream'),A('none','240 g soy wax, bamboo wick.','','THE CANDLE','cream'),END('Find your scent.',SITE)],
+ 'A closer look at Asian Plum & Green Tea: 240 g soy wax, bamboo wick and fragrance notes of asian plum, green tea and vetiver. '+SITE+'\n\n'+HT+' #CandleDesign #SoyCandle #PackagingDesign'),
+post('art-2',2,'Bilal','Studio / art','statement','Art · scent as an art form','The brand line, as a statement post.',
+ [A('none','Scent as an art form.','','MEIYA CANDLE STUDIO','ink'),A('plum','A scent is a mood.','','','plum'),A('jasmine','A place you want to be.','','','jasmine'),A('night','A candle you want to look at.','','','night'),END('Four candles. Four moods.',SITE)],
+ 'Scent as an art form. A mood, a place you want to be and a candle you want to look at. '+SITE+'\n\n'+HT+' #ScentAsAnArtForm #CandleStudio'),
+post('art-3',3,'James','Studio / art','statement','Art · a candle you want to look at','Design-led, unlit.',
+ [A('shelf','A candle you want to look at, even unlit.','','SHELF ART'),N(1,'shelf','An illustrated label.'),N(2,'shelf','Clear glass.'),N(3,'shelf','A small gallery for your shelf.'),END('Which label would you pick?',SITE)],
+ 'A candle you want to look at, even unlit: an illustrated label, clear glass, a small gallery for your shelf. Which label would you pick? '+SITE+'\n\n'+HT+' #ShelfStyling #CandleDesign'),
+post('art-4',4,'James','Studio / art','list','Art · four names, one studio','The whole range in one post.',
+ [A('night','Four names. One studio.','','THE COLLECTION'),A('citrus','No.01 · Yuzu & Sweet Orange','','','citrus'),A('jasmine','No.02 · Jasmine & White Tea','','','jasmine'),A('osman','No.03 · Mandarin & Osmanthus','','','osman'),A('plum','No.04 · Asian Plum & Green Tea','','','plum'),END('Which would you start with?',SITE)],
+ 'Four names. One studio. Yuzu & Sweet Orange, Jasmine & White Tea, Mandarin & Osmanthus and Asian Plum & Green Tea. Which would you start with? '+SITE+'\n\n'+HT+' #CandleCollection #ScentAsAnArtForm'),
+post('art-5',5,'James','Studio / art','question','Art · what would a painting smell like','The art-first hook from the original plan.',
+ [A('plum','What would a painting smell like?','','A QUESTION'),A('none','A scene.','','','cream'),A('none','A mood.','','','blush'),A('none','A scent.','','','sage'),END('Scent as an art form.',SITE)],
+ 'What would a painting smell like? A scene, a mood, a scent. '+SITE+'\n\n'+HT+' #ScentAsAnArtForm #ArtAndScent'),
+post('art-6',6,'James','Studio / art','list','Art · what is inside a Meiya candle','Only verified specs: 240 g, soy wax, bamboo wick.',
+ [A('wick','What is inside a Meiya candle?','','THE DETAILS'),N(1,'even','240 g.'),N(2,'even','Soy wax.'),N(3,'wick','A bamboo wick.'),END('Scent notes, not ingredients.',SITE)],
+ 'What is inside a Meiya candle? 240 g of soy wax and a bamboo wick, with fragrance notes you can read on the label. '+SITE+'\n\n'+HT+' #SoyCandle #BambooWick #CandleDetails'),
+post('art-7',7,'Bilal','Studio / art','question','Art · which label would you pick','An interactive close for the first week.',
+ [A('shelf','Which label would you pick?','','YOUR CHOICE'),A('citrus','No.01','Yuzu & Sweet Orange','','citrus'),A('jasmine','No.02','Jasmine & White Tea','','jasmine'),A('osman','No.03','Mandarin & Osmanthus','','osman'),A('plum','No.04','Asian Plum & Green Tea','','plum'),END('Comment a number.',SITE)],
+ 'Which label would you pick? Comment a number: 1, 2, 3 or 4. '+SITE+'\n\n'+HT+' #CandleCollection #ScentAsAnArtForm')
+];
+</script>
+<script>
+'use strict';
+/* ---------- OWNER'S DESK: what the interns submitted, what you approved, what is ready to post ---------- */
+const DKEY='meiya-desk-v1';
+const deskState=()=>lsGet(DKEY,{});
+const statusOf=id=>(deskState()[id]||{}).status||'submitted';
+function setStatus(id,status,note){const d=deskState();d[id]={...(d[id]||{}),status,at:new Date().toISOString()};if(note!=null)d[id].note=note;lsSet(DKEY,d)}
+function deskCounts(){const d=deskState(),c={submitted:0,approved:0,rework:0,posted:0};SHOWS.forEach(s=>{c[(d[s.id]||{}).status||'submitted']++});return{waiting:c.submitted,approved:c.approved,rework:c.rework,posted:c.posted,total:SHOWS.length}}
+const STATUS_LABEL={submitted:'WAITING FOR YOU',approved:'APPROVED · READY TO POST',rework:'SENT BACK',posted:'POSTED'};
+const roleOf=n=>(team.find(t=>t.name===n)||{role:'Intern'}).role;
+const dateLabel=s=>new Date(s.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+
+/* ---- ZIP (store-only) so one tap gives a phone-ready post package ---- */
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){const enc=new TextEncoder(),u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255],parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);parts.push(lh,nm,f.data);cen.push({nm,crc,sz,off});off+=lh.length+nm.length+sz});
+  let cd=0;const cparts=[];cen.forEach(c=>{const h=new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c.crc),...u32(c.sz),...u32(c.sz),...u16(c.nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);cd+=h.length+c.nm.length;cparts.push(h,c.nm)});
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cd),...u32(off),...u16(0)]);return new Blob([...parts,...cparts,end],{type:'application/zip'})}
+const canvasBlob=cv=>new Promise(res=>cv.toBlob(res,'image/png'));
+async function buildPackage(show){const files=[],cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');
+  for(let i=0;i<show.slides.length;i++){renderSlide(g,show.slides[i],1080,1920);files.push({name:'slide-'+(i+1)+'.png',data:new Uint8Array(await (await canvasBlob(cv)).arrayBuffer())})}
+  const enc=new TextEncoder(),usesPhoto=show.slides.some(s=>s.crop);
+  files.push({name:'caption.txt',data:enc.encode(show.caption+'\n')});
+  files.push({name:'tagged-link.txt',data:enc.encode(taggedLink(show)+'\n')});
+  files.push({name:'POSTING-CHECKLIST.txt',data:enc.encode(['POSTING CHECKLIST — '+show.name,'Account: '+show.account,'Planned: '+dateLabel(show)+' at '+show.time,'Submitted by: '+show.by+' ('+roleOf(show.by)+')','','1. Open TikTok on the account above (log in yourself).','2. Create a photo post / slideshow and add slide-1.png to slide-'+show.slides.length+'.png in order.','3. Paste caption.txt as the caption.',usesPhoto?'4. TURN ON the "AI-generated content" label: these slides use the AI-generated reference photo.':'4. These slides are original illustrations (no AI photo). Add the AI label only if TikTok asks.','5. Put the tagged link in the bio link, or follow TikTok rules for links.','6. Post, then tick "Posted" in the Meiya office so Gabby can track it.','','Reminder: no prices, offers or health claims. Scent notes are not ingredients.'].join('\n'))});
+  return makeZip(files)}
+async function downloadPackage(show,statEl){if(statEl)statEl.textContent='Building package…';const blob=await buildPackage(show),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='meiya-'+show.id+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);if(statEl)statEl.textContent='Package downloaded: '+show.slides.length+' slides, caption, link, checklist'}
+
+/* ---- action bar used on a post's detail page ---- */
+function deskActions(show,onChange){const bar=mk('div','dbar'),stat=mk('span','small'),badge=mk('span','badge'),noteIn=mk('input');noteIn.placeholder='Note to '+show.by+' (what to change)';noteIn.setAttribute('aria-label','Note to '+show.by);
+  const approve=mk('button','prim','Approve'),back=mk('button',null,'Send back'),posted=mk('button',null,'Mark as posted'),pkg=mk('button',null,'Download post package');
+  const sync=()=>{const st=statusOf(show.id),note=(deskState()[show.id]||{}).note;badge.textContent=STATUS_LABEL[st];approve.disabled=st==='approved'||st==='posted';back.disabled=st==='posted';posted.disabled=st==='posted';stat.textContent=st==='rework'&&note?'Sent back: '+note:''};
+  approve.onclick=()=>{setStatus(show.id,'approved');sync();onChange&&onChange()};
+  back.onclick=()=>{setStatus(show.id,'rework',noteIn.value.trim()||'Please revise.');sync();onChange&&onChange()};
+  posted.onclick=()=>{if(statusOf(show.id)!=='posted'){const d=deskState();setStatus(show.id,'posted');if(!(d[show.id]||{}).logged){logPost(show,new Date().toISOString().slice(0,10));const d2=deskState();d2[show.id].logged=true;lsSet(DKEY,d2)}}sync();onChange&&onChange()};
+  pkg.onclick=()=>downloadPackage(show,stat);
+  bar.append(badge,approve,back,noteIn,posted,pkg,stat);sync();return bar}
+
+function deskView(){const root=mk('div','desk');let cur=null,filter='submitted';
+  const render=()=>{root.replaceChildren();root.className=cur?'desk detail':'desk';
+    if(cur){const show=SHOWS.find(s=>s.id===cur),bk=mk('button',null,'← Back to my desk');bk.onclick=()=>{cur=null;render()};const top=mk('div','dbar');top.append(bk);
+      const host=mk('div','dhost');host.append(top);const v=slidesView({only:cur,extra:()=>deskActions(show,()=>{})});v.classList.add('inpane');host.append(v);root.append(host);return}
+    const c=deskCounts(),tiles=mk('div','tiles');[['Waiting for you',c.waiting],['Approved',c.approved],['Sent back',c.rework],['Posted',c.posted]].forEach(([k,v])=>{const t=mk('div','tile');t.append(mk('b',null,String(v)),mk('span',null,k));tiles.append(t)});
+    const segs=mk('div','segs flat');[['submitted','Waiting for you'],['approved','Approved'],['rework','Sent back'],['posted','Posted'],['all','All']].forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(k===filter));b.onclick=()=>{filter=k;render()};segs.append(b)});
+    const head=mk('div','dhead');head.append(tiles,mk('p','small','Each card is a post an intern drafted for you. Open it, approve it or send it back with a note. Approved posts go to Sam’s posting queue. Nothing posts by itself: you upload with the post package, then mark it posted.'),segs);
+    const PO=['Gifting','Scent / tea','Candle care','Spaces','Studio / art'],grid=mk('div','dgrid'),list=SHOWS.filter(s=>filter==='all'||statusOf(s.id)===filter).sort((a,b)=>a.day-b.day||PO.indexOf(a.pillar)-PO.indexOf(b.pillar));
+    if(!list.length)grid.append(mk('p','empty',filter==='submitted'?'Nothing is waiting for you. Everything has been reviewed.':'Nothing here yet.'));
+    list.forEach(s=>{const st=statusOf(s.id),card=mk('article','pcard');card.dataset.id=s.id;
+      const th=mk('canvas');th.width=162;th.height=288;th.className='pthumb';th.setAttribute('aria-label','First slide of '+s.name);const draw=()=>renderSlide(th.getContext('2d'),s.slides[0],162,288);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true});
+      const body=mk('div','pbody');body.append(mk('span','badge st-'+st,STATUS_LABEL[st]),mk('h3',null,s.name),mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account),mk('p','phook','“'+s.slides[0].t+'”'));
+      const row=mk('div','actions'),open=mk('button','prim','Open'),ap=mk('button',null,'Approve');open.onclick=()=>{cur=s.id;render()};ap.disabled=st==='approved'||st==='posted';ap.onclick=()=>{setStatus(s.id,'approved');render()};row.append(open,ap);body.append(row);card.append(th,body);th.onclick=open.onclick;grid.append(card)});
+    root.append(head,grid)};
+  render();return root}
+function ownerRight(){const root=mk('div','ownerRight'),segs=mk('div','segs'),host=mk('div','host');
+  [['Desk',deskView],['Tracker',trackerView]].forEach(([n,f],i)=>{const b=mk('button',null,n);b.onclick=()=>{[...segs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(f())};segs.append(b);if(!i)b.click()});
+  root.append(segs,host);return root}
+
+/* ---- Sam: approved posts ready to upload ---- */
+function queueView(){const root=mk('div','queue');
+  root.append(mk('p','small','Posts you approved at your desk appear here. This is a checklist: nothing here posts anything. Download the post package, upload it from your phone, then tick Posted (that also logs it for Gabby). No new accounts exist yet; the main @meiyacandlestudio account does.'));
+  const d=deskState(),list=SHOWS.filter(s=>['approved','posted'].includes((d[s.id]||{}).status)).sort((a,b)=>a.day-b.day);
+  if(!list.length){root.append(mk('p','empty','Nothing approved yet. Approve posts on your desk (click your desk in the office) and they appear here.'));return root}
+  list.forEach(s=>{const st=statusOf(s.id),card=mk('section','card qcard');card.append(mk('h3',null,s.name),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account+' · submitted by '+s.by));
+    const row=mk('div','actions'),cb=mk('input');cb.type='checkbox';cb.checked=st==='posted';cb.id='q-'+s.id;const lb=mk('label','inl','Posted');lb.htmlFor=cb.id;lb.style.margin='0';
+    const pkg=mk('button',null,'Download post package'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),stat=mk('span','small');
+    pkg.onclick=()=>downloadPackage(s,stat);cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');
+    cb.onchange=()=>{if(cb.checked){const dd=deskState();setStatus(s.id,'posted');if(!(dd[s.id]||{}).logged){logPost(s,new Date().toISOString().slice(0,10));const d2=deskState();d2[s.id].logged=true;lsSet(DKEY,d2)}stat.textContent='Marked posted and logged for Gabby.'}else{setStatus(s.id,'approved');stat.textContent='Moved back to approved.'}};
+    row.append(cb,lb,pkg,cp,cl,stat);card.append(row);root.append(card)});
+  return root}
+</script>
+<script>
+'use strict';
 /* ---------- WORK VIEWS (right pane) ---------- */
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const DRAFTS=window.MEIYA_DRAFTS;
@@ -657,94 +991,35 @@ function inline(parent,text){const re=/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\
     last=m.index+t.length}
   if(last<text.length)parent.append(text.slice(last))}
 
-/* ---- slideshow drafts: the one original Meiya photograph, cropped; plus typographic cards ---- */
-const CROPS={full:[166,0,789,1403],candle:[60,0,789,1403],books:[150,407,560,996],plant:[420,200,560,996],matcha:[561,407,560,996]};
-const SITE='meiyacandlestudio.com';
-const SHOWS=[
- {id:'room-decor-1',name:'Room decor · small things',pillar:'Spaces',account:'@meiya.spaces',hook:'statement',tag:'DRAFT v1',note:'Original direction from the owner: short title, simple white sans-serif, lifestyle objects, candle placed naturally.',
-  slides:[{crop:'full',title:'Small things that make a room feel like yours'},{crop:'books',title:'A stack of books you keep coming back to'},{crop:'plant',title:'Something green on the shelf'},{crop:'matcha',title:'A little matcha ritual',sub:'Slow mornings count.'},{crop:'candle',title:'And a candle for the corner',sub:'Meiya · Asian Plum & Green Tea',cta:true}],
-  caption:'Small things that make a room feel like yours: books, something green, a matcha ritual and a Meiya candle. What is on your shelf? Asian Plum & Green Tea at meiyacandlestudio.com.\n\n#MeiyaCandleStudio #RoomDecor #CosyHome'},
- {id:'room-decor-arrow-1',name:'Room decor · arrow hook (from your post)',pillar:'Spaces',account:'@meiya.spaces',hook:'list',tag:'NEW · from your own post',note:'Mirrors your @matchastudy56 post (2,496 views, 202 likes, 50 saves): an arrow in the slide-1 title and a "recommendations" caption. Same slides as the statement version, so the hook is the only change.',
-  slides:[{crop:'full',title:'Room Decor Ideas →'},{crop:'books',title:'A stack of books you keep coming back to'},{crop:'plant',title:'Something green on the shelf'},{crop:'matcha',title:'A little matcha ritual',sub:'Slow mornings count.'},{crop:'candle',title:'And a candle for the corner',sub:'Meiya · Asian Plum & Green Tea',cta:true}],
-  caption:'Give me recommendations! What would you add to this corner? Asian Plum & Green Tea at meiyacandlestudio.com.\n\n#MeiyaCandleStudio #RoomDecor #CosyHome'},
- {id:'gift-impossible-1',name:'Gifts · impossible to shop for',pillar:'Gifting',account:'@meiya.gifting',hook:'problem',tag:'NEW · research-based',note:'Holiday window (Black Friday is Nov 27). Problem-first hook, one idea per slide, a gift idea and not a packaged set. No offer mentioned until the owner decides one.',
-  slides:[{crop:'full',title:'Impossible to shop for? Start here.'},{crop:'books',title:'A book they will reread.',sub:'Pick one you love.'},{crop:'matcha',title:'A tea they would not buy themselves.'},{card:'cream',kicker:'THEN ADD',title:'A candle for their favourite corner.'},{crop:'candle',title:'Meiya Asian Plum & Green Tea',sub:'A gift idea, not a set.',cta:true}],
-  caption:'Impossible to shop for? A book they will reread, a tea they would not buy themselves and a Meiya candle for their favourite corner. Which would you add? meiyacandlestudio.com\n\n#MeiyaCandleStudio #GiftIdeas #HolidayGifts'},
- {id:'holiday-gift-1',name:'Holiday gifts · cosy evenings',pillar:'Gifting',account:'@meiya.gifting',hook:'statement',tag:'DRAFT v1',note:'Original gift-guide text, kept as the baseline to compare against the new gift slideshow.',
-  slides:[{crop:'full',title:'Holiday gifts for\nthe friend who loves\na cosy night in.',sub:'A few thoughtful ideas.'},{crop:'books',title:'A book for\nwinter evenings.',sub:'Choose a story they will want to stay in for.'},{crop:'matcha',title:'Their favourite tea.',sub:'A little something for the evening ritual.'},{crop:'candle',title:'Asian Plum\n& Green Tea',sub:'A Meiya candle to complete the gift.',cta:true}],
-  caption:'A book, their favourite tea, and a Meiya candle. A few gift ideas for the friend who loves a cosy evening. Explore Asian Plum & Green Tea at meiyacandlestudio.com.\n\n#MeiyaCandleStudio #GiftIdeas #CosyNights'},
- {id:'partner-gift-1',name:'Partner gift · cosy nights',pillar:'Gifting',account:'@meiya.gifting',hook:'statement',tag:'DRAFT v1',note:'Original text, kept as a baseline. You choose the book and tea yourself.',
-  slides:[{crop:'full',title:'Gifts for your partner\nwho loves cosy nights.',sub:'Start with the little things they love.'},{crop:'books',title:'A book with\na note from you.',sub:'Make the first page personal.'},{crop:'matcha',title:'Their favourite tea.',sub:'You already know which one.'},{crop:'candle',title:'A Meiya candle.',sub:'Asian Plum & Green Tea',cta:true}],
-  caption:'For your partner who loves a cosy night: a book with a note, their favourite tea, and a Meiya candle. Discover Asian Plum & Green Tea at meiyacandlestudio.com.\n\n#MeiyaCandleStudio #GiftForYourPartner #ThoughtfulGifts'},
- {id:'tea-quiz-1',name:'Scent · which Meiya is your tea order',pillar:'Scent / tea',account:'@meiya.scent',hook:'quiz',tag:'NEW · research-based',note:'Tea and matcha are rising 2026 fragrance notes. The quiz asks for comments. Matches are playful suggestions about scent notes, not ingredient claims. Other scents are shown as type cards, never with the wrong label.',
-  slides:[{card:'green',kicker:'TEA LOVERS',title:'Which Meiya matches your tea order?'},{card:'cream',kicker:'NO.04',title:'Green tea, no sugar',sub:'Asian Plum & Green Tea'},{card:'cream',kicker:'NO.02',title:'Jasmine tea in the afternoon',sub:'Jasmine & White Tea'},{card:'cream',kicker:'NO.01',title:'Iced citrus tea',sub:'Yuzu & Sweet Orange'},{card:'cream',kicker:'NO.03',title:'A warm osmanthus cup',sub:'Mandarin & Osmanthus'},{crop:'candle',title:'Comment your tea order.',sub:'We will match it.',cta:true}],
-  caption:'Comment your tea order and we will match it to a Meiya scent. Scent notes, not ingredients. meiyacandlestudio.com\n\n#MeiyaCandleStudio #TeaLover #CandleTok'},
- {id:'care-tunnel-1',name:'Candle care · why it tunnels',pillar:'Candle care',account:'@meiya.studiojournal',hook:'problem',tag:'NEW · research-based',note:'Candle-care education is the strongest proven candle format on TikTok. General candle advice, no medical or safety-certification claims. Check the wick advice against our bamboo wick before posting.',
-  slides:[{crop:'candle',title:'Why your candle is tunneling.'},{card:'ink',kicker:'1',title:'Tunneling means the wax melts a narrow well down the middle.'},{card:'ink',kicker:'2',title:'First burn: let the wax melt edge to edge.',sub:'Set aside enough time.'},{card:'ink',kicker:'3',title:'Trim the wick before every burn.'},{card:'ink',kicker:'4',title:'Keep it away from drafts.'},{crop:'full',title:'Never leave a burning candle unattended.',sub:SITE,cta:true}],
-  caption:'Four habits for an even burn. Save this for your next candle, and never leave a flame unattended. Which one do you forget? meiyacandlestudio.com\n\n#CandleCare #CandleTips #MeiyaCandleStudio'},
- {id:'care-habits-1',name:'Candle care · 3 habits to stop',pillar:'Candle care',account:'@meiya.studiojournal',hook:'list',tag:'NEW · research-based',note:'A second care format to test list-style against the problem-style slideshow above.',
-  slides:[{crop:'candle',title:'3 candle habits to stop today.'},{card:'ink',kicker:'STOP',title:'Short burns that never melt edge to edge.'},{card:'ink',kicker:'STOP',title:'A long, untrimmed wick.'},{card:'ink',kicker:'STOP',title:'Burning it in a draft.'},{crop:'full',title:'Light it. Trim it. Enjoy it.',sub:SITE,cta:true}],
-  caption:'3 habits to stop and a better way to enjoy your candle. Which one were you guilty of? meiyacandlestudio.com\n\n#CandleCare #CandleTok #MeiyaCandleStudio'},
- {id:'room-reset-1',name:'Spaces · winter room reset',pillar:'Spaces',account:'@meiya.spaces',hook:'list',tag:'NEW · research-based',note:'A list-style room slideshow, to compare against the statement-style room decor slideshow.',
-  slides:[{crop:'full',title:'4 small steps to reset your room for winter.'},{crop:'books',title:'Clear one surface.'},{crop:'plant',title:'Add something green.'},{card:'cream',kicker:'STEP 3',title:'Warm the lighting.',sub:'Lamps over overheads.'},{crop:'candle',title:'Light a candle.',sub:'Meiya · Asian Plum & Green Tea',cta:true}],
-  caption:'4 small steps to reset your room for winter. Which one will you do first? Asian Plum & Green Tea at meiyacandlestudio.com.\n\n#MeiyaCandleStudio #RoomReset #CosyHome'},
- {id:'studio-label-1',name:'Studio · look closer at the label',pillar:'Studio / art',account:'@meiya.art',hook:'statement',tag:'NEW · research-based',note:'Uses only verified facts: 240 g, soy wax, bamboo wick, Asian Plum / Green Tea / Vetiver. Notes are fragrance notes, not ingredients.',
-  slides:[{crop:'candle',title:'Look closer at the label.'},{card:'ink',kicker:'NO.04',title:'Asian Plum & Green Tea'},{card:'cream',kicker:'FRAGRANCE NOTES',title:'Asian Plum · Green Tea · Vetiver',sub:'Scent notes, not ingredients.'},{card:'cream',kicker:'THE CANDLE',title:'240 g soy wax, bamboo wick.'},{crop:'full',title:'Find your scent.',sub:SITE,cta:true}],
-  caption:'A closer look at Asian Plum & Green Tea: 240 g soy wax, bamboo wick, fragrance notes of Asian plum, green tea and vetiver. meiyacandlestudio.com\n\n#MeiyaCandleStudio #CandleDesign #SoyCandle'}
-];
 const taggedLink=(s,medium='organic')=>'https://'+SITE+'/?utm_source=tiktok&utm_medium='+medium+'&utm_campaign='+s.id+'&utm_content='+s.account.replace('@','');
-function wrapLines(g,text,maxW){const out=[];text.split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
-const FAM='"Helvetica Neue",Helvetica,Arial,sans-serif';
-function renderSlide(g,s,cw,ch){
-  g.save();g.scale(cw/1080,ch/1920);g.clearRect(0,0,1080,1920);g.textAlign='center';
-  if(s.card){const P={cream:['#efe6d3','#27362f','#c9372f'],green:['#2c4a3c','#f4f1e6','#e8c27a'],ink:['#15191c','#f4f1e6','#e8493e']}[s.card];
-    g.fillStyle=P[0];g.fillRect(0,0,1080,1920);
-    g.fillStyle=P[2];g.font='700 40px '+FAM;if('letterSpacing' in g)g.letterSpacing='8px';g.fillText(s.kicker||'',540,700);if('letterSpacing' in g)g.letterSpacing='0px';g.fillRect(500,740,80,6);
-    g.fillStyle=P[1];const size=s.title.length>34?72:88;g.font='700 '+size+'px '+FAM;let y=870;wrapLines(g,s.title,860).forEach(l=>{g.fillText(l,540,y);y+=size*1.2});
-    if(s.sub){g.globalAlpha=.8;g.font='400 44px '+FAM;wrapLines(g,s.sub,820).forEach(l=>{y+=12;g.fillText(l,540,y+34);y+=34});g.globalAlpha=1}
-    if(s.cta){g.font='600 38px '+FAM;g.fillText(SITE,540,1430)}
-  }else{
-    const [sx,sy,sw,sh]=CROPS[s.crop]||CROPS.full;
-    if(photo.complete&&photo.naturalWidth)g.drawImage(photo,sx,sy,sw,sh,0,0,1080,1920);else{g.fillStyle='#d9d4c8';g.fillRect(0,0,1080,1920)}
-    const low=s.pos==='low'||s.crop==='books';
-    const gr=low?g.createLinearGradient(0,1750,0,800):g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(10,14,12,'+(low?.72:.58)+')');gr.addColorStop(1,'rgba(10,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,800,1080,1120);else g.fillRect(0,0,1080,1000);
-    g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;
-    const size=s.title.length>40?70:84;g.font='700 '+size+'px '+FAM;
-    let y=low?1230:300;wrapLines(g,s.title,880).forEach(l=>{g.fillText(l,540,y);y+=size*1.18});
-    if(s.sub){g.font='400 42px '+FAM;wrapLines(g,s.sub,820).forEach(l=>{y+=18;g.fillText(l,540,y+30);y+=30})}
-    if(s.cta){g.shadowBlur=14;g.font='600 38px '+FAM;g.fillText(SITE,540,1430)}
-  }
-  g.restore();
-}
-const imgLabel=s=>s.card?'card:'+s.card:'photo:'+s.crop;
-
-function slidesView(){
-  const root=mk('div','viewer');let si=0,ci=0;
-  const bar=mk('div','vbar'),sel=mk('select');sel.setAttribute('aria-label','Choose slideshow');SHOWS.forEach((s,i)=>sel.append(new Option(s.name,i)));
+function slidesView(opts={}){
+  const root=mk('div','viewer');let si=0,ci=0;const list=opts.only?SHOWS.filter(s=>s.id===opts.only):SHOWS;
+  const bar=mk('div','vbar'),sel=mk('select');sel.setAttribute('aria-label','Choose slideshow');
+  if(opts.only)sel.hidden=true;else['Gifting','Scent / tea','Candle care','Spaces','Studio / art'].forEach(pl=>{const og=document.createElement('optgroup');og.label=pl;list.forEach((s,i)=>{if(s.pillar===pl)og.append(new Option('Day '+s.day+' · '+s.name,i))});sel.append(og)});
   const prev=mk('button','sq','◀'),next=mk('button','sq','▶'),count=mk('span','count');prev.title='Previous slide (←)';next.title='Next slide (→)';prev.setAttribute('aria-label','Previous slide');next.setAttribute('aria-label','Next slide');
   const exp=mk('button','prim','Export slide PNG'),all=mk('button','','Export all'),stat=mk('span','vstat','Draft · not posted');
   bar.append(sel,prev,count,next,exp,all,stat);
   const main=mk('div','vmain'),strip=mk('div','strip'),box=mk('div','slideBox'),cv=mk('canvas');cv.width=1080;cv.height=1920;cv.setAttribute('aria-label','Slide preview');box.append(cv);
-  const info=mk('div','vinfo');main.append(strip,box,info);root.append(bar,main);
+  const info=mk('div','vinfo');main.append(strip,box,info);root.append(bar);if(opts.extra)root.append(opts.extra());root.append(main);
   const g=cv.getContext('2d');
   function fit(){root.classList.toggle('narrow',root.clientWidth>0&&root.clientWidth<640);const w=box.clientWidth-24,h=box.clientHeight-24;if(w<=0||h<=0)return;const hh=Math.max(120,Math.min(h,w*16/9)),ww=hh*9/16;cv.style.width=Math.floor(ww)+'px';cv.style.height=Math.floor(hh)+'px'}
-  function infoPanel(){const s=SHOWS[ci],sl=s.slides[si];info.replaceChildren();
-    info.append(mk('h3',null,s.name),mk('span','badge',s.tag+' · NOT POSTED'));
-    info.append(mk('p','small',s.pillar+' · '+s.account+' · hook: '+s.hook));
-    info.append(mk('h4',null,'This slide'),mk('p','slidetext',(sl.kicker?sl.kicker+' — ':'')+sl.title.replace(/\n/g,' ')+(sl.sub?' — '+sl.sub:'')),mk('p','small','Image: '+imgLabel(sl)));
+  function infoPanel(){const s=list[ci],sl=s.slides[si];info.replaceChildren();
+    info.append(mk('h3',null,s.name),mk('span','badge st-'+statusOf(s.id),STATUS_LABEL[statusOf(s.id)]));
+    info.append(mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account+' · '+s.pillar+' · hook: '+s.hook));
+    info.append(mk('h4',null,'This slide'),mk('p','slidetext',(sl.k?sl.k+' — ':'')+sl.t.replace(/\n/g,' ')+(sl.s?' — '+sl.s:'')),mk('p','small','Visual: '+imgLabel(sl)));
     info.append(mk('h4',null,'Caption'),mk('p','caption',s.caption));
-    const row=mk('div','actions'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link');
-    cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');row.append(cp,cl);
-    info.append(row,mk('p','small',s.note+' Website link only; no TikTok Shop tag. Visuals: the Meiya reference photo, cropped (it is AI-generated, so label posts as AI-generated), and typographic cards.'))}
-  function show(){const s=SHOWS[ci];count.textContent='Slide '+(si+1)+' of '+s.slides.length;renderSlide(g,s.slides[si],1080,1920);[...strip.children].forEach((b,i)=>{b.setAttribute('aria-current',i===si?'true':'false')});infoPanel();fit()}
-  function build(){strip.replaceChildren();SHOWS[ci].slides.forEach((s,i)=>{const b=mk('button','thumb');b.setAttribute('aria-label','Go to slide '+(i+1));const t=mk('canvas');t.width=108;t.height=192;b.append(t);b.onclick=()=>{si=i;show()};strip.append(b);const draw=()=>renderSlide(t.getContext('2d'),s,108,192);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true})});show()}
+    const row=mk('div','actions'),cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),pk=mk('button',null,'Download post package');
+    cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');pk.onclick=()=>downloadPackage(s,stat);row.append(cp,cl,pk);
+    info.append(row,mk('p','small',s.note+(s.slides.some(x=>x.crop)?' This post uses the AI-generated reference photo: turn on TikTok’s AI-generated label.':' All visuals are original illustrations drawn for Meiya.')+' Website link only; no TikTok Shop tag.'))}
+  function show(){const s=list[ci];count.textContent='Slide '+(si+1)+' of '+s.slides.length;renderSlide(g,s.slides[si],1080,1920);[...strip.children].forEach((b,i)=>{b.setAttribute('aria-current',i===si?'true':'false')});infoPanel();fit()}
+  function build(){strip.replaceChildren();list[ci].slides.forEach((s,i)=>{const b=mk('button','thumb');b.setAttribute('aria-label','Go to slide '+(i+1));const t=mk('canvas');t.width=108;t.height=192;b.append(t);b.onclick=()=>{si=i;show()};strip.append(b);const draw=()=>renderSlide(t.getContext('2d'),s,108,192);draw();if(!photo.complete)photo.addEventListener('load',draw,{once:true})});show()}
   sel.onchange=()=>{ci=+sel.value;si=0;build()};
-  const go=d=>{const n=SHOWS[ci].slides.length;si=(si+d+n)%n;show()};
+  const go=d=>{const n=list[ci].slides.length;si=(si+d+n)%n;show()};
   prev.onclick=()=>go(-1);next.onclick=()=>go(1);root.tabIndex=-1;
-  root.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
+  root.addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select'))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
   const dl=name=>new Promise(res=>cv.toBlob(b=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);res()},'image/png'));
-  exp.onclick=async()=>{await dl('meiya-'+SHOWS[ci].id+'-slide-'+(si+1)+'.png');stat.textContent='PNG downloaded (slide '+(si+1)+')'};
-  all.onclick=async()=>{const keep=si;for(let i=0;i<SHOWS[ci].slides.length;i++){si=i;show();await dl('meiya-'+SHOWS[ci].id+'-slide-'+(i+1)+'.png');await new Promise(r=>setTimeout(r,350))}si=keep;show();stat.textContent='All slides downloaded'};
+  exp.onclick=async()=>{await dl('meiya-'+list[ci].id+'-slide-'+(si+1)+'.png');stat.textContent='PNG downloaded (slide '+(si+1)+')'};
+  all.onclick=async()=>{const keep=si;for(let i=0;i<list[ci].slides.length;i++){si=i;show();await dl('meiya-'+list[ci].id+'-slide-'+(i+1)+'.png');await new Promise(r=>setTimeout(r,350))}si=keep;show();stat.textContent='All slides downloaded'};
   const ro=new ResizeObserver(fit);ro.observe(box);ro.observe(root);
   if(!photo.complete)photo.addEventListener('load',()=>show(),{once:true});
   build();return root}
@@ -761,20 +1036,11 @@ function docsView(sets){const root=mk('div','docs'),tabs=mk('div','segs'),body=m
   sets.forEach(([n,t],i)=>{const b=mk('button',null,n);b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');body.replaceChildren(mdView(t));body.scrollTop=0};tabs.append(b);if(!i)b.click()});
   root.append(tabs,body);return root}
 function factsView(sections,note){const root=mk('div','facts');if(note)root.append(mk('p','small',note));sections.forEach(([h,lines])=>{const card=mk('section','card');card.append(mk('h3',null,h));const ul=mk('ul');lines.forEach(l=>{const li=mk('li');inline(li,l);ul.append(li)});card.append(ul);root.append(card)});return root}
-const POSTS=[['Art','@meiya.art',['What would a painting smell like?','A scene. A mood. A scent.','Asian Plum · Green Tea · Vetiver','Discover Meiya at meiyacandlestudio.com.'],'Scent as an art form. Meet Asian Plum & Green Tea by Meiya Candle Studio.'],['Scent','@meiya.scent',['For the tea lover.','Your favourite cup. Your favourite corner.','Asian Plum · Green Tea · Vetiver','Meet your next candle at meiyacandlestudio.com.'],'A tea-inspired scent for your space. Fragrance notes, not ingredient claims.'],['Holiday gift guide','@meiya.gifting',['Holiday gifts for someone who loves staying in.','A book they’ll cancel plans for.','Their favourite tea.','A Meiya candle for their cosy corner.'],'A book, their favourite tea and a Meiya candle. A gift-guide idea, not a packaged bundle. meiyacandlestudio.com.'],['Partner gift guide','@meiya.gifting · next',['A gift for your favourite person’s night in.','A book you think they’ll love.','Their favourite tea and a handwritten note.','Finish with a Meiya candle.'],'A thoughtful night-in gift idea. Choose the book and tea yourself; explore Meiya at meiyacandlestudio.com. Not a packaged set.'],['Spaces','@meiya.spaces',['Small things that make a room feel like yours.','A book you return to.','A detail with a story.','Meiya Asian Plum & Green Tea.'],'Your space, in the little details. meiyacandlestudio.com.'],['Studio','@meiya.studiojournal',['A closer look at Asian Plum & Green Tea.','Illustrated label. Clear glass.','Asian Plum · Green Tea · Vetiver','240g · Soy wax · Bamboo wick'],'Spend a moment with the details. Asian Plum & Green Tea by Meiya Candle Studio.']];
-function outlinesView(){const root=mk('div','docs'),tabs=mk('div','segs'),body=mk('div','docbody');
-  POSTS.forEach((p,i)=>{const b=mk('button',null,p[0]);b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');body.replaceChildren(mk('h3',null,p[0]+' · DRAFT'),mk('p','small',p[1]),(()=>{const ol=mk('ol');p[2].forEach(t=>ol.append(mk('li',null,t)));return ol})(),mk('p',null,'Caption: '+p[3]))};tabs.append(b);if(i===2)setTimeout(()=>b.click())});
-  root.append(tabs,body);return root}
-function ownerRight(){const root=mk('div','ownerRight'),segs=mk('div','segs'),host=mk('div','host');
-  const views=[['Slideshows',slidesView],['Post outlines',outlinesView],['Tracker',trackerView]];
-  views.forEach(([n,f],i)=>{const b=mk('button',null,n);b.onclick=()=>{[...segs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(f())};segs.append(b);if(!i)b.click()});
-  root.append(segs,host);return root}
-
 /* ---- Gabby: what converts? tracker down to hook, caption and image ---- */
 const TKEY='meiya-tracker-v1',MET=['views','likes','comments','shares','saves','visits','clicks','orders','revenue'];
 const loadPosts=()=>lsGet(TKEY,[]),savePosts=p=>lsSet(TKEY,p);
 const hookWords=t=>t.trim().split(/\s+/).filter(Boolean).length;
-function snapshot(show,date){const sl=show.slides;const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date,show:show.id,pillar:show.pillar,account:show.account,hookType:show.hook,hook:sl[0].title.replace(/\n/g,' '),caption:show.caption,images:sl.map(imgLabel),slideCount:sl.length,cta:'website'};MET.forEach(k=>o[k]=0);return o}
+function snapshot(show,date){const sl=show.slides;const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date,show:show.id,pillar:show.pillar,account:show.account,hookType:show.hook,hook:sl[0].t.replace(/\n/g,' '),caption:show.caption,images:sl.map(imgLabel),slideCount:sl.length,cta:'website'};MET.forEach(k=>o[k]=0);return o}
 function logPost(show,date){const p=loadPosts();const o=snapshot(show,date);p.push(o);savePosts(p);return o}
 const DIMS={'Pillar':p=>p.pillar,'Hook type':p=>p.hookType,'Hook length':p=>{const w=hookWords(p.hook);return w<=6?'Short (6 words or fewer)':w<=12?'Medium (7-12 words)':'Long (13+ words)'},'Slide-1 image':p=>p.images[0],'Caption asks a question':p=>/\?/.test(p.caption)?'Yes':'No','Caption length':p=>{const w=hookWords(p.caption);return w<=25?'Short (25 or fewer)':w<=45?'Medium (26-45)':'Long (46+)'},'Slides':p=>p.slideCount+' slides','Account':p=>p.account,'Slideshow':p=>p.show};
 const KPIS={'Orders per 1k views':a=>a.views?a.orders/a.views*1000:null,'Saves per 1k views':a=>a.views?a.saves/a.views*1000:null,'Link clicks per 1k views':a=>a.views?a.clicks/a.views*1000:null,'Engagement rate %':a=>a.views?(a.likes+a.comments+a.shares+a.saves)/a.views*100:null,'Revenue per 1k views':a=>a.views?a.revenue/a.views*1000:null};
@@ -798,7 +1064,7 @@ function trackerView(){
   const fd=mk('input');fd.type='date';fd.value=new Date().toISOString().slice(0,10);fd.setAttribute('aria-label','Post date');
   const fh=mk('input');fh.placeholder='Hook text (slide 1)';fh.setAttribute('aria-label','Hook text');
   const fc=mk('textarea');fc.placeholder='Caption as posted';fc.setAttribute('aria-label','Caption');
-  const fillForm=()=>{const s=SHOWS.find(x=>x.id===fs.value);fh.value=s.slides[0].title.replace(/\n/g,' ');fc.value=s.caption};fs.onchange=fillForm;fillForm();
+  const fillForm=()=>{const s=SHOWS.find(x=>x.id===fs.value);fh.value=s.slides[0].t.replace(/\n/g,' ');fc.value=s.caption};fs.onchange=fillForm;fillForm();
   const addBtn=mk('button','prim','Add to tracker'),addStat=mk('span','small');
   addBtn.onclick=()=>{const s=SHOWS.find(x=>x.id===fs.value);const o=snapshot(s,fd.value||new Date().toISOString().slice(0,10));o.hook=fh.value.trim()||o.hook;o.caption=fc.value.trim()||o.caption;posts.push(o);savePosts(posts);addStat.textContent='Added. Now type its results in the log below.';renderAll()};
   const arow=mk('div','arow');arow.append(fs,fd,addBtn,addStat);addBox.append(arow,fh,fc);
@@ -837,27 +1103,8 @@ function trackerView(){
   function renderAll(){renderTiles();renderIns();renderLog()}
   ksel.onchange=()=>{kpi=ksel.value;renderIns()};renderAll();return root}
 
-/* ---- Sam: posting queue (a checklist; this app never posts) ---- */
-const QKEY='meiya-queue-v1';
-function queueView(){const root=mk('div','queue'),q=lsGet(QKEY,{});
-  const intro=mk('p','small','This is a checklist. Nothing here posts anything: you (or ChatGPT) post, then you tick it. Ticking logs the post for Gabby’s tracker. The five new accounts do not exist yet (ChatGPT’s audit confirms this); the main @meiyacandlestudio account does.');root.append(intro);
-  const order=['Gifting','Scent / tea','Candle care','Spaces','Studio / art'],used={},list=SHOWS.slice().sort((a,b)=>order.indexOf(a.pillar)-order.indexOf(b.pillar));
-  const start=new Date(Date.UTC(2026,10,17));
-  list.forEach(s=>{const n=used[s.account]=(used[s.account]||0);used[s.account]++;const d=new Date(start.getTime()+n*86400000).toISOString().slice(0,10);
-    const st=q[s.id]||(q[s.id]={posted:false,date:d,logged:false});
-    const card=mk('section','card qcard');const h=mk('h3',null,s.name);const meta=mk('p','small',s.pillar+' · '+s.account+' · suggested '+d+' at 6 pm Pacific');
-    const row=mk('div','actions'),cb=mk('input');cb.type='checkbox';cb.checked=st.posted;cb.id='q-'+s.id;const lb=mk('label','inl','Posted');lb.htmlFor=cb.id;lb.style.margin='0';
-    const dt=mk('input');dt.type='date';dt.value=st.date;dt.setAttribute('aria-label','Date posted for '+s.name);
-    const cp=mk('button',null,'Copy caption'),cl=mk('button',null,'Copy tagged link'),stat=mk('span','small');
-    cp.onclick=()=>copyText(s.caption,stat,'Caption copied');cl.onclick=()=>copyText(taggedLink(s),stat,'Tagged link copied');
-    const save=()=>lsSet(QKEY,q);
-    cb.onchange=()=>{st.posted=cb.checked;st.date=dt.value;if(st.posted&&!st.logged){logPost(s,st.date||d);st.logged=true;stat.textContent='Marked posted and logged for Gabby.'}save()};
-    dt.onchange=()=>{st.date=dt.value;save()};
-    row.append(cb,lb,dt,cp,cl,stat);card.append(h,meta,row);root.append(card)});
-  return root}
-
 /* ---- Stony: ad test plan + link tagger ---- */
-const HOOKS={'gift-impossible-1':['Impossible to shop for? Start here.','The gift they will actually use.','A book, a tea and a candle.','3 gift ideas for the hard-to-shop-for.','Cosy-night-in gift idea.'],'tea-quiz-1':['Which Meiya matches your tea order?','Your tea order says a lot.','Tea people: this candle is for you.','Green tea, no sugar? Meet your candle.','Order tea, light a candle.'],'care-tunnel-1':['Why your candle is tunneling.','Do this before you light it.','The first burn matters.','Your candle should not look like this.','Four habits for an even burn.']};
+const HOOKS={'gift-1':['Impossible to shop for? Start here.','The gift they will actually use.','A book, a tea and a candle.','3 gift ideas for the hard-to-shop-for.','Cosy-night-in gift idea.'],'scent-1':['Which Meiya matches your tea order?','Your tea order says a lot.','Tea people: this candle is for you.','Green tea, no sugar? Meet your candle.','Order tea, light a candle.'],'care-1':['Why your candle is tunneling.','Do this before you light it.','The first burn matters.','Your candle should not look like this.','Four habits for an even burn.']};
 function utmBuilder(){const box=mk('section','card'),sel=mk('select'),med=mk('select'),out=mk('input'),cp=mk('button',null,'Copy'),stat=mk('span','small');
   box.append(mk('h3',null,'Link tagger'));SHOWS.forEach(s=>sel.append(new Option(s.name,s.id)));[['organic','Organic post'],['paid','Paid ad']].forEach(([v,l])=>med.append(new Option(l,v)));sel.setAttribute('aria-label','Slideshow');med.setAttribute('aria-label','Organic or paid');out.readOnly=true;out.setAttribute('aria-label','Tagged link');
   const upd=()=>{out.value=taggedLink(SHOWS.find(s=>s.id===sel.value),med.value)};sel.onchange=upd;med.onchange=upd;upd();cp.onclick=()=>copyText(out.value,stat,'Copied');
@@ -954,15 +1201,15 @@ function profile(i){
     el('rightTitle').textContent=w[0];rb.append(mk('p','artline',w[1]));rb.append(w[2]())
   }else{
     sprite(4,-8,'#668a72','#584335',pctx,3);h.textContent='Your desk';role.textContent='Meiya campaign overview';badge.textContent='LOCAL DRAFT WORKSPACE';el('leftTitle').textContent='Your desk · overview';
-    const stats=mk('div','stats');['35 draft posts','105 slides','0 connected','0 scheduled','0 published'].forEach(s=>stats.append(mk('span',null,s)));lb.append(stats);
-    lb.append(mk('p',null,'Plan: one post per account per day at 6 pm Pacific. Main account: @meiyacandlestudio.'));
+    const stats=mk('div','stats');{const c=deskCounts();[c.waiting+' waiting for you',c.approved+' approved',c.rework+' sent back',c.posted+' posted',c.total+' drafts in all'].forEach(s=>stats.append(mk('span',null,s)))};lb.append(stats);
+    lb.append(mk('p',null,'This is your desk. Interns submit posts here; open the Desk tab on the right, then approve or send back. Approved posts go to Sam’s queue. Nothing posts by itself.'));
     lb.append(mk('h3',null,'Leave a request'));
     const ta=mk('textarea');ta.value=store.feedback||'';ta.placeholder='What should the team change?';ta.setAttribute('aria-label','Request for the campaign team');ta.oninput=()=>{store.feedback=ta.value;save()};
     const row=mk('div','actions'),cp=mk('button',null,window.openai?.sendFollowUpMessage?'Send to ChatGPT':'Copy request'),dn=mk('button',null,'Download request'),st=mk('p','small');st.setAttribute('aria-live','polite');
     cp.onclick=async()=>{if(!ta.value.trim()){st.textContent='Write a request first.';return}if(window.openai?.sendFollowUpMessage){await window.openai.sendFollowUpMessage({prompt:ta.value,title:'Send office request'});st.textContent='Request handed to ChatGPT.'}else{try{await navigator.clipboard.writeText(ta.value);st.textContent='Copied. Paste it into ChatGPT or Claude.'}catch{ta.select();st.textContent='Select and copy the request.'}}};
     dn.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));a.href=u;a.download='meiya-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);st.textContent='Downloaded. Nothing was sent.'};
     row.append(cp,dn);lb.append(ta,row,st,mk('p','small','Local only: this page is not connected to ChatGPT or Claude. See the GitHub repo for the shared workflow.'));
-    el('rightTitle').textContent='Upcoming posts · drafts';rb.append(mk('p','artline','Drafts only · nothing posted or scheduled'));rb.append(ownerRight());rb.classList.add('flush')
+    el('rightTitle').textContent='Your desk · what the interns submitted';rb.append(mk('p','artline','Waiting for you, approved, sent back, posted · nothing posts by itself'));rb.append(ownerRight());rb.classList.add('flush')
   }
   el('profile').scrollTop=0;el('npcName').setAttribute('tabindex','-1');el('npcName').focus({preventScroll:true});
 }

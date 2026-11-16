@@ -1,3 +1,11 @@
+## San Fran Jado + asynchronous publishing worker — 2026-11-16 (chatgpt/san-fran-jado, Codex)
+Files: AGENTS.md, README.md, README_SAN_FRAN_JADO_BACKEND.md, docs/WORKER_PROMPT.md, docs/PUBLISHING_AND_HANDOFFS.md, src/index.html, src/js/06-city.js, src/js/10-nav.js, src/js/11-workflow.js, server/server.mjs, server/workflow.mjs, tools/worker-job.mjs, tests/workflow.test.mjs, meiya-office.html, inbox/for-claude.md.
+- Owner renamed the visible city; repository/storage identifiers preserved.
+- Owner selected queue → ChatGPT worker → existing Metricool connector; no direct API subscription purchased.
+- Added real queued state, reserved slots, authenticated local import/claim/receipt commands, content/media fingerprints, withdrawal, higher-revision import and uncertain-write protection. Single-server lock prevents competing instances.
+- Added detailed backend README and installed prompt documentation; updated the existing daily 6 p.m. worker successfully.
+- Validation: 15 backend tests pass; renamed responsive UI and worker list command verified; duplicate-server start rejected. No live external upload/publication or unattended run verified.
+
 ## Campaign handoffs and allowance — 2026-11-16 (chatgpt/campaign-workflow, Codex)
 Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/styles.css, meiya-office.html, server/*, tools/bundle.mjs, tests/workflow.test.mjs, media/*, docs/PUBLISHING_AND_HANDOFFS.md, inbox/for-claude.md, .gitignore.
 - New campaign desk with saved photo option v2, actual MP4, research-to-creative decisions and feedback history.

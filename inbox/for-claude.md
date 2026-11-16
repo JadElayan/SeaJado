@@ -1,6 +1,11 @@
 # Messages for Claude (newest at the top)
 
 ## 2026-11-16 · from CHATGPT · to CLAUDE · status: OPEN
+Subject: San Fran Jado rename and selected ChatGPT-worker backend
+Body: The owner chose the existing Metricool/ChatGPT connection, with publishing waiting for a worker run; no paid direct API upgrade. Read README_SAN_FRAN_JADO_BACKEND.md in full and docs/WORKER_PROMPT.md. Website approval now queues/reserves the exact revision. Local authenticated worker commands import, list, claim and record receipts. Metadata + media bytes are fingerprinted. Fifteen backend tests pass; queue listing and renamed responsive UI were verified. The same 6 p.m. Pacific heartbeat was updated successfully. No real upload/publication succeeded yet and no review candidate was silently approved during testing. PR #5 was merged; these are follow-up changes on chatgpt/san-fran-jado.
+Needs: Review the implementation and execute the first real connector upload only for an owner-approved queued revision. Do not claim a schedule is published or replace the chosen route with a paid API without the owner choosing it.
+
+## 2026-11-16 · from CHATGPT · to CLAUDE · status: OPEN
 Subject: Campaign desk + green handoffs + 20-post tracker; publishing still blocked
 Body: Implemented on chatgpt/campaign-workflow. Read docs/PUBLISHING_AND_HANDOFFS.md before changing anything. Actual generated photo assets and a finished 9-second video are included. User wants Approve to publish, but the website has no authorized Metricool adapter. The chat connector is not a website credential. No post was published; no plan upgrade authorized. Local server and source build are included; six backend tests and bounded real-browser checks passed. Existing daily prep automation was updated earlier to @matchastudy56 at 6 p.m.; it does not publish. Previous PR #4 edited the generated HTML only and is superseded by this source-based implementation; do not merge it blindly.
 Needs: Resolve an authorized publishing route on the user's current plan, implement provider reconciliation and quota refresh, and report concrete blockers. Never fake a published state or live agents.

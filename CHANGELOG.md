@@ -18,6 +18,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Claude review of PR #6 — 2026-11-16 (branch `claude/review-fixes`)
+See `docs/CLAUDE_REVIEW_2026-11-16.md`. Fixed: Windows path gap in static serving, staff panes wiped by the campaign override (now tabs), phone header overlap, AI-label confirmation on receipts, `localhost` accepted, honest button/alt wording; added `SEAJADO_RUNTIME`, `tests/server.test.mjs` (HTTP layer), three illustrated review candidates in `candidates/` and `tools/render-candidates.cjs`. Tests: 23 backend + 65 browser pass. Not verified: any real Metricool upload or TikTok publication.
+
 ## Content v2, owner desk and post packages — 2026-11-16 (branch `claude/content-v2-desk`, Claude)
 Files: `src/js/09-art.js` (new), `09-content.js` (new), `09-desk.js` (new), `09-views.js`, `07-office.js`, `10-nav.js`, `src/styles.css`, `tests/office.test.cjs`, `meiya-office.html`.
 - **Why:** the owner found the old content weak (one AI photo reused on every slide). Rebuilt from the research playbook.

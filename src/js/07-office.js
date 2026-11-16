@@ -127,7 +127,7 @@ function drawOffice(t){
     sprite(w.at.x-12,w.at.y-40-lift,m.shirt,m.hair,c,1,pose);
     if(w.mode==='hold'&&w.emote)emoteBubble(w.at.x,w.at.y-40,w.emote,t)});
   OFFICE_FLAMES.forEach(f=>flame(f,t));
-  {const w=window.meiyaReviewCount||0;
+  {const w=(window.meiyaReviewCount||0)+deskCounts().waiting;
     if(w>0){const label=String(w),bw=tw(label)+8,bx=276,by=40+(Math.floor(t/500)%2);r(bx,by,bw,11,'#2f2326');r(bx+1,by+1,bw-2,9,'#e8493e');txt(label,bx+bw/2,by+2,'#fff',1,'c');r(bx+3,by+11,3,2,'#2f2326')}}
   if(Math.floor(t/600)%2)r(604,172,2,2,'#ff6a5a');
   wxTint(.3,.16);

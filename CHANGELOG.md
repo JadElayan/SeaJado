@@ -1,7 +1,7 @@
 # Change log
 
 ## Office redesign — 2026-11-16 (branch `claude/office-redesign`, Claude)
-Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/office.test.cjs`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/claude.yml`. `upcoming-posts.html` left untouched as the old baseline.
+Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/office.test.cjs`, `AGENTS.md`, `CLAUDE.md`. `upcoming-posts.html` left untouched as the old baseline.
 
 **What changed**
 - World is now 640x360 pixel art (was 480x270), drawn from scratch; the dead hidden legacy page and the 4 MB embedded slide-tool iframe are gone. File is ~380 KB, self-contained, no build step. Edit `meiya-office.html` directly from now on.
@@ -17,7 +17,7 @@ Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/offic
 - In-scene HUD: title chip, one-line welcome/instructions, hover labels, quick-pick buttons. No text sections below the world.
 - Motion toggle pauses/starts everything; `prefers-reduced-motion` starts paused.
 
-**Claude connector**: `CLAUDE.md` and `AGENTS.md` (shared rules for Claude and ChatGPT) plus `.github/workflows/claude.yml`, which runs Claude Code when someone writes `@claude` in an issue/PR comment. It will NOT run until the repo owner (1) installs the Claude GitHub App on the repo and (2) adds a repo secret `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`). No key is stored in the repo.
+**Claude connector**: `CLAUDE.md` and `AGENTS.md` (shared rules for Claude and ChatGPT). No GitHub Action and no API key: the owner uses Claude Code and ChatGPT with their own subscriptions on their own computer. (An `@claude` Action was added then removed because it needs an API key.)
 
 **Tests run** (real Chromium via Playwright, `node tests/office.test.cjs`, 28 checks, all pass): no console/page errors; city→office→all 7 staff + owner; no page scroll or overflow at 1440x810 and 390x844; Escape/Back/browser-back; notes survive reload; slide next/prev/arrow keys; PNG export; 9:16 preview ratio; motion pause freezes the canvas; reduced-motion starts still. Screenshots reviewed by eye for city, office, staff panes and mobile.
 

@@ -1,0 +1,63 @@
+# Change log
+
+## World, weather, file split and tracker import — 2026-11-16 (branch `claude/office-redesign`, Claude)
+Files: `src/` (new, split app), `tools/bundle.py`, `meiya-office.html` (now generated), `research/*`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`.
+
+- **File split:** the app now lives in `src/` (`index.html`, `styles.css`, `js/01-core … 10-nav`, `data/`). Edit `src/`, then run `python3 tools/bundle.py` to rebuild the single double-click file `meiya-office.html`. `src/index.html` also opens directly. Plain scripts (no modules), so both work from a local file. This is the groundwork for several chats working in parallel on different files (see `docs/models-and-chats.md`); not started yet.
+- **Names:** email and retention is **Augustine** (goes by "Agu"); creators and community is **Kaylee**. Both are still placeholders.
+- **Weather (`03-weather.js`):** day, overcast, rain, night. Auto follows the real clock (night after about 7:30 pm, a rain shower roughly one 20-minute block in five); the "Weather" button forces one and remembers it. Lit windows, street-lamp glow, moon and stars, rain streaks and puddle ripples in the city, and the weather shows through the office and café windows.
+- **Office life:** staff leave their desks every so often (never more than two at once) to get coffee, chat or report to your desk, with a walking step, blinking, and a mug in hand. Every desk has a mug with steam and a personal prop (sticky notes, headphones, bar chart, calendar, magnifier, candle, ad sign, envelope, gift box). Posters ("Invest in yourself", "Test. Learn. Repeat."), a coffee corner, a candle display shelf and a flickering candle on your desk.
+- **Matcha café interior (the bigger map):** click the café in the city. Decor only; nothing is sold or connected. Menu board, barista, tables with candles, string lights.
+- **Dialogue box:** Stardew-style guide dialogue with typewriter text (instant with reduced motion), plain flat panel with no wooden frame. Header shows the real clock and weather.
+- **Tracker:** "Get results from ChatGPT (no typing)": copies a request that includes your logged posts, and imports the CSV ChatGPT replies with (updates existing rows by id). The tracker never reads TikTok itself.
+- **Research:** Salt & Stone sells candles too (corrected); added Diptyque; **Song Chao could not be found**, so it is not researched (needs spelling or link). Notes on getting metrics via API added to the playbook.
+- **Left out on purpose:** mini-game and seasonal events (owner asked to wait).
+- **Tests:** 57 checks in real Chromium, all pass, including weather modes, café, walkers, paste import, tracker verdict logic, persistence, CSV, slides, mobile.
+
+**Not done / blockers:** accounts the owner says ChatGPT created are unverified here (need handles). No competitor post or ad viewed directly. No ad account, Shopify or TikTok connection. Song Chao unresearched.
+
+## Research, new roster and tracker — 2026-11-16 (branch `claude/office-redesign`, Claude)
+Files: `meiya-office.html`, `research/2026-11-16-competitor-research.md`, `research/playbook-v1.md`, `docs/models-and-chats.md`, `AGENTS.md`, `tests/office.test.cjs`, `CHANGELOG.md`.
+
+- **Roster (9 staff + owner):** Bilal marketing lead; James content creation (now also layouts and creative); Gabby analytics; Sam posting; Kian research (his shop-ops tasks moved to Liam as catalog and pricing); Stony ads; Remy email and retention (placeholder); Cleo creator and community (placeholder). Remy and Cleo are placeholder characters with invented names and looks; rename or redraw them. Every desk shows a suggested model tier.
+- **Research (Kian):** first pass on Boy Smells, Salt & Stone, Le Labo, Maison Margiela Replica, Otherland, Homesick, Brooklyn Candle Studio and the category. Done by web search only; TikTok, Instagram and the Meta Ad Library could not be opened, so no competitor post or ad was actually viewed. Every claim is labelled Reported / Vendor / Unverified / Opinion with a link. Salt & Stone appears to be a body-care brand, not candles; flagged. The research is readable in the app (Kian and Bilal).
+- **Playbook v1 (Bilal):** five content pillars, slideshow rules, measurement rules, ad test plan, 14-day order of work.
+- **New slideshows (James):** 6 new drafts built from the research (gift problem-hook, tea-order quiz, candle-care tunneling, 3 candle habits, winter room reset, label close-up) plus the 3 originals kept as baselines for A/B comparison. Only verified facts, no offers, no prices, other scents shown as type cards (never with the wrong label). New card slide style; text moved below the candle on book slides so the label stays readable.
+- **Tracker (Gabby):** log each post (hook, caption, images used, slide count) and type in views, likes, comments, shares, saves, visits, clicks, orders, revenue. Compares by pillar, hook type, hook length, slide-1 image, caption question, caption length, slide count, account, slideshow, against orders / saves / clicks / engagement / revenue per 1k views. Verdicts only after 3+ posts and 1,000+ views. Stays empty until real data is entered. CSV export and import. Stored in the browser (`meiya-tracker-v1`).
+- **Posting queue (Sam):** checklist with suggested dates, copy caption, copy tagged link; ticking "Posted" logs the post for Gabby once. It does not post anything.
+- **Ads (Stony):** plan, hook-variant ideas and a link tagger (`utm_*` per slideshow and account). No ad account; nothing spent.
+- **Tests:** `node tests/office.test.cjs`, 45 checks in real Chromium, all pass (9 desks + owner, panes, tracker verdict logic, persistence, CSV round-trip, queue-to-tracker link, slides, export, mobile).
+
+**Not done / blockers:** no competitor post or ad was viewed directly (needs screenshots from the owner or allowed hosts). No accounts, ad account, Shopify or TikTok connection. No offer, price or video assets decided. The HTML should be split into modules before several chats work on it at once.
+
+## Office redesign — 2026-11-16 (branch `claude/office-redesign`, Claude)
+Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/office.test.cjs`, `AGENTS.md`, `CLAUDE.md`. `upcoming-posts.html` left untouched as the old baseline.
+
+**What changed**
+- World is now 640x360 pixel art (was 480x270), drawn from scratch; the dead hidden legacy page and the 4 MB embedded slide-tool iframe are gone. File is ~380 KB, self-contained, no build step. Edit `meiya-office.html` directly from now on.
+- City (Seajado): modern black/white MEIYA skyscraper with red accents and red branding (no Chinese-style roof); glass skyscrapers on both sides (inactive "future project" signs); SF-inspired bay bridge, hills, pyramid spire, pastel row houses; small matcha café at the HQ's lower right; cyclists in bike lanes, cars, pedestrians, flying birds, moving clouds. All windows are drawn by a bounded-grid helper so they stay inside their walls.
+- Office: much more spacing; owner desk top-middle behind the team, facing them; 4 + 3 desks laid out in two rows; door back to the city; window views of the skyline.
+- Hairstyles (per your request): Bilal small tight curly afro; Gabby curly, medium length, not puffy; Sam and Kian black fringes (Kian's is fuller); Liam and Stony middle part swept to both sides; James unchanged.
+- Hair refinements from the inspiration images: Sam and Kian have a tufted black fringe with a small V gap; Liam and Stony have a voluminous centre part swept out to both sides. Your owner character: black slightly-curly centre part, mustache and goatee, light tan skin, medium height (same as James/Sam).
+- Centre-part fix: hair is now solid across the top with only a thin parting line (no bald gap). Owner: eyes one row higher, mustache sits under the nose, mouth showing, tapered chin goatee.
+- Characters redrawn in a chunky "village" style (big head, dark outline, small body). Original sprites, not copied from any game. Same people, skin/hair/shirt colours; Kian and Stony are visibly short, Bilal/Gabby/Liam tall. Portraits are larger.
+- Staff view is now a fixed-viewport split view (two window panes): LEFT person, Now, Next, Plan, desk note; RIGHT the actual work. Panes scroll internally; the page never scrolls or jumps. Under 880px it becomes Person / Work tabs. Back button, Escape and browser Back all work. Notes still use localStorage key `meiya-little-office-v1` (Tony→Liam migration kept).
+- Slide viewer (James, Gabby, owner desk): large 9:16 preview, thumbnail strip, previous/next (buttons and arrow keys), caption + slide text beside it, Export slide PNG and Export all. Slides are drawn from the one original Meiya photograph cropped different ways (no redrawn labels). New "Room decor" draft in the requested style (short title, white sans-serif, lifestyle objects, candle placed naturally); the two gift campaigns keep their original text and captions. No testimonials or personal experiences invented.
+- Bilal's pane renders the two stream draft files; Sam/Kian/Liam/Stony show short fact cards (same facts as before).
+- In-scene HUD: title chip, one-line welcome/instructions, hover labels, quick-pick buttons. No text sections below the world.
+- Motion toggle pauses/starts everything; `prefers-reduced-motion` starts paused.
+
+**Claude connector**: `CLAUDE.md` and `AGENTS.md` (shared rules for Claude and ChatGPT). No GitHub Action and no API key: the owner uses Claude Code and ChatGPT with their own subscriptions on their own computer. (An `@claude` Action was added then removed because it needs an API key.)
+
+**Tests run** (real Chromium via Playwright, `node tests/office.test.cjs`, 28 checks, all pass): no console/page errors; city→office→all 7 staff + owner; no page scroll or overflow at 1440x810 and 390x844; Escape/Back/browser-back; notes survive reload; slide next/prev/arrow keys; PNG export; 9:16 preview ratio; motion pause freezes the canvas; reduced-motion starts still. Screenshots reviewed by eye for city, office, staff panes and mobile.
+
+**Not done / blockers**
+- Nothing in this app posts, schedules or talks to TikTok, ChatGPT or Shopify. It is a local planning world. The "daily posting agent" does not exist yet; see the note in the PR/chat on what it needs.
+- No inspiration material received yet for slide style.
+- Prices not shown (recheck live Shopify before ever showing them). TikTok Shop still blocked on EIN. Five accounts still uncreated.
+- Visual QA was done at 1440x810 and 390x844 only.
+
+## Handoff baseline — 2026-11-15
+- Existing pixel city/office with 7 staff, owner computer, profiles, local notes, motion controls and embedded post preview.
+- Last completed character change: James, Bilal, Gabby, Sam, Kian, Liam and Stony, with user-specified hair/skin/height differences.
+- Nothing posted/scheduled; five proposed accounts remain uncreated/unconnected. TikTok Shop pending EIN/verification.

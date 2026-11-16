@@ -1,6 +1,6 @@
 # Asking ChatGPT for campaign images
 
-Open the local app, enter Meiya, open Your desk, and choose In production. Each missing-image card has **Ask ChatGPT to make images**. **Request all missing images** queues all unfinished briefs (currently three briefs, eighteen backgrounds). Copy prompts remains available as a manual fallback.
+Open the local app, enter Meiya, open Your desk, and choose In production. Each missing-image card has **Ask ChatGPT to make images**. **Request all missing images** queues eligible unfinished briefs. The source contains three six-image briefs; the current local desk shows two in production because the tea-order ID already has a review campaign. Existing campaign IDs are skipped, so that local batch currently requests twelve backgrounds rather than eighteen. Copy prompts remains available as a manual fallback.
 
 The website saves the exact brief, style, references and per-slide prompts. It does not call an image API or store an API key. The existing daily 6 p.m. Pacific ChatGPT worker reads this queue on its next run. A normal browser tab cannot instantly wake ChatGPT. An optional host follow-up bridge is used only if actually present. The app/computer must be awake, the local server running, and image generation available. The worker processes at most one image job per run; a batch of three waits across runs unless processed interactively.
 

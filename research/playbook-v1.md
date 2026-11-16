@@ -30,12 +30,24 @@ Every slideshow belongs to exactly one pillar so Gabby can compare them.
 - **Name the range** so content can be themed, for example a "Tea House" series for the tea scents.
 - Track each of these as its own variant in Gabby's tracker before doing more of it.
 
+## Evidence we already have (one post, so a hint and not a result)
+The owner's own room-decor slideshow on @matchastudy56 ("Room Decor Ideas →"; pegboard, Meiya candle, paper string lamp; caption started "Give me recommendations!") reached **2,496 views, 202 likes, 50 saves, 4 comments**. That is about 81 likes and 20 saves per 1,000 views, and it is the only post of ours with numbers. It suggests the personal room-decor format works. We have not proven why: the arrow hook, the real lifestyle photos, the caption and the account are all mixed together. The new slideshow "Room decor · arrow hook" copies only the arrow hook and caption so the tracker can test that alone. Add the post to the tracker with the "Add my @matchastudy56 post" button.
+
+## Store facts that affect the plan (verify live before use)
+- Four candles at $24.99 each. A Gift Wrap add-on exists as a draft ($2.99): do not advertise it until it is published.
+- Earlier seen, validity unknown: free shipping at $40+, a four-candle bundle at $80, a 10% email pop-up. If the bundle is live it is the natural gift offer; if not, it is a decision for the owner.
+- Your costs (unverified): about $5 per candle, $1 packaging, $6-8 shipping. Rough money left after costs and card fees: about $11 for one candle with shipping covered, about $29 for two, about $45 for the $80 bundle. These set how much an ad can cost per order. Gifting and bundles can pay for ads; a single candle with free shipping barely does.
+
+## Open question: photo provenance
+We do not know if the main photo is a camera photo or AI-generated (nor the Shopify photos). If any are AI-generated, check TikTok's current rule on labeling AI content before posting.
+
 ## What I need from the owner (business decisions I will not make)
 - **A holiday offer, if any.** Research suggests value-adds (gift with purchase, free gift wrap, tiered offers) protect brand value better than discounts. Prices stay as they are. Until you decide, no slideshow mentions an offer.
 - **Whether to film short videos.** Care education works best as video; we can only do slideshows with the current assets.
 - **Spending on ads.** Ad spend is real money. Nothing is spent. See Stony's plan.
 
 ## Getting results into the tracker without typing
+- **Reality check from the ChatGPT audit:** no analytics access, API, scheduler or automation exists yet, and none of the five new accounts has been created. Everything below is a plan.
 - **Possible:** whoever has access to the accounts' analytics (a person, or ChatGPT's agent logged in) can read views, likes, comments and shares and hand them back as a CSV in the tracker's format, which the tracker imports or pastes. TikTok's developer API (v2 "List Videos") can return views, likes, comments and shares for your own videos once an app is approved. Saves and link clicks may not be available that way, and orders come from Shopify (via the tagged links), not TikTok.
 - **Not verified:** I cannot see what your ChatGPT setup can access, and I could not confirm TikTok's exact API approval steps. Treat this as the plan, not a fact.
 - **Risk:** giving an AI agent a logged-in TikTok session can break platform rules or get an account restricted. Use official APIs where you can.

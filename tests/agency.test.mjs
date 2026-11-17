@@ -47,3 +47,26 @@ test('hook variants wait until the original has been live 3 days, then become no
 test('new photos go to Stony; three reviewed unused shots of one scent become a job for Claude',()=>{const i=base();i.assets=[{id:90,needsReview:true}];assert.ok(agencyState(i).worker.some(t=>t.id==='stony:photos'));
  i.assets=[91,92,93].map(id=>({id,scent:'02',crop:'media/x.jpg',needsReview:false}));assert.ok(agencyState(i).claude.some(t=>t.id==='claude:photos-02'));});
 test('weekly report is requested after a sales read newer than the last report',()=>{const i=base();i.sales={checkedOn:'2026-11-16'};i.lastReport='2026-11-10';assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:report'));i.lastReport='2026-11-16';assert.ok(!agencyState(i).worker.some(t=>t.id==='marcus:report'));});
+/* ---- model routing: the owner's rules, enforced ---- */
+const {routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS}=require('../src/js/09-agency.js');
+const rank=k=>MODEL_TIERS[k].rank;
+test('rule 1: nothing customers or followers see runs below Sonnet (the writing tier), and never on Haiku',()=>{
+ for(const t of [{id:'augustine:thanks',by:'worker'},{id:'x:publish',by:'worker',stage:'publish'}])for(const everPosted of [true,false]){const m=routeModel(t,{everPosted}).model;
+  assert.equal(m.audience,'public');assert.ok(rank(m.tier)>=rank('write'),t.id+' got '+m.tier);assert.ok(!/Haiku/.test(m.claude),t.id+' must never use Haiku');}
+ for(const k of ['augustine','kaylee','james','sam'])assert.ok(rank(deskModel(k).tier)>=rank('write'),k);});
+test('rule 2: deciding gets Opus (strongest ChatGPT reasoning model): briefs, photo review, first upload, anything blocked',()=>{
+ const cases=[[{id:'bilal:next',by:'claude'},{}],[{id:'stony:photos',by:'worker'},{}],[{id:'p:publish',by:'worker',stage:'publish'},{everPosted:false}],[{id:'marcus:sales',by:'worker',state:'blocked'},{}],[{id:'liam:recheck',by:'worker',state:'blocked'},{}]];
+ for(const [t,ctx] of cases){const m=routeModel(t,ctx).model;assert.equal(m.tier,'decide',t.id);assert.match(m.claude,/Opus 5\.5/);assert.match(m.chatgpt,/strongest reasoning/);assert.equal(m.effort,'high');}
+ for(const k of ['bilal','kian','stony'])assert.equal(deskModel(k).tier,'decide',k);});
+test('rule 3 and cheap paths: routine work stays cheap, your own tasks use no model, Fable only for building',()=>{
+ assert.equal(routeModel({id:'liam:recheck',by:'worker'},{}).model.tier,'lookup');
+ assert.equal(routeModel({id:'marcus:sales',by:'worker'},{}).model.tier,'checklist');
+ assert.equal(routeModel({id:'p:publish',by:'worker',stage:'publish'},{everPosted:true}).model.tier,'write','after the first upload, posting is a checklist but still public, so the writing floor applies');
+ assert.equal(routeModel({id:'decision:x',by:'you'},{}).model.tier,'none');
+ for(const [k,v] of Object.entries(MODEL_TIERS))if(k!=='build')assert.ok(!/Fable/.test(v.claude),k+' must not use Fable');
+ assert.ok(Object.keys(AGENCY_DESK_MODELS).length===10);});
+test('every job in the live state carries a model, and a run uses the highest tier any of its jobs needs',()=>{
+ const i=base();i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'queued'}];i.assets=[{id:99,needsReview:true}];const a=agencyState(i);
+ assert.ok(a.tasks.every(t=>t.model&&MODEL_TIERS[t.model.tier]));assert.equal(a.models.worker.tier,'decide');assert.match(workerPrompt(a),/Run this on: ChatGPT’s strongest reasoning model/);assert.match(workerPrompt(a),/Model: ChatGPT default model\./);
+ const j=base();j.campaigns=[{id:'old',revision:1,status:'published',url:'https://www.tiktok.com/@m/video/2',publishedAt:'2026-11-01T00:00:00Z'}];j.sales={checkedOn:'2026-11-01'};j.lastReport='2026-11-01';j.emails={date:'2026-11-17',drafted:0};j.products={...products,checkedOn:'2026-11-17'};
+ const b=agencyState(j);assert.ok(b.worker.length>0);assert.notEqual(b.models.worker.tier,'decide','a routine week does not burn the strongest model');});

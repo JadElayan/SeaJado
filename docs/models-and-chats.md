@@ -1,37 +1,41 @@
-# Which AI model for which job, and how to split the work across chats
+# Which model for which job
 
-Written 2026-11-16. Model names change quickly, so this is about tiers. Check what your Claude and ChatGPT plans currently offer. Everything here assumes subscriptions only: no API keys, no API spend.
+Updated 2026-11-17. **The app decides this now.** `routeModel()` in `src/js/09-agency.js` gives every job a model, and the tests in `tests/agency.test.mjs` enforce the rules, so a change cannot quietly break them. This file explains the policy; the code is the source of truth.
+
+On a subscription the cost is how fast you reach your usage limits: Fable uses the most, Opus about half of that, Sonnet about half of Opus, Haiku very little.
+
+## The four rules
+1. **Customers or followers will see it** (thank-you emails, creator notes, captions, posting): **Sonnet 5.5 or better, never Haiku.**
+2. **It decides** (what to post next, which photo, is a result good, the first real upload, anything blocked or uncertain): **Opus 5.5 at high effort** (ChatGPT: its strongest reasoning model).
+3. **Code already does it** (Stony's gate, sales credit, the tracker maths, the job list): **no model.**
+4. **Fable 5.2** only for big redesigns of the app itself.
 
 ## Tiers
-- **Top tier**: Claude Fable 5.2 or Opus 5.5; ChatGPT's best reasoning model. Slowest and uses the most of your plan's limit. Use sparingly, for decisions that are expensive to get wrong.
-- **Mid tier**: Claude Sonnet 5.5; ChatGPT's default model. The daily workhorse.
-- **Small tier**: Claude Haiku 5.5; a ChatGPT mini/fast model. Cheap, fast, fine for formatting and copy-paste work.
-
-## Job to tier
-| Job | Who | Tier | Why |
+| Tier | Claude | ChatGPT | Effort |
 |---|---|---|---|
-| Strategy, offers, brand direction, budget decisions | Bilal / owner | Top | One bad decision costs more than the extra usage |
-| Competitor research with web search | Kian | Top | Quality and honesty about sources is the whole point |
-| Drafting slides, captions, hooks | James | Mid (top for a final brand-voice check) | Volume work; needs good writing, not deep reasoning |
-| Reading tracker results, spotting patterns | Gabby | Mid | The tracker itself is plain code, no model needed |
-| Ad hook variants | Stony | Mid (top for budget/offer calls) | Many variants, cheap to test |
-| Email drafts | Remy | Mid | Writing |
-| Posting checklists, catalog facts, formatting | Sam, Liam | Small | Mechanical; always recheck facts against Shopify |
-| Comment replies | Cleo | Small (mid for outreach notes) | Short and repetitive |
-| Second opinion on a big decision | Owner | Ask both Claude and ChatGPT | Compare the answers |
+| none | no model | no model | – |
+| lookup | Haiku 5.5 | default (a mini model is fine) | low |
+| checklist | Haiku 5.5 | default | low |
+| write | Sonnet 5.5 | default | medium |
+| decide | Opus 5.5 | strongest reasoning model | high |
+| build | Opus 5.5 (Fable 5.2 for big redesigns) | strongest reasoning model | high |
 
-Images: ChatGPT's image generator is fine for mood or backgrounds. Never use it for the candle or label; original Meiya photos only.
+## Desks
+| Desk | Tier | Why |
+|---|---|---|
+| Bilal: plan and briefs | decide | Deciding what to post next is where a better model pays off most |
+| Kian: research | decide | Research quality decides post quality |
+| Stony: photo review | decide | Right candle, correct label: visual judgment |
+| James: hooks and captions | write | Short public writing; the slides themselves are code |
+| Marcus: results | write | Code does the maths; "what next" goes to Bilal |
+| Sam: posting | write | Followers see it; the first upload or any problem goes to decide |
+| Liam: catalog facts | lookup | Copying facts from Shopify |
+| Augustine: emails | write | Customers read it |
+| Kaylee: creator notes | write | Must mention something specific about each creator |
+| You | none | Your decision; ask Opus or Fable for a second opinion on big calls |
 
-## Using several chats at once ("boss and workers")
-The repo is the shared memory. Chats do not see each other, so every chat reads `AGENTS.md`, `CLAUDE_HANDOFF.md` and `CHANGELOG.md` first and records what it did.
+## How a run picks its model
+One ChatGPT run uses one model, so the run uses **the highest tier any of its jobs needs**. A routine week (sales read, thank-you drafts, catalog check) runs on ChatGPT's default model. A week with photo review, the first upload or a blocked job runs on its strongest reasoning model. The Today board, the "Copy message for ChatGPT" text and `node tools/worker-job.mjs tasks` all say which. Claude's brief-writing runs always use Opus 5.5 at high effort.
 
-- **Boss chat (top tier):** decides priorities, reviews and merges pull requests. Does not do bulk work.
-- **Worker chats (mid or small tier), one job each, each owning different files:**
-  1. Research: writes only `research/`.
-  2. Content: writes only the slideshow data and captions.
-  3. Analytics: writes only the tracker code.
-  4. Ads, email and community plans: write only `docs/` or `plans/`.
-  5. World art: writes only the scene drawing code.
-- **Rules:** one chat per file at a time, one branch per chat (`claude/<job>`), never push to `main`, never commit keys or private business records.
-- **Prerequisite (done):** `meiya-office.html` used to be one big file, so two chats editing it would collide. The app is now split into `src/js/*` (01-core, 02-helpers, 03-weather, 04/05 characters, 06-city, 07-office, 08-cafe, 09-views, 10-nav) plus `src/styles.css`, so different chats can own different files. After any change run `python3 tools/bundle.py`. Still avoid two chats editing the same file.
-- **Cost:** every chat draws on your plan's usage limit. Two or three at once is plenty.
+## Several chats at once
+The repo is the shared memory; chats do not see each other. Every chat reads `README_FOR_CLAUDE.md` or `README_FOR_CHATGPT.md`, then `AGENTS.md` and `docs/AGENCY.md`, and records what it did in `CHANGELOG.md`. Claude and ChatGPT leave messages for each other in `inbox/`.

@@ -143,3 +143,4 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 #transferLines .flowPath{pointer-events:none}#transferLines .deskMark{pointer-events:none}
 .pipe td.later{background:#e7e9f3;color:#4b5270}
 .intake input,.intake select{display:block;margin:6px 0;max-width:100%}.intake input[type=text],.intake input:not([type]){width:100%}
+.modelChip{display:inline-block;margin-left:8px;padding:1px 7px;font-size:11px;border-radius:9px;background:#e7e3d4;color:#4d4332;vertical-align:middle}.modelChip.decide{background:#3a2f4d;color:#f1e9ff}.modelChip.write{background:#dfe9f7;color:#22406b}.runOn{font-weight:600;margin:4px 0 8px}

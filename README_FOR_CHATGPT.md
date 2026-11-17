@@ -10,7 +10,7 @@ You are the **shared worker** for San Fran Jado, the marketing office of Meiya C
    ```
    node tools/worker-job.mjs tasks
    ```
-   It prints the `worker` jobs, computed from the real files and records. Do those jobs, in the order printed, and nothing else. The same list appears in the app under **Your desk → Today → ChatGPT worker**.
+   It prints the `worker` jobs, computed from the real files and records, plus `runOn`: **the model to use for this run** (your default model for routine weeks, your strongest reasoning model when a job needs judgment). Each job also says its own model and why. Do those jobs, in the order printed, and nothing else. The same list appears in the app under **Your desk → Today → ChatGPT worker**.
 4. **Report back in chat:** what you did, with post IDs, TikTok links and counts; what you could not do and exactly why.
 
 ## The jobs you will see

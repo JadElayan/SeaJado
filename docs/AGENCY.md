@@ -84,6 +84,10 @@ A brief may carry `"hookVariants": ["...", "..."]`. Each becomes its own post (`
 - **New photos:** Stony's desk → **Add photos**. The original is kept byte for byte under `assets/product-shoot/<date>/`, and a 9:16 crop goes to `media/photo-<id>-<name>.jpg`. Both are recorded in `docs/brand/asset-manifest.json` with `needsReview: true`, and duplicates are refused.
 - **Marcus's tracker:** saved on your computer (`.runtime/tracker.json`) through the server, so clearing the browser no longer loses it. Rows from before this change are moved up automatically the first time.
 
+## Which model runs each job
+
+Every job carries a `model` field (tier, Claude model, ChatGPT model, effort, why), set by `routeModel()` under the owner's four rules in [models-and-chats.md](models-and-chats.md). A ChatGPT run uses the highest tier any of its jobs needs. Each desk's "Best model for this job" comes from the same policy.
+
 ## Commands
 
 ```

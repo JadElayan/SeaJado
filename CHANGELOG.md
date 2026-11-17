@@ -46,6 +46,14 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Model routing — 2026-11-17 (branch `claude/model-routing`, Claude)
+- **Every job now carries the model it should run on** (`routeModel()` in `src/js/09-agency.js`). Owner-approved rules: public writing → Sonnet 5.5 or better, never Haiku; decisions, photo review, the first real upload and anything blocked → Opus 5.5 at high effort (ChatGPT: strongest reasoning model); code does the rest with no model; Fable 5.2 only for big app redesigns.
+- A ChatGPT run uses the highest tier any of its jobs needs. It is shown on Today ("Run on"), as a chip on each job, in "Copy message for ChatGPT" and in `worker-job tasks` (`runOn`). Claude's message names Opus 5.5 at high effort.
+- Each desk's "Best model for this job" now comes from the same policy (`AGENCY_DESK_MODELS`).
+- `docs/models-and-chats.md` rewritten; `docs/AGENCY.md` and `README_FOR_CHATGPT.md` updated.
+- Tests: 4 new tests enforce the rules (58 backend tests in total); the 67-check browser suite passes.
+
+
 ## Runs on any computer; README for ChatGPT — 2026-11-17 (branch `claude/portable`, Claude)
 - **Launchers for Windows, Mac and Linux** (`Start San Fran Jado.bat`, `.command`, `start.sh`). They check for Node.js and open nodejs.org if it is missing.
 - **The server opens the browser itself** when it is ready (`--open`: `start` on Windows, `open` on Mac, `xdg-open` on Linux, otherwise it prints the address). Double-clicking while it is running just opens it again.

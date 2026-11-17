@@ -49,14 +49,14 @@ function todayView(){const root=mk('div','today');
         await agencyRefresh();draw()};row.append(b)}row.append(st);yb.append(row)});root.append(yb);
     /* worker */
     const wb=mk('section','card'),ws=mk('span','small');wb.append(mk('h3',null,'ChatGPT worker · next run ('+a.worker.length+')'),mk('p','small','The worker runs daily at 6 p.m. Pacific when your computer, the ChatGPT app and this server are on. To run it now, copy this message into ChatGPT.'));
-    a.worker.forEach(t=>wb.append(mk('p',null,'['+AGENCY_NAMES[t.agent]+'] '+(t.title?'“'+t.title+'”: ':'')+t.text)));if(!a.worker.length)wb.append(mk('p','small','No jobs for the worker. It will report that and stop.'));
+    if(a.models&&a.models.worker)wb.append(mk('p','runOn','Run on: '+a.models.worker.chatgpt));a.worker.forEach(t=>{const p=mk('p',null,'['+AGENCY_NAMES[t.agent]+'] '+(t.title?'“'+t.title+'”: ':'')+t.text);p.append(mk('span','modelChip '+t.model.tier,t.model.chatgpt));p.title=t.model.why;wb.append(p)});if(!a.worker.length)wb.append(mk('p','small','No jobs for the worker. It will report that and stop.'));
     const cw=mk('button',null,'Copy message for ChatGPT');cw.onclick=()=>copyText(workerPrompt(a),ws,'Copied. Paste it into ChatGPT on this computer.');wb.append(cw,ws);root.append(wb);
     /* claude */
     const cb=mk('section','card'),cs=mk('span','small');cb.append(mk('h3',null,'For Claude ('+a.claude.length+')'),mk('p','small','Briefs, research and fixes are written by Claude into the project. Copy this into a Claude chat that has the repository.'));
-    a.claude.forEach(t=>cb.append(mk('p',null,(t.title?'“'+t.title+'”: ':'')+t.text)));if(!a.claude.length)cb.append(mk('p','small','Nothing for Claude right now.'));
+    if(a.models&&a.models.claude)cb.append(mk('p','runOn','Run on: '+a.models.claude.claude+', '+a.models.claude.effort+' effort'));a.claude.forEach(t=>cb.append(mk('p',null,(t.title?'“'+t.title+'”: ':'')+t.text)));if(!a.claude.length)cb.append(mk('p','small','Nothing for Claude right now.'));
     const cc=mk('button',null,'Copy message for Claude');cc.onclick=()=>copyText(claudePrompt(a),cs,'Copied.');cb.append(cc,cs);root.append(cb)};
   draw();agencyRefresh().then(draw);const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);return}agencyRefresh().then(draw)},15000);return root}
-function claudePrompt(a){return['Work in the JadElayan/SeaJado repository (San Fran Jado, Meiya Candle Studio). Read README_FOR_CLAUDE.md and docs/AGENCY.md first.','',
+function claudePrompt(a){return['Use '+((a.models&&a.models.claude)?a.models.claude.claude+' at '+a.models.claude.effort+' effort':'Claude Opus 5.5 at high effort')+' for this: writing briefs decides what gets posted.','Work in the JadElayan/SeaJado repository (San Fran Jado, Meiya Candle Studio). Read README_FOR_CLAUDE.md and docs/AGENCY.md first.','',
   'Open jobs from the agency engine:',...(a.claude.length?a.claude.map((t,i)=>'  '+(i+1)+'. '+(t.title?'“'+t.title+'”: ':'')+t.text):['  (none) Check whether Marcus’s results suggest a new brief.']),'',
   'Write new posts as photo briefs in briefs/ (see docs/AGENCY.md for the format). Every brief must pass brandLint in src/js/09-agency.js (node --test tests/agency.test.mjs). Use only the products and notes in src/data/products.json. Never approve or publish.'].join('\n')}
 function logVerifiedPosts(){const verified=((agencyIn||{}).tools||((window.MEIYA_DATA||{}).tools)||{}).posts||[],posts=loadPosts();let n=0;
@@ -112,5 +112,6 @@ function applySales(d){const posts=loadPosts(),a=d.attribution;let n=0,add=0;
     const m=metric(p.key)||(p.url&&metric(p.url));if(m)for(const k of ['views','likes','comments','shares','saves'])if(m[k]!==null&&m[k]!==undefined)row[k]=m[k];n++}
   savePosts(posts);return n?'Updated '+n+' posts'+(add?' (added '+add+')':'')+'. Orders and revenue include estimates; the note on each row says how much was exact.':'No published posts to credit yet.'}
 /* the left pane's Now / Next come from the engine too, so no desk shows stale hand-written status */
-const agencyPrevProfile=profile;profile=function(i){agencyPrevProfile(i);if(i>=OWNER||!agency)return;const a=agency.agents[team[i].name.toLowerCase()];if(!a)return;const dd=el('leftBody').querySelectorAll('dl dd');if(dd[0])dd[0].textContent=a.now;if(dd[1])dd[1].textContent=a.next};
+const agencyPrevProfile=profile;profile=function(i){agencyPrevProfile(i);if(i>=OWNER)return;const dd=el('leftBody').querySelectorAll('dl dd'),m=deskModel(team[i].name.toLowerCase());if(dd[2])dd[2].textContent=m.claude+' · '+m.chatgpt+'. '+m.why;
+  if(!agency)return;const a=agency.agents[team[i].name.toLowerCase()];if(!a)return;if(dd[0])dd[0].textContent=a.now;if(dd[1])dd[1].textContent=a.next};
 agencyRefresh();setInterval(agencyRefresh,30000);

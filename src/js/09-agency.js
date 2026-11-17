@@ -89,6 +89,48 @@ function brandLint(brief,products,decisions){
   if(!issues.length)notes.push('Real photographs only, '+slides.length+' frames, no unverified claims.');
   return{pass:!issues.length,issues,notes}}
 
+/* ---------- MODEL ROUTING ----------
+   Which model each job should run on, so usage limits go where judgment matters.
+   Rules (owner-approved 2026-11-17):
+   1. Anything customers or followers will see: Sonnet 5.5 or better, never Haiku.
+   2. Anything that decides (what to post, which photo, is a result good, something went wrong): Opus 5.5.
+   3. What code already does (the gate, sales credit, checklists) gets no model.
+   4. Fable 5.2 only for big redesigns of the app itself. */
+const MODEL_TIERS={
+  none:     {rank:0,claude:'No model (code or you)',chatgpt:'No model (code or you)',effort:null},
+  lookup:   {rank:1,claude:'Claude Haiku 5.5',chatgpt:'ChatGPT default model (a mini model is fine)',effort:'low'},
+  checklist:{rank:2,claude:'Claude Haiku 5.5',chatgpt:'ChatGPT default model',effort:'low'},
+  write:    {rank:3,claude:'Claude Sonnet 5.5',chatgpt:'ChatGPT default model',effort:'medium'},
+  decide:   {rank:4,claude:'Claude Opus 5.5',chatgpt:'ChatGPT’s strongest reasoning model',effort:'high'},
+  build:    {rank:5,claude:'Claude Opus 5.5 (Fable 5.2 for big redesigns)',chatgpt:'ChatGPT’s strongest reasoning model',effort:'high'}};
+const tierMax=(...k)=>k.filter(Boolean).reduce((a,b)=>MODEL_TIERS[b].rank>MODEL_TIERS[a].rank?b:a,'none');
+/* The model each desk normally needs (shown as "Best model for this job" on every desk). */
+const AGENCY_DESK_MODELS={
+  bilal:['decide','Deciding what to post next from the results is where a better model pays off most.'],
+  kian:['decide','Research quality decides post quality. Sonnet is fine for a quick fact lookup.'],
+  stony:['decide','Checking the right candle and a correct label in photos needs visual judgment. The rule checks are code.'],
+  james:['write','Hooks and captions are short public writing: Sonnet. Brief planning goes to Bilal on Opus. The slides themselves are code.'],
+  marcus:['write','Code does the maths; a model only summarises what changed. “What next” goes to Bilal on Opus.'],
+  sam:['write','Followers see what is posted, so at least the writing tier. The app checks the exact approved version. The first upload, or anything that goes wrong, gets the strongest model.'],
+  liam:['lookup','Copying prices and notes from Shopify. Fast and cheap is right.'],
+  augustine:['write','Customers read it, so it must sound warm and natural: Sonnet or better, never Haiku.'],
+  kaylee:['write','Each note mentions something specific from the creator’s content: Sonnet.'],
+  owner:['none','You decide. For a big call, ask Opus (or Fable) for a second opinion.']};
+function deskModel(key){const [tier,why]=AGENCY_DESK_MODELS[key]||['write',''],t=MODEL_TIERS[tier];return{tier,claude:t.claude,chatgpt:t.chatgpt,effort:t.effort,why}}
+/* Classify one job, then apply the floors. Returns the model fields added to every task. */
+function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const id=t.id||'';
+  if(t.by==='you'){kind='none';why='Your decision.'}
+  else if(t.by==='claude'){kind='decide';why='Writing or fixing a brief decides what gets posted.'}
+  else if(t.stage==='publish'){if(!ctx.everPosted){kind='decide';why='First real upload: nothing has been posted through Metricool yet, so use the strongest model and watch every step.'}else{kind='checklist';why='Uploading an approved post is a checklist.'}audience='public'}
+  else if(id==='stony:photos'){kind='decide';why='Visual judgment on the candle and its label.'}
+  else if(id==='augustine:thanks'){kind='write';audience='public';why='Customers read these drafts.'}
+  else if(id==='liam:recheck'||t.stage==='facts'){kind='lookup';why='Copying facts from Shopify.'}
+  else if(id==='marcus:sales'||id==='marcus:report'){kind='checklist';why='Reading totals and running the report script; code does the maths.'}
+  else if(t.stage==='slides'){kind='decide';why='Generated pictures must keep the real label: needs careful checking.'}
+  if(t.state==='blocked'){kind=tierMax(kind,'decide');why+=' Something is blocked, so use the strongest model to work out why.'}
+  /* floors: rules 1 and 2 */
+  if(audience==='public'&&kind!=='none')kind=tierMax(kind,'write');
+  const m=MODEL_TIERS[kind];return{model:{tier:kind,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort,audience,why:why.trim()}}}
 function agencyState(input){
   const briefs=input.briefs||[],files=input.files||null,campaigns=input.campaigns||[],jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
     decisions=((input.decisions||{}).decisions||[]).filter(d=>d.status==='open'),tracked=input.tracked||null,now=input.now?new Date(input.now):new Date();
@@ -200,28 +242,36 @@ function agencyState(input){
     else{const done=posts.filter(p=>p.stages.some(s=>s.agent===key&&s.state==='done')).length;now=done?'Nothing waiting. '+done+' '+(done===1?'post has':'posts have')+' passed this desk.':'Nothing waiting.';next=key==='stony'&&branding.generationReady!==true?'AI picture generation stays on hold; real photographs do not need it.':'Waits for the next handoff.'}
     agents[key]={key,name:AGENCY_NAMES[key],status,now,next,tasks:mine,inbox,outbox}}
 
+  /* ---- every job gets the model it should run on ---- */
+  const ctx={everPosted:campaigns.some(c=>['scheduled','published'].includes(c.status))};
+  for(const t of tasks)Object.assign(t,routeModel(t,ctx));
+  for(const [k,a] of Object.entries(agents))a.model=deskModel(k);
   /* ---- what the ChatGPT worker should do on its next run, in order ---- */
   const order={publish:0,results:1,facts:2,slides:3,brand:4};
   const worker=tasks.filter(t=>t.by==='worker').sort((a,b)=>(order[a.stage]??9)-(order[b.stage]??9));
   const you=tasks.filter(t=>t.by==='you'),claude=tasks.filter(t=>t.by==='claude');
   const summary={waitingOnYou:you.length,worker:worker.length,claude:claude.length,blocked:tasks.filter(t=>t.state==='blocked').length,posts:posts.length,
     headline:you.length?you.length+' '+(you.length===1?'thing needs':'things need')+' you':worker.length?'Nothing needs you. The worker has '+worker.length+' '+(worker.length===1?'job':'jobs')+' for its next run.':'Nothing is waiting.'};
-  return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,
+  /* one run uses one model: the highest tier any of its jobs needs */
+  const runTier=list=>{const k=tierMax(...list.map(t=>t.model.tier));const m=MODEL_TIERS[k];return{tier:k,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort}};
+  const models={worker:worker.length?runTier(worker):null,claude:claude.length?runTier(claude):null,rules:['Customers or followers will see it: Sonnet 5.5 or better, never Haiku.','It decides (what to post, which photo, is a result good, something went wrong): Opus 5.5.','Code already does it: no model.','Fable 5.2 only for big redesigns of the app.']};
+  return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,models,
     report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
 function workerPrompt(a){
   const L=['You are the shared San Fran Jado worker for Meiya Candle Studio. Work in the local project folder with the server running.',
     'First run: node tools/worker-job.mjs tasks   (it prints this same list from the live server; trust it over this message if they differ).','',
+    ...(a.models&&a.models.worker?['Run this on: '+a.models.worker.chatgpt+(a.models.worker.tier==='decide'?' (at least one job needs judgment: '+a.worker.filter(t=>t.model.tier==='decide').map(t=>t.id).join(', ')+')':'')+'.','']:[]),
     'Jobs for this run, in order:'];
   if(!a.worker.length)L.push('  (none) Nothing is queued for you. Report that and stop.');
-  a.worker.forEach((t,i)=>L.push('  '+(i+1)+'. ['+AGENCY_NAMES[t.agent]+'] '+(t.title?'“'+t.title+'”: ':'')+t.text+(t.command?'  Command: '+t.command:'')));
+  a.worker.forEach((t,i)=>L.push('  '+(i+1)+'. ['+AGENCY_NAMES[t.agent]+'] '+(t.title?'“'+t.title+'”: ':'')+t.text+(t.command?'  Command: '+t.command:'')+'  Model: '+t.model.chatgpt+'.'));
   L.push('','Rules: never approve a post, never publish anything that is not queued by the owner, never retry an uncertain result, never invent a number.',
     'Posts made from the owner’s real photographs need no AI label. Posts with AI pictures need disclosures.aiGenerated: true on the receipt.',
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,expandBriefs,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

@@ -134,3 +134,12 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 
 .flowPath.pending{stroke:#f0c969;stroke-opacity:.95;animation:transferFlow 3.2s linear infinite}.flowLegend{position:absolute;left:8px;top:92px;z-index:4;display:none;flex-direction:column;gap:2px;background:#14273aee;border:2px solid #a5c4b3;padding:5px 9px;font-size:11px;color:#dfe8e4;pointer-events:none}.flowLegend b{color:#fff0c8}.flowLegend .g{color:#6ef0a4}.flowLegend .y{color:#f0c969}@media(prefers-reduced-motion:reduce){.flowPath.pending{animation:none}}
 .campDetail{padding:14px;overflow:auto;flex:1;min-height:0}.promptDetails{padding:10px 14px;background:#fbf7e7;border-top:1px solid #cfc6a6;max-height:200px;overflow:auto}
+.flowPath.blocked{stroke:#e8493e;stroke-opacity:.95;stroke-dasharray:2 4}.flowPath.idle{stroke:#cfc6a6;stroke-opacity:.35;stroke-dasharray:1 7}.flowLegend .r{color:#ff8a7a}
+.deskMark text{font:700 7px sans-serif;fill:#fff;pointer-events:none}.deskMark{pointer-events:auto}
+.today{padding:14px;overflow:auto;flex:1;min-height:0}.today h2{margin:0 0 4px}.today .card{margin:12px 0}.today .task{border-top:1px solid #e4dcc0;padding:8px 0}.today .task p{margin:2px 0}
+.pipeWrap{overflow-x:auto;max-width:100%}.pipe{border-collapse:collapse;font-size:12px;min-width:560px}.pipe th{font-weight:600;padding:4px 6px;text-align:center;color:#5b5444}.pipe td{border:1px solid #e4dcc0;text-align:center;padding:4px 6px;min-width:34px}.pipe td.pname{text-align:left;max-width:220px;font-weight:600}
+.pipe td.done{background:#d9efdc;color:#2c6b3c}.pipe td.active{background:#fbe7b0;color:#7a5a10}.pipe td.blocked{background:#f7d0cb;color:#8c2d1f}.pipe td.unknown{background:#ececec;color:#777}
+.nowCard .badge{display:inline-block;margin-bottom:4px}
+#transferLines .flowPath{pointer-events:none}#transferLines .deskMark{pointer-events:none}
+.pipe td.later{background:#e7e9f3;color:#4b5270}
+.intake input,.intake select{display:block;margin:6px 0;max-width:100%}.intake input[type=text],.intake input:not([type]){width:100%}

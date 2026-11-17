@@ -46,6 +46,29 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Refinements: tracker, hook tests, photo intake, weekly loop — 2026-11-17 (branch `claude/agency-flow`, Claude)
+- **Tracker saved on your computer** (`.runtime/tracker.json` via `/api/tracker`), with a copy in the browser for speed and a one-time move of older browser rows. Customer-shaped fields are refused.
+- **Hook tests:** `hookVariants` in a brief become separate posts with their own tagged links. Each waits until the original has been live 3 days. The weekly report compares them at 1,000+ views each.
+- **Close-up layout** (`layout: detail`) for label shots. The No. 04 post uses one, with two hook variants.
+- **Photo intake** on Stony's desk: the original is kept unchanged, a 9:16 crop is made in the browser, and both are added to the manifest for review. Duplicates are refused. The engine asks the worker to review new photos, then asks Claude for a brief once 3 reviewed photos of one scent exist.
+- **Weekly report** (`tools/weekly-report.mjs`): totals per post, hook tests, pipeline, open decisions, pushed on `chatgpt/reports`, so a scheduled Claude session can plan from real results.
+- **Augustine:** daily worker job to put thank-you drafts in Gmail; only the count is recorded (`worker-job emails`). **Sam:** a bio-link task with the tagged link after each post goes live. **Marcus:** a checkout-survey suggestion added to your decisions.
+- Bilal's desk shows live briefs with Stony's check; old drafts are labelled as archive.
+- Tests: 54 backend and 67 browser checks pass. Photo intake, tracker, sales and the report were tested against temporary copies; no real records were touched.
+
+
+## The agency engine — 2026-11-17 (branch `claude/agency-flow`, Claude)
+- **One engine (`src/js/09-agency.js`)** computes, from real files and records, every post's stage across eight desks (Liam → Kian → Bilal → Stony → James → you → Sam → Marcus), each desk's work, the eight handoffs, and the job lists for you, the ChatGPT worker and Claude. The same code runs in the browser and the server (`GET /api/agency`, `node tools/worker-job.mjs tasks`).
+- **Stony's gate (`brandLint`)** blocks slop and unverified claims: real photographs only, 3–4 frames, no repeated or near-identical shots, short hook, no filler phrases, fragrance notes must match the live catalog, no price, offer, donation, health, review or popularity claim, caption, hashtags and website required, test idea and measurement plan required.
+- **Office:** eight handoff lines (green handed over, gold waiting, red blocked) and a status dot on every desk. Lines no longer block clicks on desks.
+- **Your desk → Today:** what needs you (with one-click actions), the post-by-desk board, a copy-ready message for ChatGPT's next run and one for Claude. Every staff desk shows **Right now** from the same engine.
+- **Photo posts:** two briefs built from the owner's real photographs (9:16 crops in `media/photo-*.jpg`, provenance in `docs/brand/derivatives.json`). **Build slides and send to my review** composes the slides (Cormorant Garamond, OFL, in `src/assets/fonts/`), makes a video when ffmpeg exists, and imports the post for review (`POST /api/briefs/submit`). It never approves. Old AI concepts and a near-duplicate No.03 post are in `briefs/archive/`.
+- **Data:** `src/data/products.json` (catalog read from the public store 2026-11-17, all four at $24.99) and `src/data/decisions.json` (donation wording, live offers, first upload, more photos).
+- Fixes: tool snapshot no longer fetched on file:// (console errors), PNG export explains the file:// limit, Gabby → Marcus in tests, `sam → marcus` handoff events.
+- **Sales by post:** a weekly worker job reads Shopify totals (tagged-link orders, plus TikTok-referred orders per day) through `node tools/worker-job.mjs sales <file>`. They are kept privately in `.runtime/sales.json`, and customer fields are rejected. The engine credits exact orders and keeps estimated ones separate. Marcus's desk shows a "Sales by post" table and **Apply to Marcus's tracker**, so verdicts use orders instead of likes. Checked in the browser with a fixture file (made-up numbers, not committed).
+- **Owner answers recorded (2026-11-17):** free shipping over $40 and the $80 bundle are live; the donation is 10% of profits. The gate now allows exactly these and current prices, and rejects "10% of every sale". There is a new Today task to fix the website heading. More photos are on the way.
+- Tests: 47 backend (`agency`, `server`, `workflow`, `image-jobs`) and 67 browser checks pass. End to end on an isolated server: photos → slides → video → owner review. Not verified: any real Metricool upload or TikTok publication.
+
 ## Production briefs, connected pipeline, flow lines, launchers — 2026-11-16 (branch `claude/production-briefs`, Claude)
 - Removed the 35 illustrated posts and the three earlier candidate videos. Three new researched briefs in `briefs/` (Gifting problem, Scent / tea quiz, Room decor arrow) with six TikTok-formatted slides, per-slide ChatGPT Images prompts, sources and measurement plan.
 - Slides are text overlays (safe zones) on ChatGPT-generated pictures; an "IMAGE PENDING" placeholder shows until `media/<id>-bg-<n>.png` exists. New `GET /api/briefs` and `POST /api/slides`; `tools/finish-post.mjs` makes the MP4 and imports it as review. `tools/bundle.*` generate `src/data/briefs.js`.

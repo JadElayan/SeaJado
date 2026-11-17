@@ -1,0 +1,85 @@
+{
+ "id": "mandarin-osmanthus-window-v1",
+ "kind": "photo",
+ "title": "No. 03 · Golden blossoms in late afternoon light",
+ "account": "@matchastudy56",
+ "pillar": "Scent / tea",
+ "hookType": "scene",
+ "day": 3,
+ "submittedBy": "James",
+ "products": [
+  "03"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "One candle by the paper window: hero, fragrance notes, quiet website close with the three jars.",
+ "hypothesis": "The same scene-line format on a second scent tells us whether the format or the scent drives attention. Untested.",
+ "measurement": "Record views, likes, comments, shares and saves from Metricool, plus website sessions from the tagged link. Compare against the other two product-shot posts. No conversion promise.",
+ "research": [
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our own best post so far: 2,505 views, 202 likes, 4 comments, 7 shares (Metricool read, 2026-11-16). A photo slideshow with one short line on slide 1. Three posts only; a hint, not a result.",
+   "decision": "Keep the photo-slideshow format and one short line on slide 1."
+  },
+  {
+   "url": "https://www.saltandstone.com/products/candle",
+   "observed": "Official product page: clean product gallery, scent story, then fragrance notes. No social performance verified.",
+   "decision": "Order the frames hero, second angle, exact fragrance notes, quiet website close."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/mandarin-osmanthus-no-03",
+   "observed": "Live product page read 2026-11-17: name, number, scent line and fragrance notes.",
+   "decision": "Use the store's own scent line and notes word for word; no price, offer or donation wording."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "No. 03, Mandarin & Osmanthus. Golden blossoms in late afternoon light. Fragrance notes: mandarin, osmanthus, white musk. meiyacandlestudio.com #MeiyaCandleStudio #candletok #osmanthus #homefragrance",
+ "style": "Real product photography, simple crop, restrained serif text. Brand guide v1.",
+ "references": [],
+ "checks": [
+  "Every picture is an owner-supplied photograph of the real candle; labels are untouched.",
+  "Scent name, number and fragrance notes match the live product page (checked 2026-11-17).",
+  "No price, offer, donation, review or health claim.",
+  "Website call to action; TikTok Shop is not used.",
+  "Slides 1-2 are near-identical frames of the same shot (assets 25, 26). Slide 3 shows three jars (asset 21)."
+ ],
+ "aiDisclosure": false,
+ "provenance": "Owner-supplied product photographs (asset IDs listed per slide; camera provenance asserted by the owner, not independently authenticated). Cropped to 9:16 and brightness-adjusted only; see docs/brand/derivatives.json. Text added by the Meiya app. No AI-generated imagery.",
+ "brief": "One candle by the paper window: hero, fragrance notes, quiet website close with the three jars.",
+ "slides": [
+  {
+   "n": 1,
+   "photo": "photo-25-window-no03.jpg",
+   "asset": 25,
+   "k": "No. 03",
+   "t": "Golden blossoms in late afternoon light.",
+   "pos": "top"
+  },
+  {
+   "n": 2,
+   "photo": "photo-26-window-no03-b.jpg",
+   "asset": 26,
+   "k": "Fragrance notes",
+   "t": "Mandarin · Osmanthus · White Musk",
+   "pos": "top"
+  },
+  {
+   "n": 3,
+   "photo": "photo-21-window-trio.jpg",
+   "asset": 21,
+   "k": "Meiya Candle Studio",
+   "t": "Find No. 03 at meiyacandlestudio.com",
+   "pos": "top",
+   "cta": true
+  }
+ ]
+}

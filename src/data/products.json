@@ -1,0 +1,89 @@
+{
+ "checkedOn": "2026-11-17",
+ "checkedBy": "Liam (read by Claude from the store's public catalog; not a logged-in Shopify read)",
+ "source": "https://meiyacandlestudio.com/products.json",
+ "note": "Prices and availability change. Recheck before any post states a price or offer. Fragrance notes are scent descriptions, not ingredients. Wax, wick and burn-time lines are the store's own claims and were not independently tested. Offers were confirmed by the owner on 2026-11-17; the worker should still recheck them in Shopify each week.",
+ "products": [
+  {
+   "no": "01",
+   "name": "Yuzu & Sweet Orange",
+   "handle": "yuzu-sweet-orange",
+   "price": "24.99",
+   "available": true,
+   "notes": [
+    "Yuzu",
+    "Sweet Orange",
+    "Green Tea"
+   ],
+   "line": "A summer afternoon somewhere between Kyoto and the coast.",
+   "artwork": "Bridge scene"
+  },
+  {
+   "no": "02",
+   "name": "Jasmine & White Tea",
+   "handle": "jasmine-white-tea-no-05",
+   "price": "24.99",
+   "available": true,
+   "notes": [
+    "Jasmine",
+    "White Tea",
+    "Soft Sandalwood"
+   ],
+   "line": "Silk and stillness before nightfall.",
+   "artwork": "Waterside architecture"
+  },
+  {
+   "no": "03",
+   "name": "Mandarin & Osmanthus",
+   "handle": "mandarin-osmanthus-no-03",
+   "price": "24.99",
+   "available": true,
+   "notes": [
+    "Mandarin",
+    "Osmanthus",
+    "White Musk"
+   ],
+   "line": "Golden blossoms in late afternoon light.",
+   "artwork": "Sailboat"
+  },
+  {
+   "no": "04",
+   "name": "Asian Plum & Green Tea",
+   "handle": "asian-plum-green-tea-no-04",
+   "price": "24.99",
+   "available": true,
+   "notes": [
+    "Asian Plum",
+    "Green Tea",
+    "Vetiver"
+   ],
+   "line": "An early spring garden in morning mist.",
+   "artwork": "Lantern"
+  }
+ ],
+ "storeClaims": "240g · 100% soy wax · bamboo wick · approx. 45-hour burn (as printed on each product page)",
+ "archived": [
+  "No.05 Bamboo & Orchard Pear"
+ ],
+ "offers": {
+  "confirmedOn": "2026-11-17",
+  "confirmedBy": "Owner (in chat with Claude)",
+  "freeShipping": {
+   "live": true,
+   "threshold": 40,
+   "wording": "Free shipping on orders over $40"
+  },
+  "bundle": {
+   "live": true,
+   "price": 80,
+   "wording": "All four scents for $80",
+   "note": "The bundle artwork shows $99.96 crossed out; use only $80 unless the owner confirms the comparison price."
+  },
+  "donation": {
+   "live": true,
+   "basis": "profits",
+   "wording": "10% of profits are donated",
+   "note": "Owner confirmed profits, not sales. Never say 'of every sale'. Name a recipient only if the owner confirms it."
+  }
+ }
+}

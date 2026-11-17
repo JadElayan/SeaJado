@@ -4,6 +4,9 @@
    ChatGPT generates the pictures (media/<id>-bg-<n>.png); this app adds the text and builds the final slides. */
 const START_DATE=Date.UTC(2026,10,17); /* day 1 = Tuesday 17 Nov 2026 */
 const dayDate=d=>new Date(START_DATE+(d-1)*86400000).toISOString().slice(0,10);
-const BRIEFS=window.MEIYA_BRIEFS||[];
-const SHOWS=BRIEFS.map(b=>({id:b.id,day:b.day,date:dayDate(b.day),time:'6:00 PM Pacific',by:b.submittedBy,pillar:b.pillar,account:b.account,hook:b.hookType,name:b.title,note:b.note,tag:'PRODUCTION BRIEF',caption:b.caption,brief:b,
-  slides:b.slides.map(s=>({n:s.n,t:s.t,s:s.s,k:s.k,pos:s.pos,cta:s.cta,prompt:s.prompt,bgUrl:'/media/'+b.id+'-bg-'+s.n+'.png'}))}));
+const BRIEFS=expandBriefs(window.MEIYA_BRIEFS||[]);
+/* Opened as a plain file, photographs are read from the folder next to the page; through the server they come from /media/. */
+const MEDIA_BASE=location.protocol==='file:'?(location.pathname.includes('/src/')?'../media/':'media/'):'/media/';
+const SHOWS=BRIEFS.map(b=>({id:b.id,day:b.day,date:dayDate(b.day),time:'6:00 PM Pacific',by:b.submittedBy,pillar:b.pillar,account:b.account,hook:b.hookType,name:b.title,note:b.note,tag:b.kind==='photo'?'REAL PHOTOGRAPHS':'PRODUCTION BRIEF',caption:b.caption,brief:b,
+  kind:b.kind||'concept',
+  slides:b.slides.map(s=>({n:s.n,t:s.t,s:s.s,k:s.k,pos:s.pos,cta:s.cta,prompt:s.prompt,photo:s.photo,asset:s.asset,layout:s.layout,focus:s.focus,zoom:s.zoom,bgUrl:s.photo?MEDIA_BASE+s.photo:'/media/'+b.id+'-bg-'+s.n+'.png'}))}));

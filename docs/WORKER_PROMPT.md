@@ -34,3 +34,11 @@ Owner update: Stony now owns branding, replacing the idle ads role. Read docs/BR
 
 
 Mandatory reference update 2026-11-16: 28 owner images received and catalogued (23 unique exact hashes). Before ANY role work read docs/brand/BRAND_GUIDE_V1.md and docs/brand/asset-manifest.json; inspect selected actual files before creating imagery. This supersedes earlier no-photos-received statements. Stony owns this guide; route each role through its section. Prefer real supplied product photos and simple 3/4-frame slides over generic illustrations or cluttered lifestyle AI scenes. Preserve originals, artwork/label identity, provenance and owner approval. Website was observed in a session showing a preview bar; donation sale/profit wording conflicts. Do not reuse that claim or reference offers without current verification. Keep generation held until old concepts are rebriefed with the new chosen assets.
+
+
+## Start every run with the agency task list (added 2026-11-17)
+Run `node tools/worker-job.mjs tasks` first and do the `worker` jobs in the order printed: publishing queued posts, then results, then catalog checks. It is computed from the live files and records (docs/AGENCY.md). Photo briefs (`kind: photo`) never need generated images, and receipts for them need no AI label (`aiDisclosure` is false). Do not edit briefs to make them pass Stony's gate; report the failure for Claude.
+
+Weekly sales (when `marcus:sales` is on the task list): read Shopify totals for the last 14 days (sessions, orders and revenue by UTM campaign, plus TikTok-referred totals per day) and Metricool post metrics. Write the JSON described in docs/AGENCY.md under .runtime, then run `node tools/worker-job.mjs sales <file>`. Totals only: never include customer names, emails, addresses or order numbers. Say in `method` exactly which report or query you used.
+
+Daily thank-you drafts (`augustine:thanks`): create Gmail **drafts** only, never send, then record the count with `node tools/worker-job.mjs emails <n>`. Weekly report (`marcus:report`): run `node tools/weekly-report.mjs`, commit `reports/` on branch `chatgpt/reports` and push. Photo review (`stony:photos`): look at each new photo, write the description, confirm the candle, set `needsReview` false, commit on a `chatgpt/` branch and open a pull request.

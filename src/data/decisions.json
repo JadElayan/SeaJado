@@ -1,0 +1,50 @@
+{
+ "note": "Open decisions only the owner can make. Agents must not use the blocked claim until it is answered here or in inbox/.",
+ "decisions": [
+  {
+   "id": "donation-wording",
+   "question": "Is the donation 10% of every sale or 10% of profits? The website says both.",
+   "blocks": "Any post, email or reply that mentions the donation.",
+   "askedBy": "Stony",
+   "status": "answered",
+   "answer": "10% of profits, not sales. Answered by the owner 2026-11-17."
+  },
+  {
+   "id": "offers-live",
+   "question": "Are free shipping at $40+ and the $80 four-candle bundle live in the store right now?",
+   "blocks": "Any post that mentions shipping, a bundle or a price.",
+   "askedBy": "Liam",
+   "status": "answered",
+   "answer": "Yes: free shipping over $40 and the $80 four-candle bundle are live. Answered by the owner 2026-11-17."
+  },
+  {
+   "id": "first-upload",
+   "question": "Approve one post so the ChatGPT worker can attempt the first real Metricool upload. It has never been run.",
+   "blocks": "Knowing whether automatic posting works at all.",
+   "askedBy": "Sam",
+   "status": "open"
+  },
+  {
+   "id": "more-photos",
+   "question": "Stony needs more distinct photographs of No.01, No.02 and No.03. There is only one unique No.03 shot and none of No.01 or No.02 on its own, so posts for those scents cannot be made without repeating frames.",
+   "blocks": "Single-scent posts for No.01, No.02 and No.03.",
+   "askedBy": "Stony",
+   "status": "waiting",
+   "answer": "Owner: more photos coming soon."
+  },
+  {
+   "id": "website-donation-fix",
+   "question": "Your website heading still says “10% of every sale” while you confirmed profits. Fix that heading in Shopify (Online Store → Themes → Customize) so the site and the posts say the same thing.",
+   "blocks": "Nothing in the agency, but a viewer who reads both sees a contradiction.",
+   "askedBy": "Stony",
+   "status": "open"
+  },
+  {
+   "id": "checkout-survey",
+   "question": "Add one optional question at checkout: “How did you hear about us?” with TikTok as a choice (Shopify: a free post-purchase survey app). It is the most reliable way to know which sales TikTok brings.",
+   "blocks": "Nothing, but without it most TikTok sales stay estimates.",
+   "askedBy": "Marcus",
+   "status": "open"
+  }
+ ]
+}

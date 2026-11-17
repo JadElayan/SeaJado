@@ -14,7 +14,13 @@ drafts = {'art': rd('streams-art-scent-gifting.md'), 'styling': rd('streams-styl
           'research': rd('research', '2026-11-16-competitor-research.md'), 'playbook': rd('research', 'playbook-v1.md')}
 open(os.path.join(root, 'src/data/drafts.js'), 'w', encoding='utf8').write('window.MEIYA_DRAFTS=' + json.dumps(drafts, ensure_ascii=False).replace('</', '<\\/') + ';\n')
 briefs = [json.load(open(os.path.join(root, 'briefs', f), encoding='utf8')) for f in sorted(os.listdir(os.path.join(root, 'briefs'))) if f.endswith('.json')] if os.path.isdir(os.path.join(root, 'briefs')) else []
-open(os.path.join(root, 'src/data/briefs.js'), 'w', encoding='utf8').write('window.MEIYA_BRIEFS=' + json.dumps(briefs, ensure_ascii=False).replace('</', '<\\/') + ';\n')
+def data_file(n):
+    try:
+        return json.load(open(os.path.join(root, 'src/data', n), encoding='utf8'))
+    except Exception:
+        return {}
+shared = {'products': data_file('products.json'), 'branding': data_file('branding.json'), 'tools': data_file('tool-status.json'), 'decisions': data_file('decisions.json')}
+open(os.path.join(root, 'src/data/briefs.js'), 'w', encoding='utf8').write('window.MEIYA_BRIEFS=' + json.dumps(briefs, ensure_ascii=False).replace('</', '<\\/') + ';\nwindow.MEIYA_DATA=' + json.dumps(shared, ensure_ascii=False).replace('</', '<\\/') + ';\n')
 photo = base64.b64encode(open(os.path.join(root, 'src/assets/product.jpg'), 'rb').read()).decode()
 open(os.path.join(root, 'src/data/photo.js'), 'w', encoding='utf8').write("window.MEIYA_PHOTO='data:image/jpeg;base64," + photo + "';\n")
 

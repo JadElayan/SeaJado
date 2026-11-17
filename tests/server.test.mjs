@@ -5,12 +5,13 @@ const freePort=()=>new Promise(r=>{const s=net.createServer().listen(0,'127.0.0.
 let proc,port,base,dir,token;
 const J={'Content-Type':'application/json'};
 before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=await freePort();base='http://127.0.0.1:'+port;
- proc=spawn(process.execPath,['server/server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),SEAJADO_RUNTIME:dir,SEAJADO_MEDIA:path.join(dir,'media')},stdio:['ignore','pipe','pipe']});
+ {const {mkdir:mk,copyFile}=await import('node:fs/promises');await mk(path.join(dir,'intake/docs/brand'),{recursive:true});await copyFile(path.join(root,'docs/brand/asset-manifest.json'),path.join(dir,'intake/docs/brand/asset-manifest.json'));await copyFile(path.join(root,'docs/brand/derivatives.json'),path.join(dir,'intake/docs/brand/derivatives.json'));}
+ proc=spawn(process.execPath,['server/server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),SEAJADO_RUNTIME:dir,SEAJADO_MEDIA:path.join(dir,'media'),SEAJADO_INTAKE_ROOT:path.join(dir,'intake')},stdio:['ignore','pipe','pipe']});
  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error('server did not start')),8000);proc.stdout.on('data',d=>{if(String(d).includes('running at')){clearTimeout(t);res();}});proc.on('exit',c=>rej(Error('server exited '+c)));});
  token=JSON.parse(await readFile(path.join(dir,'worker-session.json'),'utf8')).token;});
 after(()=>{proc?.kill();});
 const post=(p,body,h={})=>fetch(base+p,{method:'POST',headers:{...J,...h},body:JSON.stringify(body)});
-test('image requests require owner-origin POST and deduplicate per brief',async()=>{assert.equal((await post('/api/images/request',{id:'gift-impossible-v1'})).status,403);const o={Origin:base};const a=await (await post('/api/images/request',{id:'gift-impossible-v1'},o)).json();assert.equal(a.job.state,'queued');const b=await (await post('/api/images/request',{id:'gift-impossible-v1'},o)).json();assert.equal(a.job.id,b.job.id);const list=await (await fetch(base+'/api/images')).json();assert.ok(list.jobs.length>=1);assert.equal(list.jobs.filter(j=>j.briefId==='gift-impossible-v1').length,1);assert.equal(list.jobs[0].prompts.length,6);assert.equal((await post('/api/worker/images/claim',{id:a.job.id})).status,403);const c=await (await post('/api/worker/images/claim',{id:a.job.id},{'X-Seajado-Worker':token})).json();assert.match(c.error,/brand review pending/);assert.equal((await post('/api/worker/images/complete',{id:a.job.id,claimId:'not-claimed',notes:[]},{'X-Seajado-Worker':token})).status,400);const wf=await (await fetch(base+'/api/workflow')).json();assert.equal(wf.quota.reserved||0,0,'image requests never reserve posting slots');});
+test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'plum-green-tea-garden-v1'})).status,403);const r=await post('/api/images/request',{id:'plum-green-tea-garden-v1'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);assert.equal((await (await fetch(base+'/api/images')).json()).jobs.length,0,'no image jobs are queued for photo briefs');});
 test('static guard: secrets and runtime files are never served, including Windows-style paths',()=>{
  for(const lib of [path,path.win32]){const r=lib===path.win32?'C:\\proj':'/proj';
   for(const bad of ['/.runtime/worker-session.json','/src/../.runtime/x','/src/%2e%2e/.runtime/x','/src/x\\..\\..\\.runtime\\worker-session.json','/media/a\\..\\..\\.runtime\\workflow.json','/server/server.mjs','/.git/config','/src/.hidden','/src/%00']){assert.equal(safeStaticPath(r,bad,lib),null,lib===path.win32?'win32 '+bad:bad);}
@@ -37,16 +38,57 @@ test('approve → claim → receipt over HTTP, with AI-label confirmation',async
  assert.equal((await post('/api/worker/claim',{id:'tea-corner-v1',revision:1},W)).status,400,'double claim refused');
  const bad=await post('/api/worker/receipt',{id:'tea-corner-v1',claimId:c.campaign.claimId,result:{status:'scheduled',providerId:'fx-1',evidence:'fx-1'}},W);assert.equal(bad.status,400,'no AI-label confirmation');
  const good=await (await post('/api/worker/receipt',{id:'tea-corner-v1',claimId:c.campaign.claimId,result:{status:'scheduled',providerId:'fx-1',evidence:'fx-1 test fixture',disclosures:{aiGenerated:true}}},W)).json();assert.equal(good.campaign.status,'scheduled');assert.equal(good.campaign.url,null,'scheduled is not published');});
-test('briefs: three real production briefs, each reporting its own file status',async()=>{
- const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.length,3);
- for(const b of d.briefs){assert.ok(b.id&&b.bg.length===6&&b.finals.length===6,b.id);assert.ok(b.bg.every(x=>x===false),'no pictures exist yet, so none may be reported as ready');}});
+test('briefs: each photo brief reports its committed photographs and no finished slides yet',async()=>{
+ const d=await (await fetch(base+'/api/briefs')).json();assert.ok(d.briefs.length>=2);
+ for(const b of d.briefs){assert.ok(b.bg.every(Boolean),b.id+' photographs exist in media/');assert.ok(b.finals.every(x=>x===false),b.id+' no slides built yet');}});
+const PNG='data:image/png;base64,'+Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.alloc(32)]).toString('base64');
 test('slides: only same-origin, known brief, real PNG',async()=>{
- const o={Origin:base},png='data:image/png;base64,'+Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.alloc(32)]).toString('base64');
- assert.equal((await post('/api/slides',{id:'gift-impossible-v1',n:1,png})).status,403,'no origin');
- assert.equal((await post('/api/slides',{id:'nope',n:1,png},o)).status,400,'unknown brief');
- assert.equal((await post('/api/slides',{id:'gift-impossible-v1',n:9,png},o)).status,400,'bad slide number');
- assert.equal((await post('/api/slides',{id:'gift-impossible-v1',n:1,png:'data:image/png;base64,'+Buffer.from('not a png at all').toString('base64')},o)).status,400,'not a png');
- assert.equal((await post('/api/slides',{id:'../x',n:1,png},o)).status,400,'path trick');
- assert.equal((await post('/api/slides',{id:'gift-impossible-v1',n:1,png},o)).status,200);
- const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.find(b=>b.id==='gift-impossible-v1').finals[0],true);});
+ const o={Origin:base},id='three-scents-window-v1';
+ assert.equal((await post('/api/slides',{id,n:1,png:PNG})).status,403,'no origin');
+ assert.equal((await post('/api/slides',{id:'nope',n:1,png:PNG},o)).status,400,'unknown brief');
+ assert.equal((await post('/api/slides',{id,n:9,png:PNG},o)).status,400,'bad slide number');
+ assert.equal((await post('/api/slides',{id,n:1,png:'data:image/png;base64,'+Buffer.from('not a png at all').toString('base64')},o)).status,400,'not a png');
+ assert.equal((await post('/api/slides',{id:'../x',n:1,png:PNG},o)).status,400,'path trick');
+ assert.equal((await post('/api/slides',{id,n:1,png:PNG},o)).status,200);
+ const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.find(b=>b.id===id).finals[0],true);});
+test('agency: the engine answers who holds each post, and submit puts a photo post on the owner desk (never approved)',async()=>{
+ const o={Origin:base},id='plum-green-tea-garden-v1';let a=await (await fetch(base+'/api/agency')).json();
+ assert.equal(a.posts.find(p=>p.id===id).holder,'james');assert.ok(a.handoffs.length===8);assert.match(a.workerPrompt,/never approve/);assert.ok(!JSON.stringify(a).includes(token),'token never in agency state');
+ assert.equal((await post('/api/briefs/submit',{id})).status,403,'no origin');
+ const early=await post('/api/briefs/submit',{id},o);assert.equal(early.status,400);assert.match((await early.json()).error,/missing/);
+ for(let n=1;n<=4;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
+ const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,false,'real photographs are not labelled AI');assert.equal(r.campaign.images.length,4);
+ a=await (await fetch(base+'/api/agency')).json();const p=a.posts.find(p=>p.id===id);assert.equal(p.holder,'owner');assert.equal(p.campaignStatus,'review');
+ assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,2,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
 
+test('sales: worker-only import of totals, customer fields rejected, attribution served to Marcus',async()=>{
+ const W={'X-Seajado-Worker':token},ok={period:{from:'2026-11-03',to:'2026-11-16'},checkedOn:'2026-11-16',method:'Shopify analytics: sessions and orders by UTM campaign; TikTok referrer by day',byCampaign:[{campaign:'tea-corner-v1',sessions:12,orders:1,revenue:24.99}],tiktokDaily:[{date:'2026-10-17',sessions:40,orders:2,revenue:49.98}],posts:[{url:'https://www.tiktok.com/@matchastudy56/video/7697471355226311966',views:2505,likes:202,comments:4,shares:7,saves:null}]};
+ assert.equal((await post('/api/worker/sales',ok)).status,403,'token required');
+ for(const [bad,why] of [[{...ok,byCampaign:[{campaign:'x',orders:1,email:'a@b.c'}]},/not allowed/],[{...ok,tiktokDaily:[{date:'2026-11-01',orders:-1}]},/non-negative/],[{...ok,customers:[]},/not allowed/],[{...ok,method:'guess'},/method/],[{...ok,checkedOn:'2099-01-01'},/future/],[{...ok,byCampaign:[],tiktokDaily:[]},/Nothing to import/]]){
+  const r=await post('/api/worker/sales',bad,W);assert.equal(r.status,400);assert.match((await r.json()).error,why);}
+ assert.equal((await post('/api/worker/sales',ok,W)).status,200);
+ const s=await (await fetch(base+'/api/sales')).json();assert.equal(s.sales.byCampaign[0].orders,1);assert.equal(s.attribution.posts['https://www.tiktok.com/@matchastudy56/video/7697471355226311966'].estimate.orders,1,'two verified posts went up that day, so the 2 TikTok orders are split as estimates');
+ assert.ok(!JSON.stringify(s).includes('@b.c'));
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='marcus:sales')||a.sales.age>=7,'fresh import clears the weekly job');
+ assert.ok((await fetch(base+'/.runtime/sales.json')).status>=400,'sales file is never served');});
+const jpeg=(w,h)=>{const sof=Buffer.from([0xff,0xc0,0,17,8,h>>8,h&255,w>>8,w&255,3,1,0x11,0,2,0x11,1,3,0x11,1]);return 'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0,0,16,0x4a,0x46,0x49,0x46,0,1,1,0,0,1,0,1,0,0]),sof,Buffer.from([0xff,0xd9])]).toString('base64')};
+test('photo intake: original kept, 9:16 crop saved, catalogued for Stony, duplicates refused',async()=>{
+ const o={Origin:base},body={original:jpeg(3000,4000),crop:jpeg(1080,1920),scent:'02',note:'No.02 label close-up'};
+ assert.equal((await post('/api/photos',body)).status,403,'no origin');
+ assert.equal((await post('/api/photos',{...body,crop:jpeg(1080,1080)},o)).status,400,'crop must be 9:16');
+ assert.equal((await post('/api/photos',{...body,scent:'09'},o)).status,400,'unknown scent');
+ const r=await (await post('/api/photos',body,o)).json();assert.equal(r.asset.needsReview,true);assert.equal(r.asset.scent,'02');assert.equal(r.asset.width,3000);assert.match(r.asset.crop,/^media\/photo-\d+-no-02-label-close-up\.jpg$/);
+ const again=await post('/api/photos',body,o);assert.equal(again.status,400);assert.match((await again.json()).error,/already catalogued/);
+ const m=JSON.parse(await readFile(path.join(dir,'intake/docs/brand/asset-manifest.json'),'utf8'));assert.ok(m.some(a=>a.id===r.asset.id));
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(a.worker.some(t=>t.id==='stony:photos'));});
+test('tracker lives on the computer: saved, read back, customer-shaped fields refused',async()=>{const o={Origin:base};
+ assert.equal((await post('/api/tracker',{rows:[]})).status,403);
+ assert.equal((await post('/api/tracker',{rows:[{id:'p1',views:10,email:'a@b.c'}]},o)).status,400);
+ assert.equal((await post('/api/tracker',{rows:[{id:'p1',show:'plum-green-tea-garden-v1',views:1200,saves:30}]},o)).status,200);
+ assert.equal((await (await fetch(base+'/api/tracker')).json()).rows[0].views,1200);});
+test('email drafts are counted, never sent, and the weekly report is written from local records',async()=>{const W={'X-Seajado-Worker':token};
+ assert.equal((await post('/api/worker/emails',{drafted:-1},W)).status,400);assert.equal((await post('/api/worker/emails',{drafted:2},W)).status,200);
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='augustine:thanks'),'drafted today, so no new job');assert.match(a.agents.augustine.now,/Drafted 2/);
+ const {spawnSync}=await import('node:child_process'),out=spawnSync(process.execPath,['tools/weekly-report.mjs'],{cwd:root,env:{...process.env,SEAJADO_RUNTIME:dir,SEAJADO_REPORTS:path.join(dir,'reports')},encoding:'utf8'});
+ assert.equal(out.status,0,out.stderr);const day=new Date().toISOString().slice(0,10);const md=await readFile(path.join(dir,'reports',day+'.md'),'utf8');
+ assert.match(md,/# Weekly report/);assert.match(md,/plum-green-tea-garden-v1/);assert.ok(!md.includes(token));});

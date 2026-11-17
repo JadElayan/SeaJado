@@ -1,0 +1,103 @@
+{
+ "id": "plum-green-tea-garden-v1",
+ "kind": "photo",
+ "title": "No. 04 · An early spring garden in morning mist",
+ "account": "@matchastudy56",
+ "pillar": "Scent / tea",
+ "hookType": "scene",
+ "day": 2,
+ "submittedBy": "James",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "One candle, four real photographs: garden hero, second angle, fragrance notes by the window, quiet website close.",
+ "hypothesis": "A scene line on a real garden photograph may hold attention longer than a generic product shot. Untested.",
+ "measurement": "Record views, likes, comments, shares and saves from Metricool, plus website sessions from the tagged link. Compare against the other two product-shot posts. No conversion promise.",
+ "research": [
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our own best post so far: 2,505 views, 202 likes, 4 comments, 7 shares (Metricool read, 2026-11-16). A photo slideshow with one short line on slide 1. Three posts only; a hint, not a result.",
+   "decision": "Keep the photo-slideshow format and one short line on slide 1."
+  },
+  {
+   "url": "https://www.saltandstone.com/products/candle",
+   "observed": "Official product page: clean product gallery, scent story, then fragrance notes. No social performance verified.",
+   "decision": "Order the frames hero, second angle, exact fragrance notes, quiet website close."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page read 2026-11-17: name, number, scent line and fragrance notes.",
+   "decision": "Use the store's own scent line and notes word for word; no price, offer or donation wording."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "No. 04, Asian Plum & Green Tea. An early spring garden in morning mist. Fragrance notes: Asian plum, green tea, vetiver. meiyacandlestudio.com #MeiyaCandleStudio #candletok #greentea #homefragrance",
+ "style": "Real product photography, simple crop, restrained serif text. Brand guide v1.",
+ "references": [],
+ "checks": [
+  "Every picture is an owner-supplied photograph of the real candle; labels are untouched.",
+  "Scent name, number and fragrance notes match the live product page (checked 2026-11-17).",
+  "No price, offer, donation, review or health claim.",
+  "Website call to action; TikTok Shop is not used.",
+  "Slides 1-2 are the garden shots (assets 12, 13); slide 3 the window shot (asset 24); slide 4 three jars (asset 21)."
+ ],
+ "aiDisclosure": false,
+ "provenance": "Owner-supplied product photographs (asset IDs listed per slide; camera provenance asserted by the owner, not independently authenticated). Cropped to 9:16 and brightness-adjusted only; see docs/brand/derivatives.json. Text added by the Meiya app. No AI-generated imagery.",
+ "brief": "One candle, four real photographs: garden hero, second angle, fragrance notes by the window, quiet website close.",
+ "slides": [
+  {
+   "n": 1,
+   "photo": "photo-12-garden-hero.jpg",
+   "asset": 12,
+   "k": "No. 04",
+   "t": "An early spring garden in morning mist.",
+   "pos": "top"
+  },
+  {
+   "n": 2,
+   "photo": "photo-13-garden-angle.jpg",
+   "asset": 13,
+   "k": "No. 04 · the label",
+   "t": "A lantern, drawn like an old print.",
+   "pos": "top",
+   "layout": "detail",
+   "focus": [
+    0.42,
+    0.55
+   ],
+   "zoom": 1.7
+  },
+  {
+   "n": 3,
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24,
+   "k": "Fragrance notes",
+   "t": "Asian Plum · Green Tea · Vetiver",
+   "pos": "top"
+  },
+  {
+   "n": 4,
+   "photo": "photo-21-window-trio.jpg",
+   "asset": 21,
+   "k": "Meiya Candle Studio",
+   "t": "No. 04 and its shelf-mates at meiyacandlestudio.com",
+   "pos": "top",
+   "cta": true
+  }
+ ],
+ "hookVariants": [
+  "Plum and green tea, in morning mist.",
+  "A spring garden you can light."
+ ]
+}

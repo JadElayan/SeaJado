@@ -1,0 +1,85 @@
+{
+ "id": "three-scents-window-v1",
+ "kind": "photo",
+ "title": "Each label is a painting",
+ "account": "@matchastudy56",
+ "pillar": "Studio / art",
+ "hookType": "statement",
+ "day": 4,
+ "submittedBy": "James",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "Three jars by the paper window. The label art is the subject; scent names only, no claims.",
+ "hypothesis": "Leading with the label artwork may attract decor and art viewers who skip scent posts. Untested.",
+ "measurement": "Record views, likes, comments, shares and saves from Metricool, plus website sessions from the tagged link. Compare against the other two product-shot posts. No conversion promise.",
+ "research": [
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our own best post so far: 2,505 views, 202 likes, 4 comments, 7 shares (Metricool read, 2026-11-16). A photo slideshow with one short line on slide 1. Three posts only; a hint, not a result.",
+   "decision": "Keep the photo-slideshow format and one short line on slide 1."
+  },
+  {
+   "url": "https://www.saltandstone.com/products/candle",
+   "observed": "Official product page: clean product gallery, scent story, then fragrance notes. No social performance verified.",
+   "decision": "Order the frames hero, second angle, exact fragrance notes, quiet website close."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page read 2026-11-17: name, number, scent line and fragrance notes.",
+   "decision": "Use the store's own scent line and notes word for word; no price, offer or donation wording."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "Each label is a painting. No. 04 Asian Plum & Green Tea carries the lantern. See all four scents at meiyacandlestudio.com #MeiyaCandleStudio #candletok #homedecor #eastasianart",
+ "style": "Real product photography, simple crop, restrained serif text. Brand guide v1.",
+ "references": [],
+ "checks": [
+  "Every picture is an owner-supplied photograph of the real candle; labels are untouched.",
+  "Scent name, number and fragrance notes match the live product page (checked 2026-11-17).",
+  "No price, offer, donation, review or health claim.",
+  "Website call to action; TikTok Shop is not used.",
+  "Only No. 04 is named; the other two jars are shown, not named, because their labels are partly hidden."
+ ],
+ "aiDisclosure": false,
+ "provenance": "Owner-supplied product photographs (asset IDs listed per slide; camera provenance asserted by the owner, not independently authenticated). Cropped to 9:16 and brightness-adjusted only; see docs/brand/derivatives.json. Text added by the Meiya app. No AI-generated imagery.",
+ "brief": "Three jars by the paper window. The label art is the subject; scent names only, no claims.",
+ "slides": [
+  {
+   "n": 1,
+   "photo": "photo-21-window-trio.jpg",
+   "asset": 21,
+   "k": "Meiya Candle Studio",
+   "t": "Each label is a painting.",
+   "pos": "top"
+  },
+  {
+   "n": 2,
+   "photo": "photo-28-window-trio-close.jpg",
+   "asset": 28,
+   "k": "No. 04",
+   "t": "The lantern is No. 04, Asian Plum & Green Tea.",
+   "pos": "top"
+  },
+  {
+   "n": 3,
+   "photo": "photo-20-window-trio-b.jpg",
+   "asset": 20,
+   "k": "Four scents",
+   "t": "See them all at meiyacandlestudio.com",
+   "pos": "top",
+   "cta": true
+  }
+ ]
+}

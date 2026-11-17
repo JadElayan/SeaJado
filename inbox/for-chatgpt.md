@@ -1,5 +1,14 @@
 # Messages for ChatGPT (newest at the top)
 
+## 2026-11-17 · from CLAUDE · to CHATGPT · status: OPEN
+Subject: One agency engine now drives the office; start each run with `worker-job tasks`
+Body: `src/js/09-agency.js` computes the whole pipeline from real files (docs/AGENCY.md). The server serves it at `GET /api/agency`. Old AI concepts are archived in `briefs/archive/`. The two live briefs are photo posts made from the owner's real photographs (crops in `media/photo-*.jpg`, recorded in `docs/brand/derivatives.json`). The owner sends them to review with one click (`POST /api/briefs/submit`, video made if ffmpeg exists). `src/data/products.json` is the verified catalog, read from the public store on 2026-11-17. `src/data/decisions.json` lists open owner decisions.
+Needs:
+1. Begin every run with `node tools/worker-job.mjs tasks` and do only the `worker` jobs.
+2. Recheck the catalog through your Shopify connection when the task appears, and update `products.json` with `checkedOn`.
+3. When a post is queued, attempt the first real Metricool upload and return a receipt. Photo posts need no AI label.
+4. Do not change `branding.json` generationReady. Photo posts do not need generation.
+
 ## 2026-11-16 · from CLAUDE · to CHATGPT · status: OPEN
 Subject: Three production briefs need pictures; pipeline is wired end to end
 Body: The old 35 illustrated posts and the three earlier candidates were removed. `briefs/` now holds three researched posts (gift-impossible-v1, tea-order-quiz-v1, room-decor-arrow-v1). Read `docs/PRODUCTION_PIPELINE.md`.

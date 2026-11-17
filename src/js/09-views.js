@@ -41,9 +41,10 @@ function slidesView(opts={}){
   const go=d=>{const n=list[ci].slides.length;si=(si+d+n)%n;show()};
   prev.onclick=()=>go(-1);next.onclick=()=>go(1);root.tabIndex=-1;
   root.addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select'))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-  const dl=name=>new Promise(res=>cv.toBlob(b=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);res()},'image/png'));
-  exp.onclick=async()=>{await dl('meiya-'+list[ci].id+'-slide-'+(si+1)+'.png');stat.textContent='PNG downloaded (slide '+(si+1)+')'};
-  all.onclick=async()=>{const keep=si;for(let i=0;i<list[ci].slides.length;i++){si=i;show();await dl('meiya-'+list[ci].id+'-slide-'+(i+1)+'.png');await new Promise(r=>setTimeout(r,350))}si=keep;show();stat.textContent='All slides downloaded'};
+  const dl=name=>new Promise((res,rej)=>{try{cv.toBlob(b=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);res()},'image/png')}catch(e){rej(e)}});
+  const noExport='The browser blocks saving photo slides from a file opened by double-click. Start the app with the launcher to export.';
+  exp.onclick=async()=>{try{await dl('meiya-'+list[ci].id+'-slide-'+(si+1)+'.png');stat.textContent='PNG downloaded (slide '+(si+1)+')'}catch{stat.textContent=noExport}};
+  all.onclick=async()=>{const keep=si;try{for(let i=0;i<list[ci].slides.length;i++){si=i;show();await dl('meiya-'+list[ci].id+'-slide-'+(i+1)+'.png');await new Promise(r=>setTimeout(r,350))}stat.textContent='All slides downloaded'}catch{stat.textContent=noExport}si=keep;show()};
   const ro=new ResizeObserver(fit);ro.observe(box);ro.observe(root);
   if(!photo.complete)photo.addEventListener('load',()=>show(),{once:true});
   const onBg=()=>{if(!root.isConnected){window.removeEventListener('meiya-bg',onBg);return}show();[...strip.querySelectorAll('canvas')].forEach((t,i)=>{const sl=list[ci].slides[i];if(sl)renderSlide(t.getContext('2d'),sl,108,192)})};window.addEventListener('meiya-bg',onBg);

@@ -101,7 +101,26 @@ function textBlock(g,s,p,top=300){let y=top;g.textAlign='left';
 function ctaBar(g,p){g.textAlign='left';g.fillStyle=p.acc;rr(g,100,1380,520,92,46,p.acc);g.fillStyle='#fff';g.font='700 36px '+SANS;g.fillText(SITE,140,1440)}
 /* ---- generated-image slides: a background picture (made by ChatGPT) with the Meiya text on top ---- */
 const BG=new Map();
-function bgImage(url){let e=BG.get(url);if(!e){if(location.protocol==='file:'){e={img:null,state:'missing'};BG.set(url,e);return e}e={img:new Image(),state:'loading'};e.img.onload=()=>{e.state='ok';window.dispatchEvent(new Event('meiya-bg'))};e.img.onerror=()=>{e.state='missing'};e.img.src=url;BG.set(url,e)}return e}
+/* Brand serif (Cormorant Garamond, OFL) for photo slides; falls back to Georgia if the file cannot load. */
+const BRAND_SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif';
+const brandFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('Cormorant Garamond','url('+base+'CormorantGaramond.woff2)',{weight:'300 700'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
+/* A real product photograph with quiet editorial text: small spaced label, a thin rule, one serif line. Text stays inside TikTok's safe area. */
+function renderPhotoSlide(g,s,img){
+  if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
+    const gr=g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(8,10,9,.62)');gr.addColorStop(.55,'rgba(8,10,9,.34)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1000);
+    if(s.cta){const b=g.createLinearGradient(0,1920,0,1250);b.addColorStop(0,'rgba(8,10,9,.5)');b.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=b;g.fillRect(0,1250,1080,670)}}
+  else{g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);spaced(g,0)}
+  const ink=img?'#fff':'#111';g.textAlign='left';g.fillStyle=ink;if(img){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18}
+  let y=268;
+  if(s.k){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);g.globalAlpha=.92;g.fillText(String(s.k).toUpperCase(),96,y);spaced(g,0);g.globalAlpha=1;y+=34;g.shadowBlur=0;g.fillRect(98,y,72,2);if(img)g.shadowBlur=18;y+=26}
+  const len=String(s.t||'').length,size=len>52?70:len>30?86:104;g.font='500 '+size+'px '+BRAND_SERIF;
+  /* balanced lines: no single orphan word on the last line */
+  let lines=wrapLines(g,s.t||'',870);for(let w=820;w>=520&&lines.length>1&&lines[lines.length-1].trim().split(/\s+/).length<2;w-=50){const t=wrapLines(g,s.t||'',w);if(t.length===lines.length)lines=t}
+  lines.forEach(l=>{y+=size*1.1;g.fillText(l,94,y)});
+  if(s.s){g.font='italic 400 46px '+BRAND_SERIF;y+=26;wrapLines(g,s.s,840).forEach(l=>{y+=58;g.fillText(l,96,y)})}
+  if(s.cta&&!String(s.t||'').toLowerCase().includes(SITE)){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);y+=64;g.fillText(SITE.toUpperCase(),96,y);spaced(g,0)}
+  g.shadowBlur=0}
+function bgImage(url){let e=BG.get(url);if(!e){if(location.protocol==='file:'&&url.startsWith('/')){e={img:null,state:'missing'};BG.set(url,e);return e}e={img:new Image(),state:'loading'};e.img.onload=()=>{e.state='ok';window.dispatchEvent(new Event('meiya-bg'))};e.img.onerror=()=>{e.state='missing'};e.img.src=url;BG.set(url,e)}return e}
 function renderBgSlide(g,s,img){const low=s.pos==='low';
   if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
     const gr=low?g.createLinearGradient(0,1560,0,820):g.createLinearGradient(0,0,0,980);gr.addColorStop(0,'rgba(12,14,12,'+(low?.66:.58)+')');gr.addColorStop(1,'rgba(12,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,820,1080,740);else g.fillRect(0,0,1080,980)}
@@ -116,7 +135,8 @@ function renderBgSlide(g,s,img){const low=s.pos==='low';
   if(s.cta){rr(g,100,1388,560,92,46,'rgba(255,255,255,.94)');g.fillStyle='#1d201e';g.font='700 38px '+SANS;g.fillText(SITE,140,1448)}}
 function renderSlide(g,s,cw,ch){
   g.save();g.scale(cw/1080,ch/1920);g.clearRect(0,0,1080,1920);
-  if(s.bgUrl!==undefined){const e=bgImage(s.bgUrl);renderBgSlide(g,s,e.state==='ok'?e.img:null)}
+  if(s.photo){const e=bgImage(s.bgUrl);renderPhotoSlide(g,s,e.state==='ok'?e.img:null)}
+  else if(s.bgUrl!==undefined){const e=bgImage(s.bgUrl);renderBgSlide(g,s,e.state==='ok'?e.img:null)}
   else if(s.crop){ /* reference photo slide (AI-generated image: label posts as AI-generated) */
     const [sx,sy,sw,sh]=CROPS[s.crop]||CROPS.full;
     if(photo.complete&&photo.naturalWidth)g.drawImage(photo,sx,sy,sw,sh,0,0,1080,1920);else{g.fillStyle='#d9d4c8';g.fillRect(0,0,1080,1920)}

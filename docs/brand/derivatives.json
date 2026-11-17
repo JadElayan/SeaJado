@@ -1,0 +1,128 @@
+[
+ {
+  "file": "media/photo-12-garden-hero.jpg",
+  "sourceAssetId": 12,
+  "source": "assets/product-shoot/2026-11-16/12-codex-clipboard-10b2b57d-8562-453f-b6d6-855588bbc478.png",
+  "cropBox": [
+   210,
+   0,
+   1830,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.0,
+  "bytes": 341181,
+  "sha256": "d51e9766d579474869417f6f1191008a413f9ea982508ec90d6318708683ee8f"
+ },
+ {
+  "file": "media/photo-13-garden-angle.jpg",
+  "sourceAssetId": 13,
+  "source": "assets/product-shoot/2026-11-16/13-codex-clipboard-58bf5bd6-4797-44dd-965e-bd161e4b007d.png",
+  "cropBox": [
+   0,
+   0,
+   1620,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.0,
+  "bytes": 346488,
+  "sha256": "fcab29d9ec72f5863e459fe032757db5a08c851bfdd6d6fe0ba135ab56298359"
+ },
+ {
+  "file": "media/photo-24-window-no04.jpg",
+  "sourceAssetId": 24,
+  "source": "assets/product-shoot/2026-11-16/24-codex-clipboard-56f8b754-4a60-471a-a92d-9c35eea6ddb1.png",
+  "cropBox": [
+   540,
+   0,
+   2160,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.12,
+  "bytes": 274780,
+  "sha256": "eaf4ff3dd7b97957501fc9d9c25edfa253ecf99fa391235b55daab5e515e39e8"
+ },
+ {
+  "file": "media/photo-25-window-no03.jpg",
+  "sourceAssetId": 25,
+  "source": "assets/product-shoot/2026-11-16/25-codex-clipboard-bb905aab-04ed-4ceb-a8e4-edfe50556d13.png",
+  "cropBox": [
+   495,
+   0,
+   2115,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.15,
+  "bytes": 277332,
+  "sha256": "d022b7f15f04f512129a57a315a5aef8758218aa067718021f2b462a6e9ef22b"
+ },
+ {
+  "file": "media/photo-21-window-trio.jpg",
+  "sourceAssetId": 21,
+  "source": "assets/product-shoot/2026-11-16/21-codex-clipboard-6fa80631-3faf-4aa6-ac87-413e7c48238d.png",
+  "cropBox": [
+   370,
+   0,
+   1990,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.12,
+  "bytes": 279559,
+  "sha256": "f3e388edd0c5f73b544492cf640dc7e9907c8c5a12ef86ae65de386bff01c4da"
+ },
+ {
+  "file": "media/photo-20-window-trio-b.jpg",
+  "sourceAssetId": 20,
+  "source": "assets/product-shoot/2026-11-16/20-codex-clipboard-ae71582b-bf32-445f-84ef-d784a672233d.png",
+  "cropBox": [
+   383,
+   0,
+   2003,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.12,
+  "bytes": 299546,
+  "sha256": "85d87748fff5410174c10897e4dacd7fac1c5cbcb29f5b2857e59ae762d0dfb6"
+ },
+ {
+  "file": "media/photo-28-window-trio-close.jpg",
+  "sourceAssetId": 28,
+  "source": "assets/product-shoot/2026-11-16/28-codex-clipboard-212c6b83-ac96-4708-9405-1706980f2a07.png",
+  "cropBox": [
+   452,
+   0,
+   2072,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.12,
+  "bytes": 328870,
+  "sha256": "804a8b1b90c4e8af0b1ed868aeb1c0e93dfbf8438f55709df8a8cd207a12b523"
+ }
+]

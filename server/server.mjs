@@ -19,7 +19,11 @@ await writeFile(path.join(runtimeDir,'worker-session.json'),JSON.stringify({orig
 const briefsDir=path.join(root,'briefs'),mediaDir=process.env.SEAJADO_MEDIA?path.resolve(process.env.SEAJADO_MEDIA):path.join(root,'media');
 const loadBriefs=async()=>{const out=[];try{for(const f of (await readdir(briefsDir)).filter(f=>f.endsWith('.json')).sort())out.push(JSON.parse(await readFile(path.join(briefsDir,f),'utf8')));}catch(e){if(e.code!=='ENOENT')throw e;}return out;};
 const exists=async f=>{try{await stat(f);return true;}catch{return false;}};
-const imageJobs=await new ImageJobs(path.join(runtimeDir,'image-jobs.json'),{briefs:loadBriefs,mediaDir}).init();
+const imageJobs=await new ImageJobs(path.join(runtimeDir,'image-jobs.json'),{briefs:loadBriefs,mediaDir,canGenerate:async()=>{try{return JSON.parse(await readFile(path.join(root,'src/data/branding.json'),'utf8')).generationReady===true;}catch{return false;}}}).init();
+// Concept files are the creation boundary: queue prompts automatically, never retry blocked jobs.
+let syncingConcepts=false;
+async function syncConcepts(){if(syncingConcepts)return;syncingConcepts=true;try{await imageJobs.syncConcepts(workflow.state.campaigns.map(c=>c.id));}catch(e){console.error('Concept image queue: '+String(e.message).slice(0,160));}finally{syncingConcepts=false;}}
+await syncConcepts();setInterval(syncConcepts,10000).unref();
 // Production stages are read from real files, never guessed.
 const briefStatus=async()=>Promise.all((await loadBriefs()).map(async b=>({id:b.id,title:b.title,slides:b.slides.length,bg:await Promise.all(b.slides.map(s=>exists(path.join(mediaDir,b.id+'-bg-'+s.n+'.png')))),finals:await Promise.all(b.slides.map(s=>exists(path.join(mediaDir,b.id+'-'+s.n+'.png')))),mp4:await exists(path.join(mediaDir,b.id+'.mp4')),imported:workflow.state.campaigns.some(c=>c.id===b.id)})));
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};

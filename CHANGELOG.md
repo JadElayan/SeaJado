@@ -1,3 +1,15 @@
+## 2026-11-16 — Reference assets shared in GitHub
+
+All 28 supplied files (23 unique contents) are included at assets/product-shoot/2026-11-16 with their original preserved bytes. See docs/brand/asset-manifest.json and BRAND_GUIDE_V1.md. Six AI-generated gift-impossible-v1 backgrounds are included under media/ as unapproved old-direction creative; human label review remains pending. Do not treat those as approved brand examples or publish them. Four browser previews are included as UI verification artifacts. Private .runtime records and credentials are excluded.
+
+## 2026-11-16 — Brand reference intake complete
+
+28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are included under assets/product-shoot/2026-11-16 in this branch. No images generated, no posts published.
+
+## 2026-11-16 — Stony branding and automatic concept prompts
+
+Stony is Brand director. Added branding policy/guide, per-role branding desk, automatic brief-file image queue reconciliation and a fail-closed generation hold until real owner photos and brand direction are reviewed. New concepts queue within ten seconds while server runs; no model wakeup or posting approval implied. Files: server/image-jobs.mjs, server/server.mjs, src/js/07-office.js, 09-views.js, 09-tools.js, src/data/branding.json, docs/BRANDING.md, WORKER_PROMPT.md, tests/image-jobs.test.mjs, bundled HTML.
+
 ## 2026-11-16 — Verified staff tool handoffs and photo intake
 
 Files: src/js/09-tools.js, 07-office.js, 10-nav.js, src/data/tool-status.json, docs/AGENT_CONNECTIONS.md, docs/WORKER_PROMPT.md, assets/product-shoot/README.md, bundled HTML. Verified Shopify and Metricool reads; three TikTok analytics rows, empty upcoming schedule. Added per-role checked connection panels and shared-worker responsibilities, with email/ads/community explicitly draft-only. No new photo shoot files received or inspected yet.

@@ -1,3 +1,11 @@
+## 2026-11-16 — Reference assets shared in GitHub
+
+All 28 supplied files (23 unique contents) are included at assets/product-shoot/2026-11-16 with their original preserved bytes. See docs/brand/asset-manifest.json and BRAND_GUIDE_V1.md. Six AI-generated gift-impossible-v1 backgrounds are included under media/ as unapproved old-direction creative; human label review remains pending. Do not treat those as approved brand examples or publish them. Four browser previews are included as UI verification artifacts. Private .runtime records and credentials are excluded.
+
+## 2026-11-16 — Brand reference intake complete
+
+28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are included under assets/product-shoot/2026-11-16 in this branch. No images generated, no posts published.
+
 ## 2026-11-16 — Staff tool audit and photo intake
 
 Verified Shopify store read and Metricool @matchastudy56 connection. TikTok metric query returned three rows; upcoming schedule returned none. Sanitized snapshot in src/data/tool-status.json, shown by src/js/09-tools.js on each staff work pane. All nine responsibilities added to the installed daily worker; characters are not independent continuous models. Ads/email/community remain draft-only because no corresponding integration was verified. New product shoot announced but no files received; intake instructions in assets/product-shoot/README.md. See docs/AGENT_CONNECTIONS.md.

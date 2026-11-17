@@ -1,3 +1,7 @@
+## Current owner update — automatic concept prompts
+
+Concept files now automatically queue missing-image prompts within ten seconds while the server is running. Manual buttons are optional fallback, not required. Stony owns branding; src/data/branding.json currently holds generation until owner photos and brand direction are reviewed. The existing daily worker does not wake instantly. Older manual-only wording below is retained as implementation history.
+
 # Asking ChatGPT for campaign images
 
 Open the local app, enter Meiya, open Your desk, and choose In production. Each missing-image card has **Ask ChatGPT to make images**. **Request all missing images** queues eligible unfinished briefs. The source contains three six-image briefs; the current local desk shows two in production because the tea-order ID already has a review campaign. Existing campaign IDs are skipped, so that local batch currently requests twelve backgrounds rather than eighteen. Copy prompts remains available as a manual fallback.

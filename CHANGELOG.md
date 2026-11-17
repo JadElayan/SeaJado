@@ -1,3 +1,7 @@
+## 2026-11-16 — Stony branding and automatic concept prompts
+
+Stony is Brand director. Added branding policy/guide, per-role branding desk, automatic brief-file image queue reconciliation and a fail-closed generation hold until real owner photos and brand direction are reviewed. New concepts queue within ten seconds while server runs; no model wakeup or posting approval implied. Files: server/image-jobs.mjs, server/server.mjs, src/js/07-office.js, 09-views.js, 09-tools.js, src/data/branding.json, docs/BRANDING.md, WORKER_PROMPT.md, tests/image-jobs.test.mjs, bundled HTML.
+
 ## 2026-11-16 — Verified staff tool handoffs and photo intake
 
 Files: src/js/09-tools.js, 07-office.js, 10-nav.js, src/data/tool-status.json, docs/AGENT_CONNECTIONS.md, docs/WORKER_PROMPT.md, assets/product-shoot/README.md, bundled HTML. Verified Shopify and Metricool reads; three TikTok analytics rows, empty upcoming schedule. Added per-role checked connection panels and shared-worker responsibilities, with email/ads/community explicitly draft-only. No new photo shoot files received or inspected yet.

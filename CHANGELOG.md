@@ -1,6 +1,10 @@
+## 2026-11-16 — Reference assets shared in GitHub
+
+All 28 supplied files (23 unique contents) are included at assets/product-shoot/2026-11-16 with their original preserved bytes. See docs/brand/asset-manifest.json and BRAND_GUIDE_V1.md. Six AI-generated gift-impossible-v1 backgrounds are included under media/ as unapproved old-direction creative; human label review remains pending. Do not treat those as approved brand examples or publish them. Four browser previews are included as UI verification artifacts. Private .runtime records and credentials are excluded.
+
 ## 2026-11-16 — Brand reference intake complete
 
-28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are local under assets/product-shoot/2026-11-16; they are not automatically uploaded to GitHub by this text handoff. No images generated, no posts published.
+28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are included under assets/product-shoot/2026-11-16 in this branch. No images generated, no posts published.
 
 ## 2026-11-16 — Stony branding and automatic concept prompts
 

@@ -68,9 +68,15 @@
    "n": 2,
    "photo": "photo-13-garden-angle.jpg",
    "asset": 13,
-   "k": "Meiya Candle Studio",
-   "t": "Asian Plum & Green Tea",
-   "pos": "top"
+   "k": "No. 04 · the label",
+   "t": "A lantern, drawn like an old print.",
+   "pos": "top",
+   "layout": "detail",
+   "focus": [
+    0.42,
+    0.55
+   ],
+   "zoom": 1.7
   },
   {
    "n": 3,
@@ -89,5 +95,9 @@
    "pos": "top",
    "cta": true
   }
+ ],
+ "hookVariants": [
+  "Plum and green tea, in morning mist.",
+  "A spring garden you can light."
  ]
 }

@@ -141,3 +141,5 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 .pipe td.done{background:#d9efdc;color:#2c6b3c}.pipe td.active{background:#fbe7b0;color:#7a5a10}.pipe td.blocked{background:#f7d0cb;color:#8c2d1f}.pipe td.unknown{background:#ececec;color:#777}
 .nowCard .badge{display:inline-block;margin-bottom:4px}
 #transferLines .flowPath{pointer-events:none}#transferLines .deskMark{pointer-events:none}
+.pipe td.later{background:#e7e9f3;color:#4b5270}
+.intake input,.intake select{display:block;margin:6px 0;max-width:100%}.intake input[type=text],.intake input:not([type]){width:100%}

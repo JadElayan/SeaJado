@@ -106,13 +106,17 @@ const BRAND_SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif';
 const brandFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('Cormorant Garamond','url('+base+'CormorantGaramond.woff2)',{weight:'300 700'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
 /* A real product photograph with quiet editorial text: small spaced label, a thin rule, one serif line. Text stays inside TikTok's safe area. */
 function renderPhotoSlide(g,s,img){
+  if(img&&s.layout==='detail'){ /* close-up of the label; words stay at the top, away from the label's own print */
+    const z=Math.min(3,Math.max(1.2,s.zoom||1.8)),[fx,fy]=s.focus||[.5,.62],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+    const x=Math.min(0,Math.max(1080-w,540-fx*w)),y=Math.min(0,Math.max(1920-h,1150-fy*h));g.drawImage(img,x,y,w,h);
+    const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'rgba(8,10,9,.66)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,900);img=null;s={...s,_drawn:true}}
   if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
     const gr=g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(8,10,9,.62)');gr.addColorStop(.55,'rgba(8,10,9,.34)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1000);
     if(s.cta){const b=g.createLinearGradient(0,1920,0,1250);b.addColorStop(0,'rgba(8,10,9,.5)');b.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=b;g.fillRect(0,1250,1080,670)}}
-  else{g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);spaced(g,0)}
-  const ink=img?'#fff':'#111';g.textAlign='left';g.fillStyle=ink;if(img){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18}
+  else if(!s._drawn){g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);spaced(g,0)}
+  const lit=img||s._drawn,ink=lit?'#fff':'#111';g.textAlign='left';g.fillStyle=ink;if(lit){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18}
   let y=268;
-  if(s.k){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);g.globalAlpha=.92;g.fillText(String(s.k).toUpperCase(),96,y);spaced(g,0);g.globalAlpha=1;y+=34;g.shadowBlur=0;g.fillRect(98,y,72,2);if(img)g.shadowBlur=18;y+=26}
+  if(s.k){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);g.globalAlpha=.92;g.fillText(String(s.k).toUpperCase(),96,y);spaced(g,0);g.globalAlpha=1;y+=34;g.shadowBlur=0;g.fillRect(98,y,72,2);if(lit)g.shadowBlur=18;y+=26}
   const len=String(s.t||'').length,size=len>52?70:len>30?86:104;g.font='500 '+size+'px '+BRAND_SERIF;
   /* balanced lines: no single orphan word on the last line */
   let lines=wrapLines(g,s.t||'',870);for(let w=820;w>=520&&lines.length>1&&lines[lines.length-1].trim().split(/\s+/).length<2;w-=50){const t=wrapLines(g,s.t||'',w);if(t.length===lines.length)lines=t}

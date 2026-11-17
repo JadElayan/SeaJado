@@ -4,11 +4,12 @@
    Through the local server the inputs are the real files and records. Opened as a plain file the state is computed from the bundled
    briefs only, and says so. */
 let agency=null,agencyOnline=false,agencyIn=null;
+const bioDone=()=>{try{return JSON.parse(localStorage.getItem('meiya-bio-v1'))||[]}catch{return[]}};
 function trackedKeys(){try{return loadPosts().flatMap(p=>[p.url,p.show,p.id].filter(Boolean))}catch{return[]}}
 async function agencyRefresh(){let inputs=null;
   if(/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/agency',{cache:'no-store'});if(r.ok){const d=await r.json();inputs=d.inputs;agencyOnline=true}}catch{}}
-  if(!inputs){agencyOnline=false;const D=window.MEIYA_DATA||{};inputs={briefs:window.MEIYA_BRIEFS||[],files:null,campaigns:[],imageJobs:[],branding:D.branding,tools:D.tools,products:D.products,decisions:D.decisions}}
-  agencyIn=inputs;agency=agencyState({...inputs,tracked:trackedKeys()});flowRenderKey='';renderFlow();return agency}
+  if(!inputs){agencyOnline=false;const D=window.MEIYA_DATA||{};inputs={briefs:expandBriefs(window.MEIYA_BRIEFS||[]),files:null,campaigns:[],imageJobs:[],branding:D.branding,tools:D.tools,products:D.products,decisions:D.decisions}}
+  agencyIn=inputs;agency=agencyState({...inputs,tracked:trackedKeys(),bioSet:bioDone()});flowRenderKey='';renderFlow();return agency}
 window.agencyRefresh=agencyRefresh;
 
 /* lines: one per handoff in the pipeline, coloured by what is actually there */
@@ -35,8 +36,8 @@ function todayView(){const root=mk('div','today');
     root.append(mk('h2',null,a.summary.headline),mk('p','small',agencyOnline?'Read from your project files and saved records just now. Nothing here is guessed.':'Preview mode: this page was opened as a file, so it cannot see which slides exist or what is on your desk. Start the app with the launcher for the real state.'));
     /* pipeline board: every post across the eight desks */
     const tbl=mk('table','pipe'),hr=mk('tr');hr.append(mk('th',null,'Post'));a.stages.forEach(s=>hr.append(mk('th',null,AGENCY_NAMES[s.agent])));tbl.append(hr);
-    a.posts.forEach(p=>{const tr=mk('tr'),name=mk('td','pname',p.title);tr.append(name);p.stages.forEach(s=>{const td=mk('td','st '+s.state,s.state==='done'?'✓':s.state==='active'?'●':s.state==='blocked'?'×':s.state==='unknown'?'?':'');td.title=s.label+': '+(s.text||s.state);tr.append(td)});tbl.append(tr)});
-    const wrap=mk('div','pipeWrap');wrap.append(tbl);root.append(mk('h3',null,'Every post, desk by desk'),wrap,mk('p','small','✓ done · ● at this desk now · × blocked · ? open the local server to know. Hover a cell for the reason.'));
+    a.posts.forEach(p=>{const tr=mk('tr'),name=mk('td','pname',p.title);tr.append(name);p.stages.forEach(s=>{const td=mk('td','st '+s.state,s.state==='done'?'✓':s.state==='active'?'●':s.state==='blocked'?'×':s.state==='unknown'?'?':s.state==='later'?'⏸':'');td.title=s.label+': '+(s.text||s.state);tr.append(td)});tbl.append(tr)});
+    const wrap=mk('div','pipeWrap');wrap.append(tbl);root.append(mk('h3',null,'Every post, desk by desk'),wrap,mk('p','small','✓ done · ● at this desk now · × blocked · ⏸ waits its turn (hook test) · ? open the local server to know. Hover a cell for the reason.'));
     /* you */
     const yb=mk('section','card');yb.append(mk('h3',null,'Needs you ('+a.you.length+')'));if(!a.you.length)yb.append(mk('p','small','Nothing. You are not the bottleneck right now.'));
     a.you.forEach(t=>{const row=mk('div','task'),st=mk('span','small');row.append(mk('p',null,(t.title?'“'+t.title+'”: ':'')+t.text));if(t.blocks)row.append(mk('p','small','Holds up: '+t.blocks+' Answer it in a message to Claude or ChatGPT, or in inbox/.'));
@@ -44,6 +45,7 @@ function todayView(){const root=mk('div','today');
         if(t.action.type==='submit'){const s=SHOWS.find(x=>x.id===t.action.id);if(s)await submitForReview(s,st)}
         else if(t.action.type==='review'){openDeskTab('Desk')}
         else if(t.action.type==='log-verified'){st.textContent=logVerifiedPosts()}
+        else if(t.action.type==='bio'){copyText(t.action.link,st,'Copied. Paste it into TikTok → Edit profile → Website.');try{localStorage.setItem('meiya-bio-v1',JSON.stringify([...bioDone(),t.action.id]))}catch{}}
         await agencyRefresh();draw()};row.append(b)}row.append(st);yb.append(row)});root.append(yb);
     /* worker */
     const wb=mk('section','card'),ws=mk('span','small');wb.append(mk('h3',null,'ChatGPT worker · next run ('+a.worker.length+')'),mk('p','small','The worker runs daily at 6 p.m. Pacific when your computer, the ChatGPT app and this server are on. To run it now, copy this message into ChatGPT.'));
@@ -73,8 +75,22 @@ agentConnectionView=function(person){const box=mk('section','card nowCard'),k=pe
     const [sym,col,word]=STATUS_MARK[a.status]||STATUS_MARK.clear,badge=mk('span','badge',word.toUpperCase());badge.style.background=col;badge.style.color='#fff';box.append(badge,mk('p',null,a.now),mk('p','small','Next: '+a.next));
     const io=mk('ul','small');a.inbox.forEach(h=>io.append(mk('li',null,'From '+AGENCY_NAMES[h.from]+': '+h.label)));a.outbox.forEach(h=>io.append(mk('li',null,'To '+AGENCY_NAMES[h.to]+': '+h.label)));if(io.children.length)box.append(io);
     if(!agencyOnline)box.append(mk('p','small','Preview mode: start the local server for the real state.'))};
-  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));return wrap};
+  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());return wrap};
 
+/* ---- Stony: drop new product photos in; originals are kept, a 9:16 crop is made here, both go into the manifest ---- */
+function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('h3',null,'Add product photos'),mk('p','small','Pick photos from your computer. Each original is kept unchanged; a 9:16 crop is made for slides and both are recorded for Stony to review. Duplicates are refused.'));
+  if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to add photos.'));return box}
+  const inp=mk('input');inp.type='file';inp.accept='image/jpeg,image/png';inp.multiple=true;inp.setAttribute('aria-label','Product photos');
+  const scent=mk('select');scent.setAttribute('aria-label','Which candle');[['','Which candle? (optional)'],['01','No.01 Yuzu & Sweet Orange'],['02','No.02 Jasmine & White Tea'],['03','No.03 Mandarin & Osmanthus'],['04','No.04 Asian Plum & Green Tea'],['group','Several candles']].forEach(([v,l])=>scent.append(new Option(l,v)));
+  const note=mk('input');note.placeholder='Short description, e.g. “No.03 label close-up, window light”';note.setAttribute('aria-label','Photo description');
+  const go=mk('button','prim','Add photos'),st=mk('p','small');st.setAttribute('aria-live','polite');
+  go.onclick=async()=>{const files=[...inp.files];if(!files.length){st.textContent='Choose one or more photos first.';return}go.disabled=true;let ok=0;const errs=[];
+    for(const [i,f] of files.entries()){st.textContent='Adding '+(i+1)+' of '+files.length+'…';try{const original=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+      const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error('cannot read '+f.name));im.src=original});
+      const W=img.naturalWidth,H=img.naturalHeight,cw=Math.min(W,H*9/16),ch=cw*16/9,cx=(W-cw)/2,cy=(H-ch)/2,cv=document.createElement('canvas');cv.width=1080;cv.height=1920;cv.getContext('2d').drawImage(img,cx,cy,cw,ch,0,0,1080,1920);
+      const r=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({original:original.replace('data:image/jpg','data:image/jpeg'),crop:cv.toDataURL('image/jpeg',.9),scent:scent.value||null,note:(note.value||f.name.replace(/\.[a-z]+$/i,'')),cropBox:[Math.round(cx),Math.round(cy),Math.round(cx+cw),Math.round(cy+ch)]})}),d=await r.json();if(!r.ok)throw Error(d.error);ok++}catch(e){errs.push(f.name+': '+e.message)}}
+    st.textContent='Added '+ok+' of '+files.length+'.'+(errs.length?' '+errs.join(' '):'')+(ok?' Stony reviews them on the next worker run.':'');go.disabled=false;inp.value='';agencyRefresh()};
+  box.append(inp,scent,note,go,st);return box}
 /* ---- Marcus: sales by post, from the worker's weekly Shopify read ---- */
 async function salesCard(){const box=mk('section','card salesCard');box.append(mk('h3',null,'Sales by post (Shopify)'));
   if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to see sales. Opened as a file, it cannot read the private sales record.'));return box}

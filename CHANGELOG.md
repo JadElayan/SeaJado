@@ -46,6 +46,17 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Refinements: tracker, hook tests, photo intake, weekly loop — 2026-11-17 (branch `claude/agency-flow`, Claude)
+- **Tracker saved on your computer** (`.runtime/tracker.json` via `/api/tracker`), with a copy in the browser for speed and a one-time move of older browser rows. Customer-shaped fields are refused.
+- **Hook tests:** `hookVariants` in a brief become separate posts with their own tagged links. Each waits until the original has been live 3 days. The weekly report compares them at 1,000+ views each.
+- **Close-up layout** (`layout: detail`) for label shots. The No. 04 post uses one, with two hook variants.
+- **Photo intake** on Stony's desk: the original is kept unchanged, a 9:16 crop is made in the browser, and both are added to the manifest for review. Duplicates are refused. The engine asks the worker to review new photos, then asks Claude for a brief once 3 reviewed photos of one scent exist.
+- **Weekly report** (`tools/weekly-report.mjs`): totals per post, hook tests, pipeline, open decisions, pushed on `chatgpt/reports`, so a scheduled Claude session can plan from real results.
+- **Augustine:** daily worker job to put thank-you drafts in Gmail; only the count is recorded (`worker-job emails`). **Sam:** a bio-link task with the tagged link after each post goes live. **Marcus:** a checkout-survey suggestion added to your decisions.
+- Bilal's desk shows live briefs with Stony's check; old drafts are labelled as archive.
+- Tests: 54 backend and 67 browser checks pass. Photo intake, tracker, sales and the report were tested against temporary copies; no real records were touched.
+
+
 ## The agency engine — 2026-11-17 (branch `claude/agency-flow`, Claude)
 - **One engine (`src/js/09-agency.js`)** computes, from real files and records, every post's stage across eight desks (Liam → Kian → Bilal → Stony → James → you → Sam → Marcus), each desk's work, the eight handoffs, and the job lists for you, the ChatGPT worker and Claude. The same code runs in the browser and the server (`GET /api/agency`, `node tools/worker-job.mjs tasks`).
 - **Stony's gate (`brandLint`)** blocks slop and unverified claims: real photographs only, 3–4 frames, no repeated or near-identical shots, short hook, no filler phrases, fragrance notes must match the live catalog, no price, offer, donation, health, review or popularity claim, caption, hashtags and website required, test idea and measurement plan required.

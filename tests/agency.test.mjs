@@ -1,8 +1,8 @@
 // Unit tests for the agency engine (src/js/09-agency.js): the brand/quality gate and the "who does what next" state.
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync,readdirSync} from 'node:fs';
-const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt,attributeSales}=require('../src/js/09-agency.js');
+const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt,attributeSales,expandBriefs}=require('../src/js/09-agency.js');
 const j=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url)));
-const products=j('src/data/products.json'),briefs=readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f));
+const products=j('src/data/products.json'),briefs=expandBriefs(readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f)));
 const good=()=>structuredClone(briefs.find(b=>b.id==='plum-green-tea-garden-v1'));
 test('every live brief passes the brand and quality gate',()=>{assert.ok(briefs.length>=2);for(const b of briefs){const l=brandLint(b,products);assert.ok(l.pass,b.id+': '+l.issues.join(' | '));}});
 test('the gate catches slop, unverified claims and weak posts',()=>{
@@ -29,8 +29,8 @@ test('campaign states move the post through you, Sam and Marcus; the worker gets
  a=run('rework',{feedback:'darker crop'});const p=a.posts.find(p=>p.id==='plum-green-tea-garden-v1');assert.equal(p.current,'slides');assert.ok(a.claude.some(t=>/darker crop/.test(t.text)));});
 test('standing duties: stale catalog, untracked verified posts, open decisions, thin pipeline',()=>{const i=base();i.products={...products,checkedOn:'2026-10-01'};i.tools={posts:[{url:'https://www.tiktok.com/@m/video/9',views:1}]};i.decisions={decisions:[{id:'d',question:'Q?',status:'open'}]};
  const a=agencyState(i);assert.ok(a.worker.some(t=>t.id==='liam:recheck'));assert.ok(a.you.some(t=>t.id==='marcus:log'));assert.ok(a.you.some(t=>t.id==='decision:d'));assert.ok(a.claude.some(t=>t.id==='bilal:next'));
- assert.equal(a.agents.augustine.status,'not-connected');});
-test('without file information the engine says it does not know instead of guessing',()=>{const i=base();i.files=null;const a=agencyState(i);assert.equal(a.filesKnown,false);for(const p of a.posts)assert.notEqual(p.stages.find(s=>s.key==='slides').state,'done');assert.ok(a.posts.every(p=>p.stages.find(s=>s.key==='slides').state==='unknown'));});
+ assert.equal(a.agents.kaylee.status,'not-connected');assert.ok(a.worker.some(t=>t.id==='augustine:thanks'),'thank-you drafting is a worker job');});
+test('without file information the engine says it does not know instead of guessing',()=>{const i=base();i.files=null;const a=agencyState(i);assert.equal(a.filesKnown,false);for(const p of a.posts)assert.notEqual(p.stages.find(s=>s.key==='slides').state,'done');assert.ok(a.posts.every(p=>['unknown','later'].includes(p.stages.find(s=>s.key==='slides').state)));assert.ok(a.posts.filter(p=>!/-h[bcd]$/.test(p.id)).every(p=>p.stages.find(s=>s.key==='slides').state==='unknown'));});
 test('confirmed offers pass; the same offers fail when not confirmed',()=>{
  const b=good();b.caption='No. 04, Asian Plum & Green Tea. Free shipping on orders over $40, or all four scents for $80. 10% of profits are donated. meiyacandlestudio.com #MeiyaCandleStudio #candletok #greentea';
  assert.ok(brandLint(b,products).pass,brandLint(b,products).issues.join(' | '));
@@ -40,3 +40,10 @@ test('sales attribution keeps exact and estimated orders apart and splits overla
  assert.equal(r.posts.a.exact.orders,1);assert.equal(r.posts.b.exact.orders,null,'unknown stays null');
  assert.equal(r.posts.a.estimate.orders,2.5);assert.equal(r.posts.b.estimate.orders,0.5);assert.equal(r.unattributed.orders,1,'orders outside any post window are not credited');});
 test('the worker gets a weekly Shopify sales job, and it disappears after a fresh import',()=>{const i=base();assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:sales'));i.sales={checkedOn:'2026-11-16'};assert.ok(!agencyState(i).worker.some(t=>t.id==='marcus:sales'));i.sales={checkedOn:'2026-11-01'};assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:sales'));});
+test('after a post goes live you get one bio-link task; it clears once done',()=>{const i=base();i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'published',url:'https://www.tiktok.com/@m/video/1',publishedAt:'2026-11-16T02:00:00Z',account:'@matchastudy56'}];
+ let a=agencyState(i);const t=a.you.find(t=>t.id==='sam:bio');assert.ok(t);assert.match(t.action.link,/utm_campaign=plum-green-tea-garden-v1/);i.bioSet=['plum-green-tea-garden-v1'];assert.ok(!agencyState(i).you.some(t=>t.id==='sam:bio'));});
+test('hook variants wait until the original has been live 3 days, then become normal work',()=>{const i=base();const a0=agencyState(i),v=a0.posts.find(p=>p.id==='plum-green-tea-garden-v1-hb');assert.ok(v);assert.equal(v.state,'later');assert.ok(!a0.tasks.some(t=>t.post===v.id));
+ i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'published',publishedAt:'2026-11-10T02:00:00Z'}];const a1=agencyState(i);assert.equal(a1.posts.find(p=>p.id==='plum-green-tea-garden-v1-hb').state,'active');});
+test('new photos go to Stony; three reviewed unused shots of one scent become a job for Claude',()=>{const i=base();i.assets=[{id:90,needsReview:true}];assert.ok(agencyState(i).worker.some(t=>t.id==='stony:photos'));
+ i.assets=[91,92,93].map(id=>({id,scent:'02',crop:'media/x.jpg',needsReview:false}));assert.ok(agencyState(i).claude.some(t=>t.id==='claude:photos-02'));});
+test('weekly report is requested after a sales read newer than the last report',()=>{const i=base();i.sales={checkedOn:'2026-11-16'};i.lastReport='2026-11-10';assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:report'));i.lastReport='2026-11-16';assert.ok(!agencyState(i).worker.some(t=>t.id==='marcus:report'));});

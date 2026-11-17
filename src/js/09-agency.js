@@ -35,6 +35,12 @@ const AGENCY_CLAIMS=[
 
 /* Phrases that read as filler. A post that leans on them says nothing specific about this candle. */
 const AGENCY_SLOP=/elevate your|cozy vibes|vibes\b|perfect for (any|every)|indulge|transform your|self[- ]care|treat yourself|must[- ]have|game[- ]?changer|level up|obsessed|you need this|trust me|luxur(y|ious)|unforgettable|experience the|sanctuary|ambiance|aesthetic af|run don.?t walk|link in bio/i;
+/* Hook tests: a brief may carry hookVariants (other slide-1 lines). Each becomes its own post with its own id and tagged link,
+   identical except slide 1, so Marcus can compare like with like. A variant waits until the original has been live 3 days. */
+const HOOK_LETTERS='BCD';
+function expandBriefs(list){const out=[];for(const b of list||[]){out.push(b);(b.hookVariants||[]).slice(0,3).forEach((h,k)=>{const v=JSON.parse(JSON.stringify(b));delete v.hookVariants;
+  v.id=b.id+'-h'+HOOK_LETTERS[k].toLowerCase();v.variantOf=b.id;v.hookLetter=HOOK_LETTERS[k];v.title=b.title+' · hook '+HOOK_LETTERS[k];v.day=(b.day||0)+3*(k+1);v.slides[0].t=h;
+  v.hypothesis='Hook test: same post as '+b.id+' except slide 1 (“'+h+'”). '+(b.hypothesis||'');out.push(v)})}return out}
 /* Stony's checklist. Automatic rules taken from docs/brand/BRAND_GUIDE_V1.md. Passing it is not a human sign-off. */
 function brandLint(brief,products,decisions){
   const issues=[],notes=[],slides=Array.isArray(brief.slides)?brief.slides:[],prods=(products&&products.products)||[];
@@ -78,6 +84,8 @@ function brandLint(brief,products,decisions){
   if(!(brief.products||[]).length)issues.push('The brief does not say which candle it shows.');
   if(brief.aiDisclosure!==false)issues.push('Photo briefs must be marked as not AI-generated (aiDisclosure: false).');
   if(!brief.facts||!brief.facts.checkedOn)issues.push('Liam has not recorded when the product facts were checked.');
+  (brief.hookVariants||[]).forEach((h,k)=>{const w=String(h).trim().split(/\s+/).filter(Boolean).length;if(w>10)issues.push('Hook '+HOOK_LETTERS[k]+' has '+w+' words (10 or fewer).');if(AGENCY_SLOP.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' uses filler.');if(String(h).trim().toLowerCase()===hook.toLowerCase())issues.push('Hook '+HOOK_LETTERS[k]+' is the same as slide 1.');for(const [re,what] of AGENCY_CLAIMS)if(re.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' mentions '+what+'.')});
+  slides.forEach(s=>{if(s.layout&&!['full','detail'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
   if(!issues.length)notes.push('Real photographs only, '+slides.length+' frames, no unverified claims.');
   return{pass:!issues.length,issues,notes}}
 
@@ -109,7 +117,9 @@ function agencyState(input){
     st.push((b.research||[]).length?stageOf('research','done',b.research.length+' cited sources.'):stageOf('research','active','Needs at least one cited source.','claude'));
     st.push(b.caption&&(b.slides||[]).length?stageOf('brief','done',b.slides.length+' frames and a caption.'):stageOf('brief','active','Write the frames and caption.','claude'));
     st.push(lint.pass?stageOf('brand','done','Passes Stony’s checklist. Your approval is still the human check.'):stageOf('brand','blocked',lint.issues[0],'claude'));
-    if(c&&c.status!=='rework')st.push(stageOf('slides','done','Slides sent to your desk.'));
+    const parent=b.variantOf?campaigns.find(x=>x.id===b.variantOf):null,parentLive=parent&&parent.status==='published'&&parent.publishedAt&&(now-new Date(parent.publishedAt))>=3*864e5;
+    if(b.variantOf&&!c&&!parentLive)st.push(stageOf('slides','later','Hook '+b.hookLetter+' waits until the original has been published for 3 days, so only one thing changes at a time.'));
+    else if(c&&c.status!=='rework')st.push(stageOf('slides','done','Slides sent to your desk.'));
     else if(c&&c.status==='rework')st.push(stageOf('slides','active','You asked for changes: “'+String(c.feedback||'').slice(0,140)+'”. Edit the brief, then send a new revision.','claude'));
     else if(!files)st.push(stageOf('slides','unknown','Open the app through the local server to see which files exist.'));
     else if(!f)st.push(stageOf('slides','unknown','The server does not list this brief yet.'));
@@ -134,7 +144,7 @@ function agencyState(input){
 
   /* ---- tasks: one per post at its current stage, plus standing duties ---- */
   const add=t=>tasks.push(t);
-  for(const p of posts){const s=p.stages.find(x=>x.key===p.current);if(!s||s.state==='unknown')continue;
+  for(const p of posts){const s=p.stages.find(x=>x.key===p.current);if(!s||s.state==='unknown'||s.state==='later')continue;
     const t={id:p.id+':'+s.key,agent:s.agent,by:s.by||'worker',post:p.id,title:p.title,stage:s.key,state:s.state,text:s.text};
     if(s.key==='slides'&&s.by==='you')t.action={type:'submit',id:p.id,label:'Build slides and send to my review'};
     if(s.key==='approval')t.action={type:'review',id:p.id,label:'Open and review'};
@@ -145,9 +155,25 @@ function agencyState(input){
   if(catalogAge===null||catalogAge>14)add({id:'liam:recheck',agent:'liam',by:'worker',state:'active',text:catalogAge===null?'No verified catalog is saved. Read the live Shopify products and update src/data/products.json.':'The catalog was last checked '+catalogAge+' days ago. Recheck Shopify and update src/data/products.json.'});
   const sales=input.sales||null,salesAge=sales&&sales.checkedOn?days(sales.checkedOn):null;
   if(salesAge===null||salesAge>=7)add({id:'marcus:sales',agent:'marcus',by:'worker',stage:'results',state:'active',text:(salesAge===null?'No Shopify sales have been read yet.':'Shopify sales were last read '+salesAge+' days ago.')+' Read the last 14 days from Shopify (totals only, no customer details): sessions, orders and revenue grouped by utm_campaign, plus TikTok-referred sessions, orders and revenue per day. Also read each post\'s views, likes, comments, shares and saves from Metricool. Save it as JSON and run: node tools/worker-job.mjs sales <file>. Format: docs/AGENCY.md (Sales by post). Unknown numbers stay null.',command:'node tools/worker-job.mjs sales <file.json>'});
+  /* new photos: Stony reviews them, then Claude writes posts for scents that now have enough unused shots */
+  const assets=input.assets||[],fresh=assets.filter(x=>x.needsReview);
+  if(fresh.length)add({id:'stony:photos',agent:'stony',by:'worker',stage:'brand',state:'active',text:fresh.length+' new '+(fresh.length===1?'photo needs':'photos need')+' Stony’s review (assets '+fresh.map(x=>x.id).join(', ')+'). Look at each one: confirm which candle it shows and that the label is sharp and correct, write a one-line description in docs/brand/asset-manifest.json, set needsReview to false (or note why it should not be used), and commit the photos.'});
+  const used=new Set(briefs.flatMap(b=>(b.slides||[]).map(s=>s.asset)));
+  for(const no of ['01','02','03','04']){const free=assets.filter(x=>!x.needsReview&&x.scent===no&&x.crop&&!used.has(x.id)&&!x.exactDuplicateOf);
+    if(free.length>=3){const name=((products.products||[]).find(p=>p.no===no)||{}).name||('No.'+no);add({id:'claude:photos-'+no,agent:'bilal',by:'claude',state:'active',text:free.length+' reviewed, unused photos of No.'+no+' '+name+' are ready (assets '+free.map(x=>x.id).join(', ')+'). Write a 3-4 frame photo brief for them.'})}}
+  /* the bio link: TikTok captions cannot link, so the newest live post's tagged link goes in the bio (turns estimates into exact sales) */
+  const live=campaigns.filter(c=>['scheduled','published'].includes(c.status)).sort((a,b)=>String(b.publishedAt||b.claimedAt||'').localeCompare(String(a.publishedAt||a.claimedAt||'')))[0];
+  if(live&&!(input.bioSet||[]).includes(live.id)){const link='https://meiyacandlestudio.com/?utm_source=tiktok&utm_medium=organic&utm_campaign='+live.id+'&utm_content='+String(live.account||'@matchastudy56').replace('@','');
+    add({id:'sam:bio',agent:'sam',by:'you',post:live.id,title:live.title,state:'active',text:'Put this post’s tagged link in your TikTok bio (Edit profile → Website), so sales from it are counted exactly: '+link,action:{type:'bio',id:live.id,link,label:'Copy link and mark as done'}})}
+  /* Augustine: thank-you drafts for new orders, written into Gmail Drafts by the worker. Only a count is recorded here. */
+  const em=input.emails||null,emAge=em&&em.date?days(em.date):null;
+  if(emAge===null||emAge>=1)add({id:'augustine:thanks',agent:'augustine',by:'worker',state:'active',text:'Read new Shopify orders '+(em&&em.date?'since '+em.date:'from the last 7 days')+'. For each order, create a Gmail draft (never send) from docs/email-drafts.md “Augustine 1”, with the customer’s first name and scent filled in. Then record only the count: node tools/worker-job.mjs emails <count>. Customer details stay in Shopify and Gmail.',command:'node tools/worker-job.mjs emails <count>'});
+  /* weekly report: the bridge to Claude, which cannot see this computer */
+  const rep=input.lastReport||null,repAge=rep?days(rep):null;
+  if(sales&&(repAge===null||repAge>=7||(sales.checkedOn&&rep<sales.checkedOn)))add({id:'marcus:report',agent:'marcus',by:'worker',stage:'results',state:'active',text:'Write the weekly report for Claude: node tools/weekly-report.mjs, then commit reports/ on branch chatgpt/reports and push it.',command:'node tools/weekly-report.mjs'});
   const verified=(tools.posts||[]);
   if(tracked){const missing=verified.filter(v=>!tracked.includes(v.url)).length;if(missing)add({id:'marcus:log',agent:'marcus',by:'you',state:'active',text:missing+' verified TikTok '+(missing===1?'post is':'posts are')+' not in the tracker yet.',action:{type:'log-verified',label:'Add them to the tracker'}})}
-  const inFlight=posts.filter(p=>p.campaignStatus!=='published').length;
+  const inFlight=posts.filter(p=>p.campaignStatus!=='published'&&p.state!=='later').length;
   if(inFlight<3)add({id:'bilal:next',agent:'bilal',by:'claude',state:'active',text:'Only '+inFlight+' unpublished '+(inFlight===1?'post is':'posts are')+' in the pipeline. Write the next brief from Marcus’s results and Stony’s photo list.'});
   for(const d of decisions)add({id:'decision:'+d.id,agent:'owner',by:'you',state:'active',text:d.question,blocks:d.blocks,askedBy:d.askedBy});
 
@@ -158,7 +184,7 @@ function agencyState(input){
     if(stage==='results'){if(verified.length)passed=verified.map(v=>v.url);if(sales)passed.push('sales:'+sales.checkedOn)}
     for(const p of posts){const i=idx(stage),s=p.stages[i],nxt=p.stages.find(x=>x.agent===to&&idx(x.key)>i);
       if(!s)continue;
-      if(s.state==='done'){passed.push(p.id);if(nxt&&p.current===nxt.key){(nxt.state==='blocked'?blocked:waiting).push(p.id)}}}
+      if(s.state==='done'){passed.push(p.id);if(nxt&&p.current===nxt.key&&nxt.state!=='later'){(nxt.state==='blocked'?blocked:waiting).push(p.id)}}}
     const state=blocked.length?'blocked':waiting.length?'pending':passed.length?'done':'idle';
     const label=what+': '+(state==='idle'?'nothing handed over yet':passed.length+' handed over'+(waiting.length?', '+waiting.length+' waiting on '+AGENCY_NAMES[to]:'')+(blocked.length?', '+blocked.length+' blocked at '+AGENCY_NAMES[to]:''));
     return{from,to,stage,what,state,passed:passed.length,waiting:waiting.length,blocked:blocked.length,label}});
@@ -168,19 +194,20 @@ function agencyState(input){
   for(const key of Object.keys(AGENCY_NAMES)){const mine=tasks.filter(t=>t.agent===key),blocked=mine.filter(t=>t.state==='blocked'),active=mine.filter(t=>t.state==='active');
     const inbox=handoffs.filter(h=>h.to===key),outbox=handoffs.filter(h=>h.from===key);
     let status=blocked.length?'blocked':active.length?(active.some(t=>t.by==='you')?'needs-you':'working'):'clear',now,next;
-    if(key==='augustine'||key==='kaylee'){status='not-connected';now=key==='augustine'?'Drafts only. No email tool is connected, so nothing can be sent.':'Drafts only. No outreach or comment tool is connected, so nothing can be sent.';next='Connect a tool in ChatGPT, or keep using the drafts by hand.'}
+    if(key==='augustine'&&!mine.length){status='clear';now=em?'Drafted '+em.drafted+' thank-you '+(em.drafted===1?'email':'emails')+' in your Gmail on '+em.date+'. You send them.':'Ready to draft thank-you emails in your Gmail. Nothing is sent without you.';next='Checks new orders on each worker run.'}
+    else if(key==='kaylee'){status='not-connected';now='Creator notes are drafts (docs/email-drafts.md). Name a few creators to Claude or ChatGPT and they will be drafted in your Gmail for you to send.';next='No outreach is sent automatically.'}
     else if(mine.length){const t=blocked[0]||active[0];now=(t.title?'“'+t.title+'”: ':'')+t.text;next=mine.length>1?(mine.length-1)+' more in the queue.':'Nothing else queued.'}
     else{const done=posts.filter(p=>p.stages.some(s=>s.agent===key&&s.state==='done')).length;now=done?'Nothing waiting. '+done+' '+(done===1?'post has':'posts have')+' passed this desk.':'Nothing waiting.';next=key==='stony'&&branding.generationReady!==true?'AI picture generation stays on hold; real photographs do not need it.':'Waits for the next handoff.'}
     agents[key]={key,name:AGENCY_NAMES[key],status,now,next,tasks:mine,inbox,outbox}}
 
   /* ---- what the ChatGPT worker should do on its next run, in order ---- */
-  const order={publish:0,results:1,facts:2,slides:3};
+  const order={publish:0,results:1,facts:2,slides:3,brand:4};
   const worker=tasks.filter(t=>t.by==='worker').sort((a,b)=>(order[a.stage]??9)-(order[b.stage]??9));
   const you=tasks.filter(t=>t.by==='you'),claude=tasks.filter(t=>t.by==='claude');
   const summary={waitingOnYou:you.length,worker:worker.length,claude:claude.length,blocked:tasks.filter(t=>t.state==='blocked').length,posts:posts.length,
     headline:you.length?you.length+' '+(you.length===1?'thing needs':'things need')+' you':worker.length?'Nothing needs you. The worker has '+worker.length+' '+(worker.length===1?'job':'jobs')+' for its next run.':'Nothing is waiting.'};
   return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,
-    hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
+    report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
 function workerPrompt(a){
@@ -194,7 +221,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,expandBriefs,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

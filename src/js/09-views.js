@@ -64,7 +64,12 @@ function docsView(sets){const root=mk('div','docs'),tabs=mk('div','segs'),body=m
 function factsView(sections,note){const root=mk('div','facts');if(note)root.append(mk('p','small',note));sections.forEach(([h,lines])=>{const card=mk('section','card');card.append(mk('h3',null,h));const ul=mk('ul');lines.forEach(l=>{const li=mk('li');inline(li,l);ul.append(li)});card.append(ul);root.append(card)});return root}
 /* ---- Marcus: what converts? tracker down to hook, caption and image ---- */
 const TKEY='meiya-tracker-v1',MET=['views','likes','comments','shares','saves','visits','clicks','orders','revenue'];
-const loadPosts=()=>lsGet(TKEY,[]),savePosts=p=>lsSet(TKEY,p);
+/* The tracker is saved on your computer through the local server (.runtime/tracker.json); this browser keeps a copy so the page stays instant. */
+let trackerSync=null;
+const loadPosts=()=>lsGet(TKEY,[]),savePosts=p=>{lsSet(TKEY,p);if(!/^https?:$/.test(location.protocol))return;clearTimeout(trackerSync);trackerSync=setTimeout(()=>{fetch('/api/tracker',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows:p})}).then(r=>{window.meiyaTrackerSaved=r.ok}).catch(()=>{window.meiyaTrackerSaved=false})},400)};
+/* On start: the computer's copy wins. If it is empty but this browser has rows (from before this change), they are moved up once. */
+window.meiyaTrackerReady=(async()=>{if(!/^https?:$/.test(location.protocol))return'browser';try{const d=await (await fetch('/api/tracker',{cache:'no-store'})).json();
+  if(Array.isArray(d.rows)){lsSet(TKEY,d.rows);return'server'}const local=lsGet(TKEY,[]);if(local.length){const r=await fetch('/api/tracker',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows:local})});return r.ok?'moved':'browser'}return'server'}catch{return'browser'}})();
 const hookWords=t=>t.trim().split(/\s+/).filter(Boolean).length;
 function snapshot(show,date){const sl=show.slides;const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),date,show:show.id,pillar:show.pillar,account:show.account,hookType:show.hook,hook:sl[0].t.replace(/\n/g,' '),caption:show.caption,images:sl.map(imgLabel),slideCount:sl.length,cta:'website'};MET.forEach(k=>o[k]=0);return o}
 function logPost(show,date){const p=loadPosts();const o=snapshot(show,date);p.push(o);savePosts(p);return o}
@@ -127,7 +132,8 @@ function trackerView(){
       const del=mk('button','sq','✕');del.title='Delete this row';del.setAttribute('aria-label','Delete post row');del.onclick=()=>{posts=posts.filter(x=>x.id!==p.id);savePosts(posts);renderAll()};const td=mk('td');td.append(del);tr.append(td);t.append(tr)});
     logWrap.append(t)}
   function renderAll(){renderTiles();renderIns();renderLog()}
-  ksel.onchange=()=>{kpi=ksel.value;renderIns()};renderAll();return root}
+  ksel.onchange=()=>{kpi=ksel.value;renderIns()};renderAll();
+  const where=mk('p','small');root.prepend(where);(window.meiyaTrackerReady||Promise.resolve('browser')).then(w=>{where.textContent=w==='browser'?'Saved in this browser only. Start the app with the launcher to keep it on your computer.':'Saved on your computer (survives clearing the browser).';const fresh=loadPosts();if(JSON.stringify(fresh)!==JSON.stringify(posts)){posts=fresh;renderAll()}});return root}
 
 /* ---- Stony: ad test plan + link tagger ---- */
 const HOOKS={'gift-impossible-v1':['Impossible to shop for? Start here.','The gift they will actually use.','A book, a tea and a candle.','3 gift ideas for the hard-to-shop-for.','Cosy-night-in gift idea.'],'tea-order-quiz-v1':['Which Meiya matches your tea order?','Your tea order says a lot.','Tea people: this candle is for you.','Green tea, no sugar? Meet your candle.','Order tea, light a candle.'],'room-decor-arrow-v1':['Room Decor Ideas →','Small things that make a room feel like yours.','Your reading corner, finished.','A cozy corner in 5 steps.','Give me recommendations!']};
@@ -146,7 +152,7 @@ function adsView(){const root=mk('div','facts');
 const placeholder=(role,sections)=>()=>factsView(sections,'PLACEHOLDER desk for '+role+'. Draft ideas only: nothing is connected, sent or scheduled.');
 const WORK={
  branding:['Stony’s work · brand direction','Brand guide v1 · 28 references received, 23 unique',()=>factsView([['Visual direction',['Simple product-shot slideshows','Clean backgrounds, generous space, restrained text','Modern Asian look guided by your actual references; no stock cultural motifs']],['Stony owns',['Photo intake and reference board','Consistent lighting, crop, palette and typography','Label and product identity checks before owner review']],['James creates',['Concept → automatically queued image prompts → Stony brand check → image generation → owner review']],['On hold',['New photos and shared guide are ready. Old concepts require rebriefing before generation; existing drafts are not approved brand examples. Paid ads remain on hold.']]])],
- bilal:['Bilal’s work · playbook and drafts','Playbook v1, the research it came from, and the 35 drafted posts',()=>docsView([['Playbook v1',DRAFTS.playbook],['Research',DRAFTS.research],['Drafts: art/scent/gifting',DRAFTS.art],['Drafts: styling/studio',DRAFTS.styling]])],
+ bilal:['Bilal’s work · briefs','Live briefs with Stony’s check, the playbook and the research behind them',()=>{const root=mk('div','facts');root.append(mk('h3',null,'Live briefs'));SHOWS.forEach(sh=>{const l=brandLint(sh.brief,(window.MEIYA_DATA||{}).products),c=mk('section','card');c.append(mk('h3',null,sh.name),mk('p','small',(l.pass?'Passes Stony’s check':'Stony: '+l.issues.length+' to fix')+' · '+sh.slides.length+' frames · '+(sh.brief.variantOf?'hook test of '+sh.brief.variantOf:'original')),mk('p',null,sh.brief.hypothesis||''));l.issues.forEach(x=>c.append(mk('p','small','• '+x)));root.append(c)});root.append(docsView([['Playbook v1',DRAFTS.playbook],['Research',DRAFTS.research],['Old drafts (archive): art/scent/gifting',DRAFTS.art],['Old drafts (archive): styling/studio',DRAFTS.styling]]));return root}],
  research:['Kian’s work · competitor research','First pass 2026-11-16 · sources linked · labelled by reliability',()=>docsView([['Research',DRAFTS.research],['Playbook v1',DRAFTS.playbook]])],
  tracker:['Marcus’s work · what converts','Tracks each post down to hook, caption and images · you type in the results',trackerView],
  queue:['Sam’s work · posting queue','Owner-approved queue → shared ChatGPT worker → Metricool; provider receipt required',queueView],

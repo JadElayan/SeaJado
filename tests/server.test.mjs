@@ -5,7 +5,8 @@ const freePort=()=>new Promise(r=>{const s=net.createServer().listen(0,'127.0.0.
 let proc,port,base,dir,token;
 const J={'Content-Type':'application/json'};
 before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=await freePort();base='http://127.0.0.1:'+port;
- proc=spawn(process.execPath,['server/server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),SEAJADO_RUNTIME:dir,SEAJADO_MEDIA:path.join(dir,'media')},stdio:['ignore','pipe','pipe']});
+ {const {mkdir:mk,copyFile}=await import('node:fs/promises');await mk(path.join(dir,'intake/docs/brand'),{recursive:true});await copyFile(path.join(root,'docs/brand/asset-manifest.json'),path.join(dir,'intake/docs/brand/asset-manifest.json'));await copyFile(path.join(root,'docs/brand/derivatives.json'),path.join(dir,'intake/docs/brand/derivatives.json'));}
+ proc=spawn(process.execPath,['server/server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),SEAJADO_RUNTIME:dir,SEAJADO_MEDIA:path.join(dir,'media'),SEAJADO_INTAKE_ROOT:path.join(dir,'intake')},stdio:['ignore','pipe','pipe']});
  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Error('server did not start')),8000);proc.stdout.on('data',d=>{if(String(d).includes('running at')){clearTimeout(t);res();}});proc.on('exit',c=>rej(Error('server exited '+c)));});
  token=JSON.parse(await readFile(path.join(dir,'worker-session.json'),'utf8')).token;});
 after(()=>{proc?.kill();});
@@ -70,3 +71,24 @@ test('sales: worker-only import of totals, customer fields rejected, attribution
  assert.ok(!JSON.stringify(s).includes('@b.c'));
  const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='marcus:sales')||a.sales.age>=7,'fresh import clears the weekly job');
  assert.ok((await fetch(base+'/.runtime/sales.json')).status>=400,'sales file is never served');});
+const jpeg=(w,h)=>{const sof=Buffer.from([0xff,0xc0,0,17,8,h>>8,h&255,w>>8,w&255,3,1,0x11,0,2,0x11,1,3,0x11,1]);return 'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0,0,16,0x4a,0x46,0x49,0x46,0,1,1,0,0,1,0,1,0,0]),sof,Buffer.from([0xff,0xd9])]).toString('base64')};
+test('photo intake: original kept, 9:16 crop saved, catalogued for Stony, duplicates refused',async()=>{
+ const o={Origin:base},body={original:jpeg(3000,4000),crop:jpeg(1080,1920),scent:'02',note:'No.02 label close-up'};
+ assert.equal((await post('/api/photos',body)).status,403,'no origin');
+ assert.equal((await post('/api/photos',{...body,crop:jpeg(1080,1080)},o)).status,400,'crop must be 9:16');
+ assert.equal((await post('/api/photos',{...body,scent:'09'},o)).status,400,'unknown scent');
+ const r=await (await post('/api/photos',body,o)).json();assert.equal(r.asset.needsReview,true);assert.equal(r.asset.scent,'02');assert.equal(r.asset.width,3000);assert.match(r.asset.crop,/^media\/photo-\d+-no-02-label-close-up\.jpg$/);
+ const again=await post('/api/photos',body,o);assert.equal(again.status,400);assert.match((await again.json()).error,/already catalogued/);
+ const m=JSON.parse(await readFile(path.join(dir,'intake/docs/brand/asset-manifest.json'),'utf8'));assert.ok(m.some(a=>a.id===r.asset.id));
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(a.worker.some(t=>t.id==='stony:photos'));});
+test('tracker lives on the computer: saved, read back, customer-shaped fields refused',async()=>{const o={Origin:base};
+ assert.equal((await post('/api/tracker',{rows:[]})).status,403);
+ assert.equal((await post('/api/tracker',{rows:[{id:'p1',views:10,email:'a@b.c'}]},o)).status,400);
+ assert.equal((await post('/api/tracker',{rows:[{id:'p1',show:'plum-green-tea-garden-v1',views:1200,saves:30}]},o)).status,200);
+ assert.equal((await (await fetch(base+'/api/tracker')).json()).rows[0].views,1200);});
+test('email drafts are counted, never sent, and the weekly report is written from local records',async()=>{const W={'X-Seajado-Worker':token};
+ assert.equal((await post('/api/worker/emails',{drafted:-1},W)).status,400);assert.equal((await post('/api/worker/emails',{drafted:2},W)).status,200);
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='augustine:thanks'),'drafted today, so no new job');assert.match(a.agents.augustine.now,/Drafted 2/);
+ const {spawnSync}=await import('node:child_process'),out=spawnSync(process.execPath,['tools/weekly-report.mjs'],{cwd:root,env:{...process.env,SEAJADO_RUNTIME:dir,SEAJADO_REPORTS:path.join(dir,'reports')},encoding:'utf8'});
+ assert.equal(out.status,0,out.stderr);const day=new Date().toISOString().slice(0,10);const md=await readFile(path.join(dir,'reports',day+'.md'),'utf8');
+ assert.match(md,/# Weekly report/);assert.match(md,/plum-green-tea-garden-v1/);assert.ok(!md.includes(token));});

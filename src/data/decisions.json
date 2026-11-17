@@ -38,6 +38,13 @@
    "blocks": "Nothing in the agency, but a viewer who reads both sees a contradiction.",
    "askedBy": "Stony",
    "status": "open"
+  },
+  {
+   "id": "checkout-survey",
+   "question": "Add one optional question at checkout: “How did you hear about us?” with TikTok as a choice (Shopify: a free post-purchase survey app). It is the most reliable way to know which sales TikTok brings.",
+   "blocks": "Nothing, but without it most TikTok sales stay estimates.",
+   "askedBy": "Marcus",
+   "status": "open"
   }
  ]
 }

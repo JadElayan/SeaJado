@@ -58,10 +58,38 @@ Use `null` for unknown and `0` only for a real zero.
 
 Free shipping on orders over $40 and the $80 four-scent bundle are live. The donation is **10% of profits**, never "of every sale". Stony's gate allows exactly these and current product prices, and nothing else. The website heading that still says "of every sale" is an open owner task on Today.
 
+## Standing duties (the engine adds these by itself)
+
+| Job | Who | When |
+|---|---|---|
+| Recheck the catalog | worker (Liam) | catalog older than 14 days |
+| Read Shopify sales and Metricool numbers | worker (Marcus) | every 7 days |
+| Write `reports/<date>.md` and push it on `chatgpt/reports` | worker (Marcus) | after each sales read |
+| Draft thank-you emails for new orders in Gmail Drafts (count only recorded) | worker (Augustine) | daily |
+| Review new photos: confirm candle and label, describe, commit | worker (Stony) | when photos are added |
+| Put the newest live post's tagged link in the TikTok bio | you (Sam asks) | after each post goes live |
+| Write a brief when 3 reviewed, unused photos of one scent exist | Claude (Bilal) | automatically |
+| Write the next briefs when fewer than 3 posts are in the pipeline | Claude (Bilal) | automatically |
+
+## Hook tests
+
+A brief may carry `"hookVariants": ["...", "..."]`. Each becomes its own post (`<id>-hb`, `<id>-hc`) with its own tagged link, identical except for slide 1. It waits ("⏸") until the original has been published for 3 days. The weekly report compares saves and orders per 1,000 views, and only judges once each version has 1,000 views.
+
+## Slide layouts
+
+`"layout":"full"` (default) is the whole photo with words at the top. `"layout":"detail"` is a close-up: `"zoom"` from 1.2 to 3, and `"focus":[x,y]` as fractions of the photo. Words stay at the top, away from the label's own print.
+
+## Photos and the tracker
+
+- **New photos:** Stony's desk → **Add photos**. The original is kept byte for byte under `assets/product-shoot/<date>/`, and a 9:16 crop goes to `media/photo-<id>-<name>.jpg`. Both are recorded in `docs/brand/asset-manifest.json` with `needsReview: true`, and duplicates are refused.
+- **Marcus's tracker:** saved on your computer (`.runtime/tracker.json`) through the server, so clearing the browser no longer loses it. Rows from before this change are moved up automatically the first time.
+
 ## Commands
 
 ```
 node tools/worker-job.mjs tasks      # what the worker should do now, from the live server
+node tools/worker-job.mjs sales <file.json> | emails <count>
+node tools/weekly-report.mjs         # writes reports/<date>.md and .json for Claude
 GET /api/agency                       # the full state, including the message for ChatGPT
 POST /api/briefs/submit {id}          # same-origin only: final slides -> video (if ffmpeg) -> owner review. Never approves.
 ```

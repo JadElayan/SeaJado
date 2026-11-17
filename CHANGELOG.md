@@ -51,7 +51,7 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 - A ChatGPT run uses the highest tier any of its jobs needs. It is shown on Today ("Run on"), as a chip on each job, in "Copy message for ChatGPT" and in `worker-job tasks` (`runOn`). Claude's message names Opus 5.5 at high effort.
 - Each desk's "Best model for this job" now comes from the same policy (`AGENCY_DESK_MODELS`).
 - `docs/models-and-chats.md` rewritten; `docs/AGENCY.md` and `README_FOR_CHATGPT.md` updated.
-- Tests: 4 new tests enforce the rules (62 backend in total); the 67-check browser suite passes.
+- Tests: 4 new tests enforce the rules (58 backend tests in total); the 67-check browser suite passes.
 
 
 ## Runs on any computer; README for ChatGPT — 2026-11-17 (branch `claude/portable`, Claude)

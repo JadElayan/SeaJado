@@ -1,3 +1,7 @@
+## 2026-11-16 — Current Claude README
+
+Added README_FOR_CLAUDE.md and linked it from README.md. Documents merged implementation, new photo references, branding hold, real worker limits and remaining work; supersedes stale historical handoff statements. Documentation-only review against current branding policy and guide; no application changes or new test run.
+
 ## 2026-11-16 — Reference assets shared in GitHub
 
 All 28 supplied files (23 unique contents) are included at assets/product-shoot/2026-11-16 with their original preserved bytes. See docs/brand/asset-manifest.json and BRAND_GUIDE_V1.md. Six AI-generated gift-impossible-v1 backgrounds are included under media/ as unapproved old-direction creative; human label review remains pending. Do not treat those as approved brand examples or publish them. Four browser previews are included as UI verification artifacts. Private .runtime records and credentials are excluded.
@@ -143,5 +147,6 @@ Files changed: `meiya-office.html` (rewritten), `CHANGELOG.md`, new `tests/offic
 - Existing pixel city/office with 7 staff, owner computer, profiles, local notes, motion controls and embedded post preview.
 - Last completed character change: James, Bilal, Gabby, Sam, Kian, Liam and Stony, with user-specified hair/skin/height differences.
 - Nothing posted/scheduled; five proposed accounts remain uncreated/unconnected. TikTok Shop pending EIN/verification.
+
 
 

@@ -1,5 +1,7 @@
 # San Fran Jado / Meiya marketing office
 
+Claude: read [README_FOR_CLAUDE.md](README_FOR_CLAUDE.md) first for current brand direction, merged work and next steps.
+
 Start with [README_SAN_FRAN_JADO_BACKEND.md](README_SAN_FRAN_JADO_BACKEND.md) for the complete current implementation, worker setup, evidence, tests and limitations. Read AGENTS.md and inbox/ before editing.
 
 **Easiest:** install Node.js, then double-click `Start San Fran Jado.bat` (Windows) or `Start San Fran Jado.command` (Mac). It starts the local server and opens the app. The single `meiya-office.html` file is only a preview: without the server it cannot see which pictures exist, so the pipeline shows as offline. See `docs/PRODUCTION_PIPELINE.md`.
@@ -11,3 +13,5 @@ The owner selected asynchronous publishing through the existing ChatGPT/Metricoo
 The 20-post monthly indicator is a last-verified baseline minus local reservations, not a live Metricool quota feed. Green lines replay recorded handoffs, not pretend autonomous models. Campaigns show actual media, research observations, creative decisions, feedback and status.
 
 This is a loopback application, not a deployed public site. Keep `.runtime/` private and ignored. No credentials or private business documents belong in the repo. GitHub remains JadElayan/SeaJado; the visible city is San Fran Jado.
+
+

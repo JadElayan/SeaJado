@@ -36,6 +36,28 @@ Passing the gate is not a human sign-off. Your approval is the human check.
 
 Add `briefs/<id>.json` with `"kind":"photo"`. Use only photographs staged in `media/` as `photo-<asset>-<name>.jpg` (crop to 9:16 from `assets/product-shoot/`, and record the crop in `docs/brand/derivatives.json`), and only names and notes from `src/data/products.json`. Run `node --test tests/agency.test.mjs`: every live brief must pass. The server picks it up within seconds, and it appears on the owner's Today tab with a one-click button.
 
+## Sales by post (Marcus)
+
+Once a week the worker reads Shopify totals and imports them with `node tools/worker-job.mjs sales <file.json>`. The record is private (`.runtime/sales.json`) and holds totals only. Any field that could carry a customer's name, email or address is rejected. Format:
+
+```json
+{"period":{"from":"2026-11-10","to":"2026-11-23"},"checkedOn":"2026-11-24",
+ "method":"Which Shopify report or query, in words",
+ "byCampaign":[{"campaign":"plum-green-tea-garden-v1","sessions":12,"orders":1,"revenue":24.99}],
+ "tiktokDaily":[{"date":"2026-11-18","sessions":40,"orders":2,"revenue":49.98}],
+ "posts":[{"campaign":"plum-green-tea-garden-v1","views":2400,"likes":180,"comments":3,"shares":6,"saves":40}]}
+```
+
+Use `null` for unknown and `0` only for a real zero.
+- **Exact:** orders whose `utm_campaign` is the post id, meaning the tagged link was used.
+- **Estimated:** TikTok-referred orders on the day of a post or the next day, split evenly between the posts live then. Orders outside any post's window stay uncredited.
+- TikTok captions cannot hold links, so most sales will be estimates until the bio link carries the newest post's tagged link.
+- Marcus's desk shows both kinds. **Apply to Marcus's tracker** writes them into the tracker, and each row's note records how much was exact.
+
+## Confirmed offers (2026-11-17, owner)
+
+Free shipping on orders over $40 and the $80 four-scent bundle are live. The donation is **10% of profits**, never "of every sale". Stony's gate allows exactly these and current product prices, and nothing else. The website heading that still says "of every sale" is an open owner task on Today.
+
 ## Commands
 
 ```

@@ -28,8 +28,7 @@ const AGENCY_LOCKED=['queued','publishing','scheduled','published','uncertain'];
 const AGENCY_DUPLICATES={11:10,15:14,18:17,19:14,26:25,27:24};
 const AGENCY_BANNED_ASSETS={6:'stylised pour image (not a product fact)',7:'TikTok screenshot',8:'TikTok screenshot'};
 const AGENCY_CLAIMS=[
-  [/\$\s?\d/,'a price'],[/\d+\s?%\s?off|discount|sale\b|coupon|promo code/i,'a discount'],[/free shipping/i,'free shipping'],[/\bbundle\b/i,'a bundle offer'],
-  [/donat|palestine|\bprofits?\b|charit/i,'the donation'],[/molly tea/i,'a third-party scent comparison'],
+  [/\d+\s?%\s?off|discount|on sale\b|\bsale\b(?! ?price)|coupon|promo code/i,'a discount'],[/palestine|gaza/i,'a donation recipient'],[/molly tea/i,'a third-party scent comparison'],
   [/\bheal|anxiety|stress relief|sleep better|therap|non-?toxic|clean[- ]burning|chemical[- ]free/i,'a health or safety claim'],
   [/best[- ]sell|sold out|#1\b|award/i,'a popularity claim'],[/\breviews?\b|customers? (say|love)|5[- ]star/i,'a customer review'],
   [/hand[- ]?poured|handmade|hand[- ]made|small[- ]batch/i,'a manufacturing claim']];
@@ -67,6 +66,14 @@ function brandLint(brief,products,decisions){
   if(String(brief.measurement||'').length<30)issues.push('No measurement plan. Say which numbers decide whether it worked.');
   if(!(brief.research||[]).length||!(brief.research||[]).every(r=>/^https:\/\//.test(r.url||'')&&r.observed&&r.decision))issues.push('Every research source needs a link, what was seen and what was decided from it.');
   for(const [re,what] of AGENCY_CLAIMS){const m=re.exec(text);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”). Not verified, so it cannot be used yet.')}
+  /* offers and prices: only what the owner confirmed and the store shows */
+  const off=(products&&products.offers)||{},allowed=new Set(prods.map(p=>Number(p.price)));if(off.freeShipping&&off.freeShipping.live)allowed.add(off.freeShipping.threshold);if(off.bundle&&off.bundle.live)allowed.add(off.bundle.price);
+  for(const m of text.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Mentions the price “'+m[0]+'”, which is not a current price or confirmed offer.');
+  if(/free shipping/i.test(text)&&!(off.freeShipping&&off.freeShipping.live))issues.push('Mentions free shipping, which is not confirmed.');
+  if(/\bbundle\b/i.test(text)&&!(off.bundle&&off.bundle.live))issues.push('Mentions a bundle, which is not confirmed.');
+  if(/donat|charit|give back|\bprofits?\b/i.test(text)){const d=off.donation;
+    if(!(d&&d.live))issues.push('Mentions the donation, which is not confirmed.');
+    else if(/of (every |each |all )?(sales?|purchases?|orders?)\b/i.test(text)||!/10% of profits/i.test(text))issues.push('Donation wording must be exactly “10% of profits” (owner confirmed profits, not sales).')}
   for(const no of brief.products||[]){if(!prods.some(p=>p.no===no))issues.push('Candle No.'+no+' is not in the verified catalog.')}
   if(!(brief.products||[]).length)issues.push('The brief does not say which candle it shows.');
   if(brief.aiDisclosure!==false)issues.push('Photo briefs must be marked as not AI-generated (aiDisclosure: false).');
@@ -136,6 +143,8 @@ function agencyState(input){
     add(t)}
   const catalogAge=days(products.checkedOn);
   if(catalogAge===null||catalogAge>14)add({id:'liam:recheck',agent:'liam',by:'worker',state:'active',text:catalogAge===null?'No verified catalog is saved. Read the live Shopify products and update src/data/products.json.':'The catalog was last checked '+catalogAge+' days ago. Recheck Shopify and update src/data/products.json.'});
+  const sales=input.sales||null,salesAge=sales&&sales.checkedOn?days(sales.checkedOn):null;
+  if(salesAge===null||salesAge>=7)add({id:'marcus:sales',agent:'marcus',by:'worker',stage:'results',state:'active',text:(salesAge===null?'No Shopify sales have been read yet.':'Shopify sales were last read '+salesAge+' days ago.')+' Read the last 14 days from Shopify (totals only, no customer details): sessions, orders and revenue grouped by utm_campaign, plus TikTok-referred sessions, orders and revenue per day. Also read each post\'s views, likes, comments, shares and saves from Metricool. Save it as JSON and run: node tools/worker-job.mjs sales <file>. Format: docs/AGENCY.md (Sales by post). Unknown numbers stay null.',command:'node tools/worker-job.mjs sales <file.json>'});
   const verified=(tools.posts||[]);
   if(tracked){const missing=verified.filter(v=>!tracked.includes(v.url)).length;if(missing)add({id:'marcus:log',agent:'marcus',by:'you',state:'active',text:missing+' verified TikTok '+(missing===1?'post is':'posts are')+' not in the tracker yet.',action:{type:'log-verified',label:'Add them to the tracker'}})}
   const inFlight=posts.filter(p=>p.campaignStatus!=='published').length;
@@ -146,7 +155,7 @@ function agencyState(input){
   const idx=k=>AGENCY_STAGES.findIndex(s=>s.key===k);
   const handoffs=AGENCY_EDGES.map(([from,to,stage,what])=>{
     let passed=[],waiting=[],blocked=[];
-    if(stage==='results'){if(verified.length)passed=verified.map(v=>v.url)}
+    if(stage==='results'){if(verified.length)passed=verified.map(v=>v.url);if(sales)passed.push('sales:'+sales.checkedOn)}
     for(const p of posts){const i=idx(stage),s=p.stages[i],nxt=p.stages.find(x=>x.agent===to&&idx(x.key)>i);
       if(!s)continue;
       if(s.state==='done'){passed.push(p.id);if(nxt&&p.current===nxt.key){(nxt.state==='blocked'?blocked:waiting).push(p.id)}}}
@@ -171,7 +180,7 @@ function agencyState(input){
   const summary={waitingOnYou:you.length,worker:worker.length,claude:claude.length,blocked:tasks.filter(t=>t.state==='blocked').length,posts:posts.length,
     headline:you.length?you.length+' '+(you.length===1?'thing needs':'things need')+' you':worker.length?'Nothing needs you. The worker has '+worker.length+' '+(worker.length===1?'job':'jobs')+' for its next run.':'Nothing is waiting.'};
   return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,
-    hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
+    hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
 function workerPrompt(a){
@@ -186,3 +195,23 @@ function workerPrompt(a){
   return L.join('\n')}
 
 if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+
+/* ---------- SALES BY POST (Marcus) ----------
+   The worker reads Shopify once a week and imports totals only (no customer data):
+   exact   = sessions/orders/revenue whose utm_campaign is the post id (the tagged link was used);
+   estimate= orders Shopify credits to TikTok as referrer, on the day of a post or the next day, split evenly between posts live then.
+   Exact and estimated numbers are never added together silently. */
+const SALES_WINDOW_DAYS=2;
+function attributeSales(sales,posts){
+  const out={},empty=()=>({exact:{sessions:null,orders:null,revenue:null},estimate:{orders:0,revenue:0,sessions:0},days:[]});
+  const list=(posts||[]).filter(p=>p&&p.key&&/^\d{4}-\d{2}-\d{2}/.test(p.date||''));list.forEach(p=>out[p.key]=empty());
+  if(!sales)return{posts:out,unattributed:{orders:0,revenue:0,sessions:0},period:null};
+  for(const r of sales.byCampaign||[]){const o=out[r.campaign]||(out[r.campaign]=empty());o.exact={sessions:r.sessions??null,orders:r.orders??null,revenue:r.revenue??null}}
+  const dayN=d=>Math.floor(Date.parse(d.slice(0,10)+'T00:00:00Z')/864e5),un={orders:0,revenue:0,sessions:0};
+  for(const d of sales.tiktokDaily||[]){const n=dayN(d.date),live=list.filter(p=>{const s=dayN(p.date);return n>=s&&n<s+SALES_WINDOW_DAYS});
+    for(const k of ['orders','revenue','sessions']){const v=+d[k]||0;if(!v)continue;if(!live.length){un[k]+=v;continue}live.forEach(p=>{out[p.key].estimate[k]+=v/live.length})}
+    live.forEach(p=>out[p.key].days.push(d.date))}
+  for(const o of Object.values(out))for(const k of ['orders','revenue','sessions'])o.estimate[k]=Math.round(o.estimate[k]*100)/100;
+  for(const k of Object.keys(un))un[k]=Math.round(un[k]*100)/100;
+  return{posts:out,unattributed:un,period:sales.period||null,checkedOn:sales.checkedOn||null,method:sales.method||''}}
+if(typeof module==='object'&&module.exports)module.exports.attributeSales=attributeSales;

@@ -1,13 +1,13 @@
 // Unit tests for the agency engine (src/js/09-agency.js): the brand/quality gate and the "who does what next" state.
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync,readdirSync} from 'node:fs';
-const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt}=require('../src/js/09-agency.js');
+const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt,attributeSales}=require('../src/js/09-agency.js');
 const j=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url)));
 const products=j('src/data/products.json'),briefs=readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f));
 const good=()=>structuredClone(briefs.find(b=>b.id==='plum-green-tea-garden-v1'));
 test('every live brief passes the brand and quality gate',()=>{assert.ok(briefs.length>=2);for(const b of briefs){const l=brandLint(b,products);assert.ok(l.pass,b.id+': '+l.issues.join(' | '));}});
 test('the gate catches slop, unverified claims and weak posts',()=>{
  const cases=[[b=>{b.slides[0].t='Elevate your cozy vibes with this candle tonight'},/Filler|10 words/],
-  [b=>{b.caption+=' Free shipping on orders over $40'},/free shipping|a price/],[b=>{b.slides[1].t='10% of profits go to charity'},/donation/],
+  [b=>{b.caption+=' Now only $15'},/price/],[b=>{b.slides[1].t='10% of every sale is donated'},/10% of profits/],[b=>{b.caption+=' 20% off this week'},/discount/],
   [b=>{b.slides[2].t='Asian Plum · Green Tea · Sandalwood'},/notes do not match/],[b=>{b.slides[1].photo=b.slides[0].photo},/same photograph/],
   [b=>{b.slides[1].asset=b.slides[0].asset===12?12:b.slides[0].asset},/near-identical/],[b=>{b.slides[0].asset=7},/screenshot/],
   [b=>{b.caption='Nice candle meiyacandlestudio.com'},/hashtags|too short/],[b=>{b.slides.forEach(s=>delete s.cta)},/website/],
@@ -31,3 +31,12 @@ test('standing duties: stale catalog, untracked verified posts, open decisions, 
  const a=agencyState(i);assert.ok(a.worker.some(t=>t.id==='liam:recheck'));assert.ok(a.you.some(t=>t.id==='marcus:log'));assert.ok(a.you.some(t=>t.id==='decision:d'));assert.ok(a.claude.some(t=>t.id==='bilal:next'));
  assert.equal(a.agents.augustine.status,'not-connected');});
 test('without file information the engine says it does not know instead of guessing',()=>{const i=base();i.files=null;const a=agencyState(i);assert.equal(a.filesKnown,false);for(const p of a.posts)assert.notEqual(p.stages.find(s=>s.key==='slides').state,'done');assert.ok(a.posts.every(p=>p.stages.find(s=>s.key==='slides').state==='unknown'));});
+test('confirmed offers pass; the same offers fail when not confirmed',()=>{
+ const b=good();b.caption='No. 04, Asian Plum & Green Tea. Free shipping on orders over $40, or all four scents for $80. 10% of profits are donated. meiyacandlestudio.com #MeiyaCandleStudio #candletok #greentea';
+ assert.ok(brandLint(b,products).pass,brandLint(b,products).issues.join(' | '));
+ const none={...products,offers:{}};const l=brandLint(b,none);assert.equal(l.pass,false);for(const re of [/free shipping/,/donation/,/\$40/,/\$80/])assert.ok(l.issues.some(i=>re.test(i)),String(re));});
+test('sales attribution keeps exact and estimated orders apart and splits overlapping days',()=>{
+ const r=attributeSales({checkedOn:'2026-11-20',byCampaign:[{campaign:'a',sessions:10,orders:1,revenue:24.99}],tiktokDaily:[{date:'2026-11-17',orders:2,revenue:50,sessions:30},{date:'2026-11-18',orders:1,revenue:24.99,sessions:9},{date:'2026-11-25',orders:1,revenue:80,sessions:3}]},[{key:'a',date:'2026-11-17'},{key:'b',date:'2026-11-18'}]);
+ assert.equal(r.posts.a.exact.orders,1);assert.equal(r.posts.b.exact.orders,null,'unknown stays null');
+ assert.equal(r.posts.a.estimate.orders,2.5);assert.equal(r.posts.b.estimate.orders,0.5);assert.equal(r.unattributed.orders,1,'orders outside any post window are not credited');});
+test('the worker gets a weekly Shopify sales job, and it disappears after a fresh import',()=>{const i=base();assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:sales'));i.sales={checkedOn:'2026-11-16'};assert.ok(!agencyState(i).worker.some(t=>t.id==='marcus:sales'));i.sales={checkedOn:'2026-11-01'};assert.ok(agencyState(i).worker.some(t=>t.id==='marcus:sales'));});

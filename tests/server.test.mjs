@@ -60,3 +60,13 @@ test('agency: the engine answers who holds each post, and submit puts a photo po
  a=await (await fetch(base+'/api/agency')).json();const p=a.posts.find(p=>p.id===id);assert.equal(p.holder,'owner');assert.equal(p.campaignStatus,'review');
  assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,2,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
 
+test('sales: worker-only import of totals, customer fields rejected, attribution served to Marcus',async()=>{
+ const W={'X-Seajado-Worker':token},ok={period:{from:'2026-11-03',to:'2026-11-16'},checkedOn:'2026-11-16',method:'Shopify analytics: sessions and orders by UTM campaign; TikTok referrer by day',byCampaign:[{campaign:'tea-corner-v1',sessions:12,orders:1,revenue:24.99}],tiktokDaily:[{date:'2026-10-17',sessions:40,orders:2,revenue:49.98}],posts:[{url:'https://www.tiktok.com/@matchastudy56/video/7697471355226311966',views:2505,likes:202,comments:4,shares:7,saves:null}]};
+ assert.equal((await post('/api/worker/sales',ok)).status,403,'token required');
+ for(const [bad,why] of [[{...ok,byCampaign:[{campaign:'x',orders:1,email:'a@b.c'}]},/not allowed/],[{...ok,tiktokDaily:[{date:'2026-11-01',orders:-1}]},/non-negative/],[{...ok,customers:[]},/not allowed/],[{...ok,method:'guess'},/method/],[{...ok,checkedOn:'2099-01-01'},/future/],[{...ok,byCampaign:[],tiktokDaily:[]},/Nothing to import/]]){
+  const r=await post('/api/worker/sales',bad,W);assert.equal(r.status,400);assert.match((await r.json()).error,why);}
+ assert.equal((await post('/api/worker/sales',ok,W)).status,200);
+ const s=await (await fetch(base+'/api/sales')).json();assert.equal(s.sales.byCampaign[0].orders,1);assert.equal(s.attribution.posts['https://www.tiktok.com/@matchastudy56/video/7697471355226311966'].estimate.orders,1,'two verified posts went up that day, so the 2 TikTok orders are split as estimates');
+ assert.ok(!JSON.stringify(s).includes('@b.c'));
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='marcus:sales')||a.sales.age>=7,'fresh import clears the weekly job');
+ assert.ok((await fetch(base+'/.runtime/sales.json')).status>=400,'sales file is never served');});

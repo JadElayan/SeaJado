@@ -38,3 +38,5 @@ Mandatory reference update 2026-11-16: 28 owner images received and catalogued (
 
 ## Start every run with the agency task list (added 2026-11-17)
 Run `node tools/worker-job.mjs tasks` first and do the `worker` jobs in the order printed: publishing queued posts, then results, then catalog checks. It is computed from the live files and records (docs/AGENCY.md). Photo briefs (`kind: photo`) never need generated images, and receipts for them need no AI label (`aiDisclosure` is false). Do not edit briefs to make them pass Stony's gate; report the failure for Claude.
+
+Weekly sales (when `marcus:sales` is on the task list): read Shopify totals for the last 14 days (sessions, orders and revenue by UTM campaign, plus TikTok-referred totals per day) and Metricool post metrics. Write the JSON described in docs/AGENCY.md under .runtime, then run `node tools/worker-job.mjs sales <file>`. Totals only: never include customer names, emails, addresses or order numbers. Say in `method` exactly which report or query you used.

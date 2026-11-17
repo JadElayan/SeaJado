@@ -73,8 +73,28 @@ agentConnectionView=function(person){const box=mk('section','card nowCard'),k=pe
     const [sym,col,word]=STATUS_MARK[a.status]||STATUS_MARK.clear,badge=mk('span','badge',word.toUpperCase());badge.style.background=col;badge.style.color='#fff';box.append(badge,mk('p',null,a.now),mk('p','small','Next: '+a.next));
     const io=mk('ul','small');a.inbox.forEach(h=>io.append(mk('li',null,'From '+AGENCY_NAMES[h.from]+': '+h.label)));a.outbox.forEach(h=>io.append(mk('li',null,'To '+AGENCY_NAMES[h.to]+': '+h.label)));if(io.children.length)box.append(io);
     if(!agencyOnline)box.append(mk('p','small','Preview mode: start the local server for the real state.'))};
-  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));return wrap};
+  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));return wrap};
 
+/* ---- Marcus: sales by post, from the worker's weekly Shopify read ---- */
+async function salesCard(){const box=mk('section','card salesCard');box.append(mk('h3',null,'Sales by post (Shopify)'));
+  if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to see sales. Opened as a file, it cannot read the private sales record.'));return box}
+  let d;try{const r=await fetch('/api/sales',{cache:'no-store'});if(!r.ok)throw Error();d=await r.json()}catch{box.append(mk('p','small','Sales record unavailable.'));return box}
+  if(!d.sales){box.append(mk('p',null,'No sales have been read yet.'),mk('p','small','The ChatGPT worker reads Shopify once a week (it is on its task list). Until then every verdict uses views and likes only.'));return box}
+  const a=d.attribution,s=d.sales;box.append(mk('p','small','Read '+s.checkedOn+' for '+s.period.from+' to '+s.period.to+'. Method: '+s.method));
+  const t=mk('table','pipe'),h=mk('tr');['Post','Exact orders','Exact revenue','Estimated orders','Estimated revenue'].forEach(x=>h.append(mk('th',null,x)));t.append(h);
+  const money=v=>v===null||v===undefined?'unknown':'$'+(+v).toFixed(2),cnt=v=>v===null||v===undefined?'unknown':String(v);
+  for(const p of d.posts){const r=a.posts[p.key];if(!r)continue;const tr=mk('tr');tr.append(mk('td','pname',p.title),mk('td',null,cnt(r.exact.orders)),mk('td',null,money(r.exact.revenue)),mk('td',null,String(r.estimate.orders)),mk('td',null,money(r.estimate.revenue)));t.append(tr)}
+  const extra=Object.keys(a.posts).filter(k=>!d.posts.some(p=>p.key===k));for(const k of extra){const r=a.posts[k],tr=mk('tr');tr.append(mk('td','pname',k+' (tagged link, post not published here)'),mk('td',null,cnt(r.exact.orders)),mk('td',null,money(r.exact.revenue)),mk('td',null,'–'),mk('td',null,'–'));t.append(tr)}
+  const w=mk('div','pipeWrap');w.append(t);box.append(w,mk('p','small','Exact = the tagged link was used. Estimated = TikTok-referred orders on the day of a post or the next, split between posts live then. Not credited to any post: '+a.unattributed.orders+' orders, '+money(a.unattributed.revenue)+'.'));
+  const st=mk('span','small'),ap=mk('button','prim','Apply to Marcus’s tracker');ap.onclick=()=>{st.textContent=applySales(d)};box.append(ap,st);return box}
+function applySales(d){const posts=loadPosts(),a=d.attribution;let n=0,add=0;
+  const metric=k=>(d.sales.posts||[]).find(p=>p.campaign===k||p.url===k);
+  for(const p of d.posts){const r=a.posts[p.key];if(!r)continue;let row=posts.find(x=>x.show===p.key||x.url===p.key||(p.url&&x.url===p.url));
+    if(!row){const show=SHOWS.find(s=>s.id===p.key);row=show?snapshot(show,p.date):{id:'v'+String(p.key).split('/').pop(),url:p.url,date:p.date,show:p.key,pillar:'Unknown',account:'@matchastudy56',hookType:'unknown',hook:'(hook not recorded)',caption:'',images:['unknown'],slideCount:0,cta:''};if(!show)MET.forEach(k=>row[k]=0);if(p.url)row.url=p.url;posts.push(row);add++}
+    row.orders=Math.round(((r.exact.orders||0)+r.estimate.orders)*100)/100;row.revenue=Math.round(((r.exact.revenue||0)+r.estimate.revenue)*100)/100;row.visits=Math.round(((r.exact.sessions||0)+r.estimate.sessions)*100)/100;
+    row.salesNote='exact '+(r.exact.orders??'unknown')+' + estimated '+r.estimate.orders+' orders, read '+d.sales.checkedOn;
+    const m=metric(p.key)||(p.url&&metric(p.url));if(m)for(const k of ['views','likes','comments','shares','saves'])if(m[k]!==null&&m[k]!==undefined)row[k]=m[k];n++}
+  savePosts(posts);return n?'Updated '+n+' posts'+(add?' (added '+add+')':'')+'. Orders and revenue include estimates; the note on each row says how much was exact.':'No published posts to credit yet.'}
 /* the left pane's Now / Next come from the engine too, so no desk shows stale hand-written status */
 const agencyPrevProfile=profile;profile=function(i){agencyPrevProfile(i);if(i>=OWNER||!agency)return;const a=agency.agents[team[i].name.toLowerCase()];if(!a)return;const dd=el('leftBody').querySelectorAll('dl dd');if(dd[0])dd[0].textContent=a.now;if(dd[1])dd[1].textContent=a.next};
 agencyRefresh();setInterval(agencyRefresh,30000);

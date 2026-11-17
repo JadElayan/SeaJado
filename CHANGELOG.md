@@ -1,3 +1,7 @@
+## 2026-11-16 — Brand reference intake complete
+
+28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are local under assets/product-shoot/2026-11-16; they are not automatically uploaded to GitHub by this text handoff. No images generated, no posts published.
+
 ## 2026-11-16 — Stony branding and automatic concept prompts
 
 Stony is Brand director. Added branding policy/guide, per-role branding desk, automatic brief-file image queue reconciliation and a fail-closed generation hold until real owner photos and brand direction are reviewed. New concepts queue within ten seconds while server runs; no model wakeup or posting approval implied. Files: server/image-jobs.mjs, server/server.mjs, src/js/07-office.js, 09-views.js, 09-tools.js, src/data/branding.json, docs/BRANDING.md, WORKER_PROMPT.md, tests/image-jobs.test.mjs, bundled HTML.

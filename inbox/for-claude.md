@@ -1,3 +1,7 @@
+## 2026-11-16 — Brand reference intake complete
+
+28 owner attachments preserved locally; 23 unique by SHA-256. docs/brand/asset-manifest.json covers all files; docs/brand/BRAND_GUIDE_V1.md defines product-first imagery and responsibilities for all nine roles. Website viewed in browser with a Shopify preview bar; CSS fonts/color recorded and donation sale/profit conflict flagged. Shared daily worker updated successfully. Old concepts remain held pending rebriefing. Original binary assets are local under assets/product-shoot/2026-11-16; they are not automatically uploaded to GitHub by this text handoff. No images generated, no posts published.
+
 ## 2026-11-16 — Staff tool audit and photo intake
 
 Verified Shopify store read and Metricool @matchastudy56 connection. TikTok metric query returned three rows; upcoming schedule returned none. Sanitized snapshot in src/data/tool-status.json, shown by src/js/09-tools.js on each staff work pane. All nine responsibilities added to the installed daily worker; characters are not independent continuous models. Ads/email/community remain draft-only because no corresponding integration was verified. New product shoot announced but no files received; intake instructions in assets/product-shoot/README.md. See docs/AGENT_CONNECTIONS.md.

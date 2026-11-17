@@ -1,5 +1,3 @@
-# Branding ownership
+# Brand owner: Stony
 
-Stony is Brand director; James creates assets and Bilal owns strategy. Owner requested simple product-shot slideshows with a modern Asian look. Build the final palette, lighting, crops and type guide from incoming real photos and owner references; do not invent a style guide or use generic cultural motifs. No new shoot files received yet. Existing lifestyle/illustrated drafts are not approved brand direction.
-
-New brief files automatically queue their image prompts. Generation is held by src/data/branding.json while generationReady is false. After reviewing supplied photos and owner direction, record the actual guide and references before setting readiness; human label review and posting approval remain separate. Nothing wakes a model instantly.
+Mandatory shared source: docs/brand/BRAND_GUIDE_V1.md and docs/brand/asset-manifest.json. All 28 owner attachments are catalogued; 23 unique files by exact hash. Originals preserved under assets/product-shoot/2026-11-16. Reference intake is complete; old campaign concepts still need rebriefing before generation.

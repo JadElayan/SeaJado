@@ -1,7 +1,11 @@
 {
   "owner": "Stony",
-  "status": "awaiting-photos",
+  "status": "references-reviewed-rebrief-required",
   "generationReady": false,
   "direction": "Simple modern Asian product photography; owner references define the final guide.",
-  "reason": "Waiting for owner product shoot and brand reference review. Do not generate new campaigns yet."
+  "reason": "References reviewed. Rebrief old concepts into simple product-shot slideshows using selected new assets before generation.",
+  "guide": "docs/brand/BRAND_GUIDE_V1.md",
+  "manifest": "docs/brand/asset-manifest.json",
+  "assetCount": 28,
+  "uniqueAssetCount": 23
 }

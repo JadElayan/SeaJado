@@ -1,7 +1,18 @@
 @echo off
-rem Double-click to start San Fran Jado on this PC. Needs Node.js (https://nodejs.org, the LTS button).
+rem San Fran Jado - double-click to start on Windows. Needs Node.js 18 or newer (https://nodejs.org, the LTS button).
+title San Fran Jado
 cd /d "%~dp0"
-where node >nul 2>nul || (echo Node.js is not installed. Install it from https://nodejs.org then double-click this again. & pause & exit /b 1)
-start "" "http://127.0.0.1:4175/src/index.html#desk"
-node server\server.mjs
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js is not installed on this computer.
+  echo Install the LTS version from https://nodejs.org, then double-click this file again.
+  start "" "https://nodejs.org"
+  pause
+  exit /b 1
+)
+echo Starting San Fran Jado. Your browser will open by itself.
+echo Keep this window open while you use the app. Close it to stop.
+node server\server.mjs --open
+echo.
+echo San Fran Jado has stopped.
 pause

@@ -1,0 +1,10 @@
+# Windows needs CRLF in .bat files; macOS and Linux scripts need LF.
+*.bat     text eol=crlf
+*.command text eol=lf
+*.sh      text eol=lf
+*.mjs     text eol=lf
+*.js      text eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.woff2 binary

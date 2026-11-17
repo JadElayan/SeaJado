@@ -46,6 +46,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Runs on any computer; README for ChatGPT — 2026-11-17 (branch `claude/portable`, Claude)
+- **Launchers for Windows, Mac and Linux** (`Start San Fran Jado.bat`, `.command`, `start.sh`). They check for Node.js and open nodejs.org if it is missing.
+- **The server opens the browser itself** when it is ready (`--open`: `start` on Windows, `open` on Mac, `xdg-open` on Linux, otherwise it prints the address). Double-clicking while it is running just opens it again.
+- **Plain-language startup errors:** busy port, Node older than 18. A lock left after a crash is cleared unless the server really answers.
+- `.gitattributes`: CRLF for `.bat`, LF for scripts, binary for images and video.
+- **README.md** rewritten for the owner (install, Windows and Mac first-run prompts, updating, using several computers). New **README_FOR_CHATGPT.md**: every-run steps, each task id and how to finish it, confirmed facts, rules.
+- Checked: 54 backend tests on Node 22 and on Node 18.20, the 67-check browser suite, and startup on Linux (first start, re-launch, restart after a forced kill, busy port). Not run on a real Windows or Mac machine from here; Windows path rules are covered by the static-guard tests.
+
+
 ## Refinements: tracker, hook tests, photo intake, weekly loop — 2026-11-17 (branch `claude/agency-flow`, Claude)
 - **Tracker saved on your computer** (`.runtime/tracker.json` via `/api/tracker`), with a copy in the browser for speed and a one-time move of older browser rows. Customer-shaped fields are refused.
 - **Hook tests:** `hookVariants` in a brief become separate posts with their own tagged links. Each waits until the original has been live 3 days. The weekly report compares them at 1,000+ views each.

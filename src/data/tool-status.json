@@ -36,5 +36,9 @@
       "shares": 7
     }
   ],
-  "photoIntake": "28 owner images catalogued (23 unique); shared brand guide v1 ready. Old concepts need rebriefing."
+  "photoIntake": "28 owner images catalogued (23 unique); shared brand guide v1 ready. Old concepts need rebriefing.",
+  "connectedAccounts": [
+    "@matchastudy56"
+  ],
+  "connectedAccountsNote": "Accounts the ChatGPT worker can post to through Metricool. Add @meiyacandlestudio here only after connecting it in Metricool and checking one post."
 }

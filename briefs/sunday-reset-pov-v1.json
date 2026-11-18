@@ -1,0 +1,94 @@
+{
+ "id": "sunday-reset-pov-v1",
+ "kind": "photo",
+ "title": "pov: your sunday reset finally has a smell",
+ "account": "@matchastudy56",
+ "format": "pov-moment",
+ "pillar": "Spaces",
+ "hookType": "pov-moment",
+ "day": 6,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "POV-moment format: the Sunday reset, the candle appearing naturally on slide 4, a save prompt last.",
+ "hypothesis": "A routine POV, the native style of Vitruvi’s Sunday-reset posts, may reach people who never search for candles. Untested.",
+ "measurement": "Compare saves per 1,000 views and website visits (tagged bio link) with the room-decor post (2,505 views). Judge after 1,000 views; compare the hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://admanage.ai/ad-library/vitruvi",
+   "observed": "Vitruvi hooks such as “POV: you like functional and aesthetic things for your home” and a Sunday-reset caption (Meta ad library data via Admanage and Particl).",
+   "decision": "Use a lowercase “pov:” routine hook and keep the product mid-way, not up front."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a personal room-decor list.",
+   "decision": "Repeat the personal list format, with the candle as one item."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "pov: your sunday reset finally has a smell. No. 04, Asian Plum & Green Tea from meiyacandlestudio.com #sundayreset #cleaningroutine #candletok #slowliving",
+ "style": "Creator slideshow: TikTok-style bold white text on real photos, plain notes slides for list items.",
+ "references": [],
+ "checks": [
+  "Real photographs of the real candle; notes slides are plain text, no generated images.",
+  "The candle is named only after the hook, and only with live product facts.",
+  "No price, offer, health or comparison claim.",
+  "Slides 2, 3 and 5 are plain notes until a real Sunday-reset photo exists (shot list in docs/CONTENT_PLAYBOOK.md)."
+ ],
+ "aiDisclosure": false,
+ "provenance": "Owner-supplied product photographs (asset IDs listed per slide; camera provenance asserted by the owner, not independently authenticated). Cropped to 9:16 and brightness-adjusted only; see docs/brand/derivatives.json. Text added by the Meiya app. No AI-generated imagery. Notes-style slides are plain text drawn by the app.",
+ "brief": "POV-moment format: the Sunday reset, the candle appearing naturally on slide 4, a save prompt last.",
+ "hookVariants": [
+  "pov: sunday reset, but it smells like a garden",
+  "my sunday reset has a smell now"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "pov: your sunday reset finally has a smell",
+   "pos": "top",
+   "photo": "photo-12-garden-hero.jpg",
+   "asset": 12
+  },
+  {
+   "n": 2,
+   "t": "windows open, laundry folded",
+   "pos": "top",
+   "layout": "note"
+  },
+  {
+   "n": 3,
+   "t": "tea brewing, phone in the other room",
+   "pos": "top",
+   "layout": "note"
+  },
+  {
+   "n": 4,
+   "t": "and one candle on the shelf",
+   "pos": "top",
+   "s": "No. 04, Asian Plum & Green Tea: plum, green tea, vetiver",
+   "photo": "photo-28-window-trio-close.jpg",
+   "asset": 28
+  },
+  {
+   "n": 5,
+   "t": "save this for sunday",
+   "pos": "top",
+   "s": "meiyacandlestudio.com",
+   "layout": "note",
+   "cta": true
+  }
+ ]
+}

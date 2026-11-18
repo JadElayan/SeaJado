@@ -11,7 +11,7 @@ test('the gate catches slop, unverified claims and weak posts',()=>{
   [b=>{b.slides[2].t='Asian Plum · Green Tea · Sandalwood'},/notes do not match/],[b=>{b.slides[1].photo=b.slides[0].photo},/same photograph/],
   [b=>{b.slides[1].asset=b.slides[0].asset===12?12:b.slides[0].asset},/near-identical/],[b=>{b.slides[0].asset=7},/screenshot/],
   [b=>{b.caption='Nice candle meiyacandlestudio.com'},/hashtags|too short/],[b=>{b.slides.forEach(s=>delete s.cta)},/website/],
-  [b=>{b.hypothesis=''},/test idea/],[b=>{b.slides=b.slides.slice(0,2)},/three or four frames/],[b=>{b.aiDisclosure=true},/not AI-generated/],
+  [b=>{b.hypothesis=''},/test idea/],[b=>{b.slides=b.slides.slice(0,2)},/3 to 5 frames/],[b=>{b.aiDisclosure=true},/not AI-generated/],
   [b=>{b.slides[0].t='Customers love it: 5-star reviews'},/review/],[b=>{b.kind='concept'},/Old AI-picture concept/]];
  for(const [mut,re] of cases){const b=good();mut(b);const l=brandLint(b,products);assert.equal(l.pass,false,String(re));assert.ok(l.issues.some(i=>re.test(i)),re+' not in '+l.issues.join(' | '));}});
 const base=()=>({briefs,files:Object.fromEntries(briefs.map(b=>[b.id,{bg:b.slides.map(()=>true),finals:b.slides.map(()=>false)}])),campaigns:[],products,branding:{generationReady:false},tools:{posts:[]},decisions:{decisions:[]},tracked:[],now:'2026-11-17T12:00:00Z'});
@@ -27,7 +27,7 @@ test('campaign states move the post through you, Sam and Marcus; the worker gets
  a=run('published',{url:'https://www.tiktok.com/@matchastudy56/video/1'});assert.equal(a.posts.find(p=>p.id==='plum-green-tea-garden-v1').holder,'marcus');
  const i=base();i.tracked=['https://www.tiktok.com/@matchastudy56/video/1'];i.campaigns=[{id:'plum-green-tea-garden-v1',revision:2,status:'published',url:'https://www.tiktok.com/@matchastudy56/video/1'}];assert.equal(agencyState(i).posts.find(p=>p.id==='plum-green-tea-garden-v1').state,'done');
  a=run('rework',{feedback:'darker crop'});const p=a.posts.find(p=>p.id==='plum-green-tea-garden-v1');assert.equal(p.current,'slides');assert.ok(a.claude.some(t=>/darker crop/.test(t.text)));});
-test('standing duties: stale catalog, untracked verified posts, open decisions, thin pipeline',()=>{const i=base();i.products={...products,checkedOn:'2026-10-01'};i.tools={posts:[{url:'https://www.tiktok.com/@m/video/9',views:1}]};i.decisions={decisions:[{id:'d',question:'Q?',status:'open'}]};
+test('standing duties: stale catalog, untracked verified posts, open decisions, thin pipeline',()=>{const i=base();i.briefs=[briefs.find(b=>b.id==='plum-green-tea-garden-v1')];i.products={...products,checkedOn:'2026-10-01'};i.tools={posts:[{url:'https://www.tiktok.com/@m/video/9',views:1}]};i.decisions={decisions:[{id:'d',question:'Q?',status:'open'}]};
  const a=agencyState(i);assert.ok(a.worker.some(t=>t.id==='liam:recheck'));assert.ok(a.you.some(t=>t.id==='marcus:log'));assert.ok(a.you.some(t=>t.id==='decision:d'));assert.ok(a.claude.some(t=>t.id==='bilal:next'));
  assert.equal(a.agents.kaylee.status,'not-connected');assert.ok(a.worker.some(t=>t.id==='augustine:thanks'),'thank-you drafting is a worker job');});
 test('without file information the engine says it does not know instead of guessing',()=>{const i=base();i.files=null;const a=agencyState(i);assert.equal(a.filesKnown,false);for(const p of a.posts)assert.notEqual(p.stages.find(s=>s.key==='slides').state,'done');assert.ok(a.posts.every(p=>['unknown','later'].includes(p.stages.find(s=>s.key==='slides').state)));assert.ok(a.posts.filter(p=>!/-h[bcd]$/.test(p.id)).every(p=>p.stages.find(s=>s.key==='slides').state==='unknown'));});
@@ -92,3 +92,14 @@ test('reply drafts get the same honesty checks as posts',()=>{assert.ok(replyChe
 test('in-app approval is the publishing authorization: the worker message says so, and still requires OWNER APPROVED for everything else',()=>{const i=base();i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'queued'}];const a=agencyState(i),m=workerPrompt(a);
  assert.match(m,/approved in the app \(queued\) is authorized to publish at that exact revision/);assert.match(m,/no separate OWNER APPROVED line is needed/);assert.match(m,/Spending, price changes, new accounts and sending emails or messages still need OWNER APPROVED/);
  assert.match(a.worker.find(t=>t.stage==='publish').text,/authorizes publishing this exact version/);});
+test('formats and accounts: creator posts must read like a person and end with a save prompt; brand posts stay on the brand account',()=>{
+ const c=()=>structuredClone(briefs.find(b=>b.id==='desk-tea-house-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
+ const cases=[[b=>{b.slides[0].t='Meiya No. 04 on my desk'},/reads as an ad/],[b=>{b.slides[0].t='Desk ideas for autumn'},/sound like a person/],[b=>{b.slides[5].t='that is all';b.slides[5].s=''},/reason to save/],
+  [b=>{b.slides=b.slides.slice(0,4)},/5 to 8 frames/],[b=>{b.format='scent-scene'},/belongs on @meiyacandlestudio/],[b=>{b.account='@someone'},/Unknown account/],[b=>{b.format='viral-hack'},/Choose a format/],
+  [b=>{b.slides.forEach(s=>{s.layout='note';delete s.photo})},/real photo of the candle/],[b=>{[b.slides[1],b.slides[3]]=[b.slides[3],b.slides[1]];b.slides.forEach((s,i)=>s.n=i+1);b.slides[1].t='1. a candle that smells like a spring garden';b.slides[1].s='No. 04, Asian Plum & Green Tea';b.slides[3].t='3. a window with soft afternoon light'},/item 1/]];
+ for(const [mut,re] of cases){const b=c();mut(b);const l=brandLint(b,products);assert.equal(l.pass,false,String(re));assert.ok(l.issues.some(i=>re.test(i)),re+' not in '+l.issues.join(' | '))}
+ const brand=structuredClone(briefs.find(b=>b.id==='plum-green-tea-garden-v1'));assert.equal(brand.account,'@meiyacandlestudio');assert.ok(brandLint(brand,products).pass);});
+test('posts for an account Metricool is not connected to are never handed to the worker',()=>{const i=base();i.tools={posts:[],connectedAccounts:['@matchastudy56']};
+ i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'queued',account:'@meiyacandlestudio'},{id:'desk-tea-house-v1',revision:1,status:'queued',account:'@matchastudy56'}];const a=agencyState(i);
+ assert.ok(!a.worker.some(t=>t.post==='plum-green-tea-garden-v1'));assert.ok(a.worker.some(t=>t.post==='desk-tea-house-v1'&&t.stage==='publish'));
+ const p=a.posts.find(p=>p.id==='plum-green-tea-garden-v1');assert.equal(p.state,'blocked');assert.match(p.stages.find(s=>s.key==='publish').text,/not connected to @meiyacandlestudio/);});

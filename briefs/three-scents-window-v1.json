@@ -2,7 +2,7 @@
  "id": "three-scents-window-v1",
  "kind": "photo",
  "title": "Each label is a painting",
- "account": "@matchastudy56",
+ "account": "@meiyacandlestudio",
  "pillar": "Studio / art",
  "hookType": "statement",
  "day": 4,
@@ -81,5 +81,6 @@
    "pos": "top",
    "cta": true
   }
- ]
+ ],
+ "format": "label-art"
 }

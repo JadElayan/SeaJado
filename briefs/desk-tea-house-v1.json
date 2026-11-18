@@ -1,0 +1,100 @@
+{
+ "id": "desk-tea-house-v1",
+ "kind": "photo",
+ "title": "things that make my desk feel like a tea house",
+ "account": "@matchastudy56",
+ "format": "room-list",
+ "pillar": "Spaces",
+ "hookType": "room-list",
+ "day": 5,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "Room-list format: a personal desk list, the candle as one natural item, a save prompt last.",
+ "hypothesis": "A personal list in the style of our best post, with the candle as item 3, should earn more saves than a product post. Untested.",
+ "measurement": "Compare saves per 1,000 views and website visits (tagged bio link) with the room-decor post (2,505 views). Judge after 1,000 views; compare the hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a personal room-decor list.",
+   "decision": "Repeat the personal list format, with the candle as one item."
+  },
+  {
+   "url": "https://nestscale.com/blog/tiktok-photo-carousel-ideas.html",
+   "observed": "Slideshow guides (vendor) recommend curated lists, a hook on slide 1, one consistent style and a closing save prompt.",
+   "decision": "6 slides, numbered items, save prompt last."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "things that make my desk feel like a tea house. the candle is No. 04, Asian Plum & Green Tea: meiyacandlestudio.com #desksetup #tealover #candletok #roomdecor",
+ "style": "Creator slideshow: TikTok-style bold white text on real photos, plain notes slides for list items.",
+ "references": [],
+ "checks": [
+  "Real photographs of the real candle; notes slides are plain text, no generated images.",
+  "The candle is named only after the hook, and only with live product facts.",
+  "No price, offer, health or comparison claim.",
+  "Item 3 is the only product slide; slides 2, 3 and 5 are plain notes until lifestyle photos arrive."
+ ],
+ "aiDisclosure": false,
+ "provenance": "Owner-supplied product photographs (asset IDs listed per slide; camera provenance asserted by the owner, not independently authenticated). Cropped to 9:16 and brightness-adjusted only; see docs/brand/derivatives.json. Text added by the Meiya app. No AI-generated imagery. Notes-style slides are plain text drawn by the app.",
+ "brief": "Room-list format: a personal desk list, the candle as one natural item, a save prompt last.",
+ "hookVariants": [
+  "my desk, but make it a tea house",
+  "how I made my desk feel calmer"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "things that make my desk feel like a tea house",
+   "pos": "top",
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24
+  },
+  {
+   "n": 2,
+   "t": "1. a window with soft afternoon light",
+   "pos": "top",
+   "layout": "note"
+  },
+  {
+   "n": 3,
+   "t": "2. green tea after 3pm instead of coffee",
+   "pos": "top",
+   "layout": "note"
+  },
+  {
+   "n": 4,
+   "t": "3. a candle that smells like a spring garden",
+   "pos": "top",
+   "s": "No. 04, Asian Plum & Green Tea",
+   "photo": "photo-13-garden-angle.jpg",
+   "asset": 13
+  },
+  {
+   "n": 5,
+   "t": "4. one shelf, only things I actually use",
+   "pos": "top",
+   "layout": "note"
+  },
+  {
+   "n": 6,
+   "t": "save this for your next desk reset",
+   "pos": "top",
+   "s": "No. 04 is at meiyacandlestudio.com",
+   "layout": "note",
+   "cta": true
+  }
+ ]
+}

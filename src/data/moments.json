@@ -1,0 +1,35 @@
+{
+ "note": "Holiday planner and idea templates (owner request 2026-11-18). Each moment has a date and the ideas worth posting before it. Ideas only use confirmed offers from products.json. The owner picks Make this or Skip; Claude writes a brief only for chosen ideas, and only while fewer than 3 posts wait on the desk. Pictures: real photos, AI only for close-up product shots.",
+ "leadDays": 12,
+ "moments": [
+  {"id": "thanksgiving", "date": "2026-11-26", "name": "Thanksgiving", "why": "Friendsgiving and dinner invitations: people look for a small host gift."},
+  {"id": "black-friday", "date": "2026-11-27", "name": "Black Friday", "why": "Biggest shopping day. No made-up discount: lead with what is already true (free shipping over $40)."},
+  {"id": "small-business-saturday", "date": "2026-11-28", "name": "Small Business Saturday", "why": "People actively look for small shops to buy gifts from."},
+  {"id": "cyber-monday", "date": "2026-11-30", "name": "Cyber Monday", "why": "Online gift shopping peak: the $80 four-candle bundle is an easy gift set."},
+  {"id": "secret-santa", "date": "2026-12-12", "opens": "2026-11-28", "name": "Secret Santa season", "why": "Most Secret Santa limits are $25; every candle is $24.99."},
+  {"id": "ship-by-christmas", "date": null, "decision": "ship-by-christmas", "name": "Last day to order for Christmas", "why": "A real deadline pushes people who were waiting. Needs your date first."},
+  {"id": "christmas", "date": "2026-12-25", "opens": "2026-12-01", "postBy": "2026-12-15", "name": "Christmas gifts", "why": "Gift shoppers search by the person: a candle that matches their friend's favourite drink."},
+  {"id": "new-year", "date": "2027-01-01", "name": "New Year", "why": "Fresh start, new desk, new routine."},
+  {"id": "lunar-new-year", "date": "2027-02-06", "opens": "2027-01-20", "name": "Lunar New Year", "why": "Our East Asian label art fits, and mandarins are a New Year symbol: No.03 Mandarin & Osmanthus."},
+  {"id": "valentines", "date": "2027-02-14", "opens": "2027-01-31", "name": "Valentine’s Day", "why": "Galentine's and small gifts for friends."}
+ ],
+ "ideas": [
+  {"id": "friendsgiving-host", "moment": "thanksgiving", "who": "your Friendsgiving host", "candles": ["01"], "hook": "bringing this to Friendsgiving", "slides": ["your real photo of a Friendsgiving table or dinner", "No.01 Yuzu & Sweet Orange: “a gift for the host · link in bio”"], "photos": ["No.01 on its own (you have none yet)", "a dinner table or Friendsgiving photo"]},
+  {"id": "black-friday-free-shipping", "moment": "black-friday", "who": "anyone shopping today", "candles": ["04", "02"], "offer": "freeShipping", "hook": "your 2 gifts ship free", "slides": ["two candles together", "“2 candles = free shipping (over $40) · link in bio”"], "photos": ["two candles side by side"]},
+  {"id": "shop-small", "moment": "small-business-saturday", "who": "people shopping small", "candles": ["04", "02", "03"], "hook": "if you’re shopping small this year", "slides": ["the window trio photo (you have it)", "“four candles, $24.99 each · link in bio”"], "photos": []},
+  {"id": "cyber-monday-bundle", "moment": "cyber-monday", "who": "four friends", "candles": ["01", "02", "03", "04"], "offer": "bundle", "hook": "4 friends, 4 candles, $80", "slides": ["all four candles in a row", "“all four for $80 · link in bio”"], "photos": ["all four candles in a row on wood"]},
+  {"id": "secret-santa-under-25", "moment": "secret-santa", "who": "your Secret Santa", "candles": ["04"], "hook": "your Secret Santa gift under $25", "slides": ["No.04 wrapped or with a gift tag", "“$24.99 · link in bio”"], "photos": ["a candle with ribbon, tissue or a gift tag"]},
+  {"id": "ship-by-christmas", "moment": "ship-by-christmas", "who": "last-minute shoppers", "candles": ["02", "04"], "hook": "your last day to order for Christmas", "slides": ["two candles together", "“order by [your date] · link in bio”"], "photos": []},
+  {"id": "new-year-desk", "moment": "new-year", "who": "you", "candles": ["04"], "hook": "my desk for the new year", "slides": ["your real desk photo", "No.04 by the window: “link in bio”"], "photos": ["your desk, tidy, daylight"]},
+  {"id": "lunar-new-year-mandarins", "moment": "lunar-new-year", "who": "your Lunar New Year table", "candles": ["03"], "hook": "mandarins for your Lunar New Year table", "slides": ["your real photo of mandarins", "No.03 Mandarin & Osmanthus: “link in bio”"], "photos": ["a bowl of mandarins", "No.03 on its own"]},
+  {"id": "galentine", "moment": "valentines", "who": "your Galentine", "candles": ["02"], "hook": "gift idea for your Galentine", "slides": ["your photo with a friend’s drink or a small gift", "No.02 Jasmine & White Tea: “link in bio”"], "photos": ["a small gift moment with a friend"]}
+ ],
+ "who": [
+  {"id": "matcha-friend", "label": "your matcha friend", "candle": "04", "photo": "a matcha drink (you have one)"},
+  {"id": "molly-tea-friend", "label": "your Molly Tea friend", "candle": "02", "photo": "a Molly Tea cup (you have some)"},
+  {"id": "roommate", "label": "your roommate", "candle": "01", "photo": "a cosy room photo"},
+  {"id": "coworker", "label": "your coworker", "candle": "04", "photo": "a desk photo"},
+  {"id": "tea-lover", "label": "the tea lover in your life", "candle": "02", "photo": "a cup of tea"}
+ ],
+ "giftMoments": ["christmas"]
+}

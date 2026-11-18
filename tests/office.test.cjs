@@ -34,6 +34,7 @@ await p.click('button[aria-label^="Open your desk"]');await p.waitForTimeout(650
 ok('owner desk opens on To do: a plain checklist, honest about preview mode',/things? to do|Nothing to do/.test(await p.textContent('.owTodo h2'))&&/Preview only/.test(await p.textContent('.owTodo'))&&await p.locator('.owList li').count()>=1&&await p.locator('.owTabs button').count()===3);
 ok('To do keeps the ChatGPT and Claude messages',await p.locator('button:has-text("Copy message for ChatGPT")').count()===1&&await p.locator('button:has-text("Copy message for Claude")').count()===1);
 ok('left panel: date, things to do, next run',/things? to do|Nothing to do/.test(await p.textContent('.owLeft'))&&/Next ChatGPT run/.test(await p.textContent('.owLeft')));
+ok('To do shows the holiday planner and at most 4 idea cards',await p.locator('.owCal li').count()>=1&&await p.locator('.owIdea').count()<=4&&await p.locator('.owIdeas h2').count()===1);
 await p.click('.owTabs button[data-k=posts]');await p.waitForTimeout(800);
 ok('Posts: one card per post, hook tests inside their original, a step bar each',await p.locator('.owCard').count()===3&&await p.locator('.owVariants').count()===3&&await p.locator('.owSteps').count()===3,String(await p.locator('.owCard').count()));
 ok('creator posts list the words to type in TikTok',await p.locator('.owWords').count()===3);

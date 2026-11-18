@@ -50,6 +50,14 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Holiday planner and idea cards — 2026-11-18 (Claude, owner approved)
+- `src/data/moments.json`: Thanksgiving, Black Friday, Small Business Saturday, Cyber Monday, Secret Santa season, last day to order for Christmas (date from the owner), Christmas, New Year, Lunar New Year (Feb 6, 2027, No.03 Mandarin & Osmanthus) and Valentine's, each with simple 2-slide post ideas using only confirmed offers, plus who × candle ideas for Christmas (matcha friend, Molly Tea friend, roommate, coworker, tea lover).
+- To do shows up to 4 **idea cards** (soonest first) with **Make this / Skip**, the ideas you chose (with Undo), and a **Coming up** calendar with each idea's status. Choices are kept in `.runtime/ideas.json` (`POST /api/ideas`, same-origin).
+- A chosen idea becomes a Claude job (brief with `ideaId`), only while fewer than 3 posts wait on the desk. Ideas never rely on an offer that is not live; the shipping-cutoff idea waits for the owner's date.
+- New open questions for the owner: last order date for Christmas, any Black Friday deal, gift wrap or notes.
+- Fix: a desk whose only jobs were waiting their turn crashed its status line.
+- Tests: 79 backend and 74 browser checks pass.
+
 ## Three real-photo posts; AI only for product shots — 2026-11-18 (Claude, owner feedback)
 - Owner: generated scene pictures are not usable; AI is only for stylised close-up product photos. Stony's check now rejects AI scene slides. Pictures are real photos (the owner's own, or used with permission).
 - The desk holds three simple posts (owner posts one a day): "if you like Molly Tea" (Molly Tea cup → No.02, 2 slides), "gift idea for your Molly Tea friend" (2×2 Molly Tea grid → No.02 with price, 2 slides), "if you like matcha" (matcha photo → No.04 → No.04 by the window). Everything else archived. Creator posts may now have 2 slides.

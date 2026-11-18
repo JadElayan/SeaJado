@@ -8,7 +8,7 @@ const bioDone=()=>{try{return JSON.parse(localStorage.getItem('meiya-bio-v1'))||
 function trackedKeys(){try{return loadPosts().flatMap(p=>[p.url,p.show,p.id].filter(Boolean))}catch{return[]}}
 async function agencyRefresh(){let inputs=null;
   if(/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/agency',{cache:'no-store'});if(r.ok){const d=await r.json();inputs=d.inputs;agencyOnline=true}}catch{}}
-  if(!inputs){agencyOnline=false;const D=window.MEIYA_DATA||{};inputs={briefs:expandBriefs(window.MEIYA_BRIEFS||[]),files:null,campaigns:[],imageJobs:[],branding:D.branding,tools:D.tools,products:D.products,decisions:D.decisions}}
+  if(!inputs){agencyOnline=false;const D=window.MEIYA_DATA||{};inputs={briefs:expandBriefs(window.MEIYA_BRIEFS||[]),files:null,campaigns:[],imageJobs:[],branding:D.branding,tools:D.tools,products:D.products,decisions:D.decisions,moments:D.moments}}
   agencyIn=inputs;agency=agencyState({...inputs,tracked:trackedKeys(),bioSet:bioDone()});flowRenderKey='';renderFlow();return agency}
 window.agencyRefresh=agencyRefresh;
 

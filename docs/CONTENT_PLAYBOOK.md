@@ -32,10 +32,19 @@ Voluspa's "5.7M views" claims ([Osmoz](https://www.osmoz.fr/en/?p=14158)) contra
 - This is where reach and sales come from.
 - Formats: **room-list**, **pov-moment** and **scent-compare**.
 
+## AI studio photos (owner decision, 2026-11-18)
+
+When real photos aren't good enough, ChatGPT generates clean studio shots, like assets 29 and 30: warm grey backdrop, soft light, one candle, the real label reproduced exactly.
+- The engine gives the worker a `james:studio-<no>` job for any scent with fewer than 3 usable photos. The job lists that scent's real label references.
+- The worker hands each photo in with `node tools/worker-job.mjs photo <file.jpg> <01-04> "<description>"`.
+- **Every generated photo waits for your label check** on Stony's desk (name, number, notes, small print). Until you press "Label is right", no post can use it. Rejected photos are never used.
+- A post using an AI photo must say so (`ai: true` on the slide, `aiDisclosure: true`, provenance naming the images). The worker must switch on TikTok's AI-generated label, and the receipt has to confirm it.
+
 ## The formats
 
 | Format | Account | Shape | Checks |
 |---|---|---|---|
+| `product-card` | brand | studio shot with name and **price** → label close-up → notes and website (Boy Smells-style) | the live price on a slide; exact notes |
 | `scent-scene` | brand | store's scene line on the hero photo → candle name → exact notes → quiet website close | a notes slide that matches the live product page |
 | `label-art` | brand | the jar or label close-up → what the artwork shows → which scent → close | |
 | `room-list` | creator | personal hook (no brand name) → 3–6 numbered items, the candle is not item 1 → save prompt | ≥3 numbered items; candle not first |

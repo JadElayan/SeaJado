@@ -11,7 +11,7 @@ test('the gate catches slop, unverified claims and weak posts',()=>{
   [b=>{b.slides[2].t='Asian Plum · Green Tea · Sandalwood'},/notes do not match/],[b=>{b.slides[1].photo=b.slides[0].photo},/same photograph/],
   [b=>{b.slides[1].asset=b.slides[0].asset===12?12:b.slides[0].asset},/near-identical/],[b=>{b.slides[0].asset=7},/screenshot/],
   [b=>{b.caption='Nice candle meiyacandlestudio.com'},/hashtags|too short/],[b=>{b.slides.forEach(s=>delete s.cta)},/website/],
-  [b=>{b.hypothesis=''},/test idea/],[b=>{b.slides=b.slides.slice(0,2)},/3 to 5 frames/],[b=>{b.aiDisclosure=true},/not AI-generated/],
+  [b=>{b.hypothesis=''},/test idea/],[b=>{b.slides=b.slides.slice(0,2)},/3 to 5 frames/],[b=>{b.aiDisclosure=true},/aiDisclosure: false/],
   [b=>{b.slides[0].t='Customers love it: 5-star reviews'},/review/],[b=>{b.kind='concept'},/Old AI-picture concept/]];
  for(const [mut,re] of cases){const b=good();mut(b);const l=brandLint(b,products);assert.equal(l.pass,false,String(re));assert.ok(l.issues.some(i=>re.test(i)),re+' not in '+l.issues.join(' | '));}});
 const base=()=>({briefs,files:Object.fromEntries(briefs.map(b=>[b.id,{bg:b.slides.map(()=>true),finals:b.slides.map(()=>false)}])),campaigns:[],products,branding:{generationReady:false},tools:{posts:[]},decisions:{decisions:[]},tracked:[],now:'2026-11-17T12:00:00Z'});
@@ -103,3 +103,14 @@ test('posts for an account Metricool is not connected to are never handed to the
  i.campaigns=[{id:'plum-green-tea-garden-v1',revision:1,status:'queued',account:'@meiyacandlestudio'},{id:'desk-tea-house-v1',revision:1,status:'queued',account:'@matchastudy56'}];const a=agencyState(i);
  assert.ok(!a.worker.some(t=>t.post==='plum-green-tea-garden-v1'));assert.ok(a.worker.some(t=>t.post==='desk-tea-house-v1'&&t.stage==='publish'));
  const p=a.posts.find(p=>p.id==='plum-green-tea-garden-v1');assert.equal(p.state,'blocked');assert.match(p.stages.find(s=>s.key==='publish').text,/not connected to @meiyacandlestudio/);});
+test('AI photos: a post using one must carry the AI label; the product card must show the live price',()=>{const c=()=>structuredClone(briefs.find(b=>b.id==='no04-product-card-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
+ let b=c();b.aiDisclosure=false;assert.ok(brandLint(b,products).issues.some(i=>/must carry the TikTok AI label/.test(i)));
+ b=c();b.provenance='Studio photos.';assert.ok(brandLint(b,products).issues.some(i=>/which images are AI-generated/.test(i)));
+ b=c();b.slides[0].s='';assert.ok(brandLint(b,products).issues.some(i=>/current price/.test(i)));});
+test('generation: scents without good photos get a studio-shot job; generated photos wait for your label check and are not counted until checked',()=>{
+ const i=base();i.branding={generationReady:true};i.assets=[{id:29,scent:'04',crop:'m',needsReview:false},{id:30,scent:'04',crop:'m',needsReview:false},{id:12,scent:'04',crop:'m',needsReview:false},{id:5,scent:'01'}];
+ let a=agencyState(i);for(const no of ['01','02','03'])assert.ok(a.worker.some(t=>t.id==='james:studio-'+no),no);assert.ok(!a.worker.some(t=>t.id==='james:studio-04'));
+ const j=a.worker.find(t=>t.id==='james:studio-01');assert.match(j.text,/assets 5/);assert.equal(j.model.tier,'decide');
+ i.assets.push({id:40,scent:'01',crop:'m',needsReview:true,aiGenerated:true});a=agencyState(i);
+ assert.ok(!a.worker.some(t=>t.id==='james:studio-01'),'no second batch while one waits for the label check');assert.ok(a.you.some(t=>t.id==='stony:label-check'&&/40/.test(t.text)));assert.ok(!a.worker.some(t=>t.id==='stony:photos'));
+ i.branding={generationReady:false};assert.ok(!agencyState(i).worker.some(t=>t.id.startsWith('james:studio-')),'no generation while generation is off');});

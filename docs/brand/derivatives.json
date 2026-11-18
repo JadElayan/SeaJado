@@ -124,5 +124,41 @@
   "brightness": 1.12,
   "bytes": 328870,
   "sha256": "804a8b1b90c4e8af0b1ed868aeb1c0e93dfbf8438f55709df8a8cd207a12b523"
+ },
+ {
+  "file": "media/photo-29-studio-no04-close.jpg",
+  "sourceAssetId": 29,
+  "source": "assets/product-shoot/2026-11-18/29-studio-no04-close.webp",
+  "cropBox": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 340878,
+  "sha256": "b5a9857bb4b92a64568e19bc56f6be81f4e85998c79aa93b3aad359a3bcfd8b9"
+ },
+ {
+  "file": "media/photo-30-studio-no04-hero.jpg",
+  "sourceAssetId": 30,
+  "source": "assets/product-shoot/2026-11-18/30-studio-no04-hero.webp",
+  "cropBox": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 199575,
+  "sha256": "79cc68e4eb6cf8c6c080b485f08c41a6d9036885bb69fd4e0c8ad29495928893"
  }
 ]

@@ -1,0 +1,90 @@
+{
+ "id": "no04-product-card-v1",
+ "kind": "photo",
+ "title": "No. 04 · Asian Plum & Green Tea · $24.99",
+ "account": "@meiyacandlestudio",
+ "format": "product-card",
+ "pillar": "Scent / tea",
+ "hookType": "product",
+ "day": 1,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "note": "Product card, Boy Smells-style: a clean studio shot, the name and price, the notes, where to buy. Nothing else.",
+ "hypothesis": "A plain product card with the price may convert better from profile visits than mood posts, because it answers ‘what is it and how much’. Untested.",
+ "measurement": "Profile-visit to website-click rate and orders from the tagged bio link, compared with the scent-scene post. Judge after 1,000 views.",
+ "research": [
+  {
+   "url": "https://www.latterly.org/le-labo-marketing-strategy/",
+   "observed": "Le Labo keeps a restrained voice and lets the product and its label carry the brand.",
+   "decision": "Nothing but the product, its name, price and notes."
+  },
+  {
+   "url": "https://boysmells.com/products/woodphoria-candle-9oz",
+   "observed": "Boy Smells’ own product page leads with the product, its fragrance notes and the price. The owner reports their TikTok posts use the same shape: product shot, price, shop link.",
+   "decision": "Copy the shape: product, price, link, nothing else."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: $24.99, notes Asian Plum · Green Tea · Vetiver.",
+   "decision": "Use the price and notes word for word."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "No. 04, Asian Plum & Green Tea. $24.99, free shipping over $40. meiyacandlestudio.com #MeiyaCandleStudio #candletok #greentea #homefragrance",
+ "style": "Brand catalogue: warm grey studio shots, serif type, nothing else.",
+ "references": [],
+ "checks": [
+  "Slides 1–2 are AI-generated studio images whose label was checked against the real No. 04 (assets 29, 30); slide 3 is a real photograph (asset 24).",
+  "TikTok AI-generated label must be on when posting.",
+  "Price and notes from the live product page, 2026-11-17."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides 1 and 2: AI-generated studio images supplied by the owner (assets 29, 30), label checked against the real candle. Slide 3: owner-supplied photograph (asset 24). Text added by the Meiya app.",
+ "brief": "Product card: studio hero with name and price, label close-up with the notes, a real photo closing to the website.",
+ "hookVariants": [
+  "Asian Plum & Green Tea, $24.99"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "photo": "photo-30-studio-no04-hero.jpg",
+   "asset": 30,
+   "ai": true,
+   "k": "No. 04",
+   "t": "Asian Plum & Green Tea",
+   "pos": "top",
+   "s": "$24.99"
+  },
+  {
+   "n": 2,
+   "photo": "photo-29-studio-no04-close.jpg",
+   "asset": 29,
+   "ai": true,
+   "k": "Meiya Candle Studio",
+   "t": "No. 04, up close.",
+   "pos": "top"
+  },
+  {
+   "n": 3,
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24,
+   "k": "Fragrance notes",
+   "t": "Asian Plum · Green Tea · Vetiver",
+   "cta": true,
+   "pos": "top"
+  }
+ ]
+}

@@ -50,6 +50,10 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## City desktop icon — 2026-11-18 (Claude)
+- `assets/san-fran-jado.ico` / `.png` redrawn as a 64×64 pixel preview of the city (Meiya tower, bridge, blue and purple towers, sun, street), using the app's own colours, with a red MEIYA badge in the bottom-left.
+
+
 ## Desktop icon — 2026-11-18 (Claude)
 - `assets/san-fran-jado.ico` (16–256 px) and `.png`: a pixel-art Meiya candle for the desktop shortcut. README explains how to set it.
 

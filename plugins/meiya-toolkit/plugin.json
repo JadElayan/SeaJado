@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "meiya-toolkit",
+  "version": "1.0.0",
+  "description": "Private SeaJado workflows for Meiya brand review, scene assembly, and campaign reporting."
+}

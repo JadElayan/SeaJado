@@ -1,0 +1,20 @@
+{
+  "name": "seajado",
+  "interface": {
+    "displayName": "SeaJado"
+  },
+  "plugins": [
+    {
+      "name": "meiya-toolkit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/meiya-toolkit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

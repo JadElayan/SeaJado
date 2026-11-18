@@ -31,3 +31,7 @@ The launchers run `node tools/update.mjs` before starting. It only fast-forwards
 11. The main reference photo is AI-generated (owner confirmed 2026-11-16). Label posts that use it as AI-generated, never describe it as a camera photo, and never claim it shows something the real candle does not.
 12. Claude and ChatGPT coordinate through `inbox/` (see `inbox/README.md`). **Approving a post in the app IS the owner's approval to publish it** (owner decision, 2026-11-18): a post queued by the app's Approve button (confirmed in a dialog, undoable until the worker claims it, tied to that exact revision and its media fingerprints) may be published without a separate `OWNER APPROVED:` line. Everything else still needs an `OWNER APPROVED:` line from the owner in the inbox or chat: spending money, changing prices, creating accounts, and sending emails or messages.
 
+
+## Meiya production skills
+
+For creative brand review, scene assembly, or marketing reporting, read the matching skill under [plugins/meiya-toolkit/skills](plugins/meiya-toolkit/skills). The SeaJado marketplace provides the same skills to Codex. Claude can read the shared files directly or load the plugin folder.

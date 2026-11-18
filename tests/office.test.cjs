@@ -32,16 +32,16 @@ for(const n of names){
 // owner
 await p.click('button[aria-label^="Open your desk"]');await p.waitForTimeout(650);
 ok('owner desk opens on Today, in honest preview mode',/Preview mode/.test(await p.textContent('.today'))&&/Every post, desk by desk/.test(await p.textContent('.today')));
-ok('Today shows every post across the eight desks',await p.locator('.pipe tr').count()===13&&await p.locator('.pipe td.unknown').count()===5&&await p.locator('.pipe td.later').count()===7,String(await p.locator('.pipe tr').count()));
+ok('Today shows every post across the eight desks',await p.locator('.pipe tr').count()===14&&await p.locator('.pipe td.unknown').count()===5&&await p.locator('.pipe td.later').count()===8,String(await p.locator('.pipe tr').count()));
 ok('Today has the worker and Claude messages',await p.locator('button:has-text("Copy message for ChatGPT")').count()===1&&await p.locator('button:has-text("Copy message for Claude")').count()===1);
 await p.click('.ownerRight > .segs button:has-text("Desk")');await p.waitForTimeout(400);
-ok('desk lists 5 photo briefs and 7 hook tests',await p.locator('.pcard').count()===12&&/12In production/.test(await p.textContent('.tiles')),(await p.textContent('.tiles')));
+ok('desk lists 5 posts and 8 hook tests',await p.locator('.pcard').count()===13&&/13In production/.test(await p.textContent('.tiles')),(await p.textContent('.tiles')));
 await p.click('.pcard >> nth=0 >> button.prim:has-text("Open")');await p.waitForTimeout(500);
 ok('desk detail shows Stony’s brand check and the photo sources',/Stony’s brand check · passes/.test(await p.textContent('#rightBody'))&&/(owner photograph|AI-generated studio image \(label checked\)), asset \d+/.test(await p.textContent('#rightBody')));
 ok('photo posts never ask for generated images',await p.locator('button:has-text("Copy ChatGPT image prompts")').count()===0);
 await p.click('text=← Back to my desk');await p.waitForTimeout(200);
 ok('submitted-by is shown on cards',/Submitted by (Bilal|James|Kian)/.test(await p.textContent('.pcard')));
-ok('both photo briefs render without errors',await p.evaluate(()=>{try{const cv=document.createElement('canvas');cv.width=216;cv.height=384;const g=cv.getContext('2d');SHOWS.forEach(s=>s.slides.forEach(sl=>renderSlide(g,sl,216,384)));return SHOWS.length===12&&SHOWS.every(s=>s.kind==='photo'&&s.slides.length>=3)}catch(e){return String(e)}}));
+ok('both photo briefs render without errors',await p.evaluate(()=>{try{const cv=document.createElement('canvas');cv.width=216;cv.height=384;const g=cv.getContext('2d');SHOWS.forEach(s=>s.slides.forEach(sl=>renderSlide(g,sl,216,384)));return SHOWS.length===13&&SHOWS.every(s=>s.kind==='photo'&&s.slides.length>=3)}catch(e){return String(e)}}));
 ok('every live brief passes the brand gate in the browser too',await p.evaluate(()=>SHOWS.every(s=>brandLint(s.brief,MEIYA_DATA.products).pass)));
 await p.keyboard.press('Escape');await p.waitForTimeout(500);
 ok('eight handoff lines and ten desk markers are drawn',(await p.locator('#transferLines .flowPath').count())===8&&(await p.locator('#transferLines .deskMark').count())===10,String(await p.locator('#transferLines .flowPath').count()));
@@ -59,15 +59,15 @@ ok('note persists',(await p.inputValue('#roleNote'))==='remember the matcha shot
 ok('tracker empty state',/No posts logged yet/.test(await p.textContent('.ins')));
 await p.click('.addbox summary');
 const addPost=async(show)=>{await p.selectOption('.arow select',show);await p.click('text=Add to tracker')};
-for(let i=0;i<3;i++)await addPost('plum-green-tea-garden-v1');
-for(let i=0;i<3;i++)await addPost('three-scents-window-v1');
+for(let i=0;i<3;i++)await addPost('no04-product-card-v2');
+for(let i=0;i<3;i++)await addPost('label-prints-v1');
 ok('6 rows logged',await p.locator('.log tbody tr, .log tr').count()===7);
 await p.click('text=Add my @matchastudy56 post');await p.click('text=Add my @matchastudy56 post');
 ok('baseline post added once',(await p.evaluate(()=>loadPosts().filter(q=>q.id==='baseline-matchastudy56').length))===1&&(await p.evaluate(()=>loadPosts().find(q=>q.id==='baseline-matchastudy56').views))===2496);
 await p.evaluate(()=>{savePosts(loadPosts().filter(q=>q.id!=='baseline-matchastudy56'))});await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(700);await p.click('button[aria-label^="Visit Marcus"]');await p.waitForTimeout(600);
 const rows=await p.locator('.log tr').count();
 for(let r=1;r<rows;r++){const row=p.locator('.log tr').nth(r);const show=(await row.locator('td.hk b').textContent()).trim();
-  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='plum-green-tea-garden-v1'?'3':'0')}
+  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='no04-product-card-v2'?'3':'0')}
 await p.waitForTimeout(100);
 const insText=await p.textContent('.ins');
 const gift=await p.locator('.ins tr',{hasText:'Scent / tea'}).textContent(),scent=await p.locator('.ins tr',{hasText:'Studio / art'}).textContent();
@@ -91,7 +91,7 @@ ok('queue starts empty',/Nothing is queued/.test(await p.textContent('#rightBody
 await p.keyboard.press('Escape');
 // slides: 9 shows, nav, export, ratio
 await p.click('button[aria-label^="Visit James"]');await p.waitForTimeout(650);
-ok('12 slideshows',await p.locator('.vbar select option').count()===12);
+ok('13 slideshows',await p.locator('.vbar select option').count()===13);
 await p.click('button[aria-label="Next slide"]');ok('next slide',/Slide 2 of \d/.test(await p.textContent('.count')));
 await p.focus('.viewer');await p.keyboard.press('ArrowRight');ok('arrow key',/Slide 3 of \d/.test(await p.textContent('.count')));
 await p.click('text=Export slide PNG');await p.waitForTimeout(300);ok('export from a double-clicked file explains itself instead of failing silently',/launcher to export/.test(await p.textContent('.vstat')));

@@ -34,7 +34,7 @@ const AGENCY_CLAIMS=[
   [/hand[- ]?poured|handmade|hand[- ]made|small[- ]batch/i,'a manufacturing claim']];
 
 /* Phrases that read as filler. A post that leans on them says nothing specific about this candle. */
-const AGENCY_SLOP=/elevate your|cozy vibes|vibes\b|perfect for (any|every)|indulge|transform your|self[- ]care|treat yourself|must[- ]have|game[- ]?changer|level up|obsessed|you need this|trust me|luxur(y|ious)|unforgettable|experience the|sanctuary|ambiance|aesthetic af|run don.?t walk|link in bio/i;
+const AGENCY_SLOP=/elevate your|cozy vibes|vibes\b|perfect for (any|every)|indulge|transform your|self[- ]care|treat yourself|must[- ]have|game[- ]?changer|level up|obsessed|you need this|trust me|luxur(y|ious)|unforgettable|experience the|sanctuary|ambiance|aesthetic af|run don.?t walk/i;  /* "link in bio" is the owner's chosen call to action until TikTok Shop exists */
 /* Hook tests: a brief may carry hookVariants (other slide-1 lines). Each becomes its own post with its own id and tagged link,
    identical except slide 1, so Marcus can compare like with like. A variant waits until the original has been live 3 days. */
 const HOOK_LETTERS='BCD';
@@ -77,7 +77,10 @@ function brandLint(brief,products,decisions){
   if(!fmt)issues.push('Choose a format from the playbook: '+Object.keys(FORMATS).join(', ')+'.');else if(acc&&fmt.account!==brief.account)issues.push('Format “'+fmt.name+'” belongs on '+fmt.account+', not '+brief.account+'.');
   if(acc){const [lo,hi]=acc.frames;if(slides.length<lo||slides.length>hi)issues.push(acc.label+' posts use '+lo+' to '+hi+' frames (this has '+slides.length+').')}
   slides.forEach(s=>{
-    if(s.layout!=='note'&&!/^photo-\d+-[a-z0-9-]+\.jpg$/.test(s.photo||''))issues.push('Slide '+s.n+' has no staged product photograph.');
+    if(s.layout==='scene'){const sc=String(s.scene||'');if(sc.trim().length<40)issues.push('Slide '+s.n+' is a scene but its scene description is too short (40+ characters: what is in the picture, light, mood).');
+      if(/\b(candles?|jars?|meiya|labels?)\b/i.test(sc.replace(/\bno (candles?|jars?|products?|labels?|text|logos?)\b/gi,'')))issues.push('Slide '+s.n+' scene asks for the candle. Scenes never show the product; the real candle comes from checked photos.');
+      if(s.ai!==true)issues.push('Slide '+s.n+' is a generated scene, so mark it ai: true.')}
+    else if(s.layout!=='note'&&!/^photo-\d+-[a-z0-9-]+\.jpg$/.test(s.photo||''))issues.push('Slide '+s.n+' has no staged product photograph.');
     if(AGENCY_BANNED_ASSETS[s.asset])issues.push('Slide '+s.n+' uses asset '+s.asset+': '+AGENCY_BANNED_ASSETS[s.asset]+'.');
     const words=String(s.t||'').trim().split(/\s+/).filter(Boolean).length;
     if(words>12)issues.push('Slide '+s.n+' has '+words+' words. Keep one short thought per slide (12 words or fewer).');
@@ -89,8 +92,8 @@ function brandLint(brief,products,decisions){
   const hook=String((slides[0]||{}).t||'').trim(),hw=hook.split(/\s+/).filter(Boolean).length;
   if(!hook)issues.push('Slide 1 has no line. The first frame needs one short, specific line.');else if(hw>10)issues.push('The slide 1 line has '+hw+' words. Keep the hook to 10 words or fewer.');
   const slop=AGENCY_SLOP.exec(text);if(slop)issues.push('Filler phrase “'+slop[0]+'”. Say something specific to this candle instead.');
-  const photos=slides.filter(s=>s.layout!=='note').map(s=>s.photo).filter(Boolean);if(new Set(photos).size!==photos.length)issues.push('The same photograph is used on two slides. Every frame needs its own picture.');
-  const shots=slides.filter(s=>s.layout!=='note').map(s=>AGENCY_DUPLICATES[s.asset]||s.asset);if(new Set(shots).size!==shots.length)issues.push('Two slides use near-identical shots (asset manifest). Viewers see a repeated frame; pick a different angle.');
+  const photos=slides.filter(s=>s.photo).map(s=>s.photo);if(new Set(photos).size!==photos.length)issues.push('The same photograph is used on two slides. Every frame needs its own picture.');
+  const shots=slides.filter(s=>s.photo).map(s=>AGENCY_DUPLICATES[s.asset]||s.asset);if(new Set(shots).size!==shots.length)issues.push('Two slides use near-identical shots (asset manifest). Viewers see a repeated frame; pick a different angle.');
   const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(named.length&&!named.some(p=>text.toLowerCase().includes(p.name.toLowerCase())||p.name.split(' & ').every(w=>text.toLowerCase().includes(w.toLowerCase()))))issues.push('The post never names the candle it shows.');
   const cap=String(brief.caption||''),tags=(cap.match(/#[A-Za-z0-9_]+/g)||[]).length;
   if(cap.length<40)issues.push('The caption is too short to say what this is.');if(cap.length>400)issues.push('The caption is over 400 characters. Cut it.');
@@ -101,12 +104,15 @@ function brandLint(brief,products,decisions){
     if(!PERSONAL.test(hook))issues.push('Slide 1 should sound like a person (you, my, I, pov), not a brand.');
     const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(/meiya/i.test(hook)||named.some(p=>hook.toLowerCase().includes(p.name.toLowerCase())))issues.push('Slide 1 names the brand or candle, which reads as an ad. Lead with the moment; bring the candle in later.');
     const last=slides[slides.length-1]||{};if(!SAVE_PROMPT.test([last.t,last.s].join(' ')))issues.push('The last slide should give a reason to save the post (for example “save this for…”).');
-    if(!slides.some(s=>s.layout!=='note'))issues.push('At least one slide needs a real photo of the candle.')}
+    if(!slides.some(s=>s.photo&&s.layout!=='note'&&s.layout!=='scene'))issues.push('At least one slide needs a real photo of the candle.')}
   const slideText=slides.map(s=>[s.k,s.t,s.s].filter(Boolean).join(' ')).join(' ');
   if(fmt&&fmt.needsPrice&&!prods.some(p=>(brief.products||[]).includes(p.no)&&slideText.includes('$'+p.price)))issues.push('“'+fmt.name+'” shows the current price on a slide ($'+((prods.find(p=>(brief.products||[]).includes(p.no))||{}).price||'?')+').');
   if(fmt&&fmt.needsNotes&&!slides.some(s=>/·/.test(String(s.t||''))))issues.push('“'+fmt.name+'” needs a slide with the exact fragrance notes (Note · Note · Note).');
   if(fmt&&fmt.numbered){const items=slides.filter(s=>/^\s*\d+[.)]/.test(String(s.t||'')));if(items.length<3)issues.push('“'+fmt.name+'” needs at least 3 numbered items.');const firstItem=items[0];if(firstItem&&prods.some(p=>(brief.products||[]).includes(p.no)&&(String(firstItem.t)+' '+String(firstItem.s||'')).toLowerCase().includes(p.name.toLowerCase())))issues.push('The candle is item 1; make it one of the later items so the list feels genuine.')}
   if(String(brief.hypothesis||'').length<30)issues.push('No test idea. Say what this post is trying to learn.');
+  /* the thinking behind the post: written down, so a weak idea is visible before anything is made */
+  const th=brief.thinking||{};
+  for(const [k,q] of [['audience','Who exactly is this for?'],['insight','What true thing about them does it use?'],['whyStop','Why would they stop scrolling on slide 1?'],['whyBuy','Why would they want to buy after the last slide?']])if(String(th[k]||'').trim().length<40)issues.push('Thinking missing: '+q+' (thinking.'+k+', at least 40 characters).');
   if(String(brief.measurement||'').length<30)issues.push('No measurement plan. Say which numbers decide whether it worked.');
   if(!(brief.research||[]).length||!(brief.research||[]).every(r=>/^https:\/\//.test(r.url||'')&&r.observed&&r.decision))issues.push('Every research source needs a link, what was seen and what was decided from it.');
   for(const [re,what] of AGENCY_CLAIMS){const m=re.exec(text);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”). Not verified, so it cannot be used yet.')}
@@ -126,7 +132,7 @@ function brandLint(brief,products,decisions){
   if(usesAI&&!/AI-generated/i.test(String(brief.provenance||'')))issues.push('The provenance must say which images are AI-generated.');
   if(!brief.facts||!brief.facts.checkedOn)issues.push('Liam has not recorded when the product facts were checked.');
   (brief.hookVariants||[]).forEach((h,k)=>{const w=String(h).trim().split(/\s+/).filter(Boolean).length;if(w>10)issues.push('Hook '+HOOK_LETTERS[k]+' has '+w+' words (10 or fewer).');if(AGENCY_SLOP.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' uses filler.');if(String(h).trim().toLowerCase()===hook.toLowerCase())issues.push('Hook '+HOOK_LETTERS[k]+' is the same as slide 1.');for(const [re,what] of AGENCY_CLAIMS)if(re.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' mentions '+what+'.')});
-  slides.forEach(s=>{if(s.layout&&!['full','detail','note'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
+  slides.forEach(s=>{if(s.layout&&!['full','detail','note','scene'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
   if(!issues.length)notes.push('Real photographs only, '+slides.length+' frames, no unverified claims.');
   return{pass:!issues.length,issues,notes}}
 
@@ -211,7 +217,9 @@ function agencyState(input){
     else if(!files)st.push(stageOf('slides','unknown','Open the app through the local server to see which files exist.'));
     else if(!f)st.push(stageOf('slides','unknown','The server does not list this brief yet.'));
     else if(photo){
-      if(!f.bg.every(Boolean))st.push(stageOf('slides','blocked','A staged photograph is missing from media/.','claude'));
+      const missingIdx=f.bg.map((v,i)=>v?null:i).filter(i=>i!==null),missingScenes=missingIdx.filter(i=>(b.slides[i]||{}).layout==='scene');
+      if(missingIdx.length&&missingScenes.length===missingIdx.length){const j=[...jobs].reverse().find(x=>x.briefId===b.id);st.push(branding.generationReady===true?stageOf('slides','active','Waiting for ChatGPT to make '+missingScenes.length+' scene '+(missingScenes.length===1?'picture':'pictures')+' (slides '+missingScenes.map(i=>i+1).join(', ')+'; never the candle).'+(j?' Image request: '+j.state+'.':'')+' Worker: node tools/worker-job.mjs images, then image-claim, save media/'+b.id+'-bg-<slide>.png, then image-complete.','worker'):stageOf('slides','blocked','Scene pictures are needed but image generation is off.','you'))}
+      else if(missingIdx.length)st.push(stageOf('slides','blocked','A staged photograph is missing from media/.','claude'));
       else st.push(stageOf('slides','active',f.finals.every(Boolean)?'Slides are built. Send them to your review.':'Photographs are ready. One click builds the slides and sends them to your review.','you'))}
     else{const j=[...jobs].reverse().find(x=>x.briefId===b.id);
       if(f.bg.every(Boolean))st.push(stageOf('slides','active','Pictures exist. Check every label, then build the slides.','you'));

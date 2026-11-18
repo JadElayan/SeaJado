@@ -1,0 +1,95 @@
+{
+ "id": "label-prints-v1",
+ "kind": "photo",
+ "title": "Each scent has its own print",
+ "account": "@meiyacandlestudio",
+ "format": "label-art",
+ "pillar": "Studio / art",
+ "hookType": "label-art",
+ "day": 2,
+ "submittedBy": "Bilal",
+ "products": [
+  "03",
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "Design and decor lovers who choose objects for how they look on a shelf, and who notice the label art in creator posts.",
+  "insight": "The label artwork is what makes Meiya recognisable among plain candle jars; showing it as a series (a print per scent) turns the range into a collection.",
+  "whyStop": "‘Each scent has its own print’ promises a small reveal, and the close-up of the lantern rewards the swipe.",
+  "whyBuy": "Collectors want the series; seeing two prints makes them curious about the other two, and the link in bio shows all four."
+ },
+ "note": "The label artwork is what makes Meiya recognisable among plain candle jars; showing it as a series (a print per scent) turns the range into a collection.",
+ "hypothesis": "Framing the range as a series of prints may lead to more multi-candle orders. Untested.",
+ "measurement": "Saves and shares per 1,000 views, profile visits, and website visits from the tagged bio link. Judge after 1,000 views; compare hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://www.latterly.org/le-labo-marketing-strategy/",
+   "observed": "Le Labo keeps a restrained voice and lets the product and its label carry the brand.",
+   "decision": "Brand posts: product, label art, price. Nothing else."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/mandarin-osmanthus-no-03",
+   "observed": "Live product page: No. 03 Mandarin & Osmanthus, $24.99.",
+   "decision": "Name No. 03 exactly; its label shows a sailboat (asset 25)."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver, scene line ‘An early spring garden in morning mist’.",
+   "decision": "Use the name, price, notes and scene line word for word."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "Each scent has its own print: a lantern on No. 04, a sailboat on No. 03. All four at meiyacandlestudio.com. #MeiyaCandleStudio #candletok #eastasianart #homedecor",
+ "style": "Brand catalogue: serif, quiet.",
+ "references": [],
+ "checks": [
+  "Only live product facts and confirmed offers.",
+  "No health, comparison-with-brands, review or popularity claim.",
+  "Artwork per the brand guide: No. 04 lantern, No. 03 sailboat."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai use AI-generated studio images supplied by the owner (assets 29, 30), label checked against the real No. 04. Other photos are owner-supplied photographs. Notes slides are plain text drawn by the app.",
+ "brief": "The label artwork is what makes Meiya recognisable among plain candle jars; showing it as a series (a print per scent) turns the range into a collection.",
+ "hookVariants": [
+  "Every Meiya label is a print."
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "Each scent has its own print.",
+   "pos": "top",
+   "k": "Meiya Candle Studio",
+   "photo": "photo-28-window-trio-close.jpg",
+   "asset": 28
+  },
+  {
+   "n": 2,
+   "t": "No. 04 carries a lantern.",
+   "pos": "top",
+   "k": "Asian Plum & Green Tea",
+   "photo": "photo-29-studio-no04-close.jpg",
+   "asset": 29,
+   "ai": true
+  },
+  {
+   "n": 3,
+   "t": "No. 03 carries a sailboat.",
+   "pos": "top",
+   "k": "Mandarin & Osmanthus",
+   "photo": "photo-25-window-no03.jpg",
+   "asset": 25,
+   "cta": true
+  }
+ ]
+}

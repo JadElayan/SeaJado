@@ -84,6 +84,25 @@ A brief may carry `"hookVariants": ["...", "..."]`. Each becomes its own post (`
 - **New photos:** Stony's desk → **Add photos**. The original is kept byte for byte under `assets/product-shoot/<date>/`, and a 9:16 crop goes to `media/photo-<id>-<name>.jpg`. Both are recorded in `docs/brand/asset-manifest.json` with `needsReview: true`, and duplicates are refused.
 - **Marcus's tracker:** saved on your computer (`.runtime/tracker.json`) through the server, so clearing the browser no longer loses it. Rows from before this change are moved up automatically the first time.
 
+## Ideas taken from other AI marketing teams (2026-11-17)
+
+Compared with a viral "0 employees, 36 AI agents" marketing team. We kept only what helps sell candles, and left out the rest on purpose (the reasons are on the Agency map tab):
+
+- **Morning page** (top of Today): what worked, what customers are asking, what needs you, what the worker does tonight and on which model.
+- **Audience listener** (Kian): weekly, the worker reads the comments and saves the questions people ask, with counts and no usernames (`worker-job audience`). The top questions become a Claude job ("write a brief that answers this") and appear in the morning page.
+- **Comment replier** (Kaylee): daily, the worker drafts replies in the voice of `docs/reply-guide.md` (`worker-job replies`). Each draft is checked by `replyCheck()` with the same claim and filler rules as posts. You copy each reply into TikTok and mark it done; nothing is posted for you. @handles are blanked before saving.
+- **Loop feeder** (Bilal): once 2+ posts have 1,000 views, the best one (orders first, then saves, per view) becomes a Claude job: write 2 follow-ups with `"basedOn"` set.
+- **Agency map** (tab on your desk): every job by department, live / drafts / not connected yet, plus what was left out and why.
+
+Left out: AI voiceover (paid API), the whole sales-call department (lead scoring, call booking, CRM, payment links), a DM agent, FAQ builder, review asker, X poster and newsletter.
+
+## Undo approval and removing posts
+
+- **Approve asks you to confirm** before a post is queued.
+- **Undo approval** (on an approved card, or in Campaign records) puts a queued post back on your desk and releases its monthly slot. Works until the worker starts uploading it.
+- **Remove post** takes a post out for good: it is kept in the records as "removed", never posted, and its brief moves to `briefs/archive/` (a hook test is dropped from its parent's `hookVariants`). Removing an original also removes its unsent hook tests. Briefs still in production have a **Remove** button too.
+- Once the worker has started uploading, or the post is scheduled or published, the app refuses and tells you where to delete it: Metricool for scheduled posts, TikTok for published ones. The record stays for your results.
+
 ## Which model runs each job
 
 Every job carries a `model` field (tier, Claude model, ChatGPT model, effort, why), set by `routeModel()` under the owner's four rules in [models-and-chats.md](models-and-chats.md). A ChatGPT run uses the highest tier any of its jobs needs. Each desk's "Best model for this job" comes from the same policy.

@@ -41,6 +41,16 @@ const HOOK_LETTERS='BCD';
 function expandBriefs(list){const out=[];for(const b of list||[]){out.push(b);(b.hookVariants||[]).slice(0,3).forEach((h,k)=>{const v=JSON.parse(JSON.stringify(b));delete v.hookVariants;
   v.id=b.id+'-h'+HOOK_LETTERS[k].toLowerCase();v.variantOf=b.id;v.hookLetter=HOOK_LETTERS[k];v.title=b.title+' · hook '+HOOK_LETTERS[k];v.day=(b.day||0)+3*(k+1);v.slides[0].t=h;
   v.hypothesis='Hook test: same post as '+b.id+' except slide 1 (“'+h+'”). '+(b.hypothesis||'');out.push(v)})}return out}
+/* Reply drafts get the same claim and filler checks as posts, plus reply-specific limits. */
+function replyCheck(text,products){const issues=[],t=String(text||'');
+  if(!t.trim())issues.push('Empty reply.');if(t.length>150)issues.push('Over 150 characters; keep replies short.');
+  if(/https?:\/\//i.test(t))issues.push('No links in replies (TikTok may hide them); point to the bio instead.');
+  const s=AGENCY_SLOP.exec(t);if(s)issues.push('Filler phrase “'+s[0]+'”.');
+  for(const [re,what] of AGENCY_CLAIMS){const m=re.exec(t);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”).')}
+  const off=(products&&products.offers)||{},allowed=new Set(((products&&products.products)||[]).map(p=>Number(p.price)));if(off.freeShipping&&off.freeShipping.live)allowed.add(off.freeShipping.threshold);if(off.bundle&&off.bundle.live)allowed.add(off.bundle.price);
+  for(const m of t.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Price “'+m[0]+'” is not current.');
+  if(/donat|charit|\bprofits?\b/i.test(t)&&!/10% of profits/i.test(t))issues.push('Donation wording must be “10% of profits”.');
+  return{pass:!issues.length,issues}}
 /* Stony's checklist. Automatic rules taken from docs/brand/BRAND_GUIDE_V1.md. Passing it is not a human sign-off. */
 function brandLint(brief,products,decisions){
   const issues=[],notes=[],slides=Array.isArray(brief.slides)?brief.slides:[],prods=(products&&products.products)||[];
@@ -123,6 +133,8 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   else if(t.by==='claude'){kind='decide';why='Writing or fixing a brief decides what gets posted.'}
   else if(t.stage==='publish'){if(!ctx.everPosted){kind='decide';why='First real upload: nothing has been posted through Metricool yet, so use the strongest model and watch every step.'}else{kind='checklist';why='Uploading an approved post is a checklist.'}audience='public'}
   else if(id==='stony:photos'){kind='decide';why='Visual judgment on the candle and its label.'}
+  else if(id==='kian:audience'){kind='write';why='Grouping real comments into the questions customers ask; no decisions.'}
+  else if(id==='kaylee:replies'){kind='write';audience='public';why='Followers read the replies.'}
   else if(id==='augustine:thanks'){kind='write';audience='public';why='Customers read these drafts.'}
   else if(id==='liam:recheck'||t.stage==='facts'){kind='lookup';why='Copying facts from Shopify.'}
   else if(id==='marcus:sales'||id==='marcus:report'){kind='checklist';why='Reading totals and running the report script; code does the maths.'}
@@ -132,7 +144,7 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   if(audience==='public'&&kind!=='none')kind=tierMax(kind,'write');
   const m=MODEL_TIERS[kind];return{model:{tier:kind,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort,audience,why:why.trim()}}}
 function agencyState(input){
-  const briefs=input.briefs||[],files=input.files||null,campaigns=input.campaigns||[],jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
+  const briefs=input.briefs||[],files=input.files||null,campaigns=(input.campaigns||[]).filter(c=>c.status!=='removed'),jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
     decisions=((input.decisions||{}).decisions||[]).filter(d=>d.status==='open'),tracked=input.tracked||null,now=input.now?new Date(input.now):new Date();
   const days=d=>d?Math.floor((now-new Date(d+'T00:00:00Z'))/864e5):null;
   const posts=[],tasks=[];
@@ -213,6 +225,18 @@ function agencyState(input){
   /* weekly report: the bridge to Claude, which cannot see this computer */
   const rep=input.lastReport||null,repAge=rep?days(rep):null;
   if(sales&&(repAge===null||repAge>=7||(sales.checkedOn&&rep<sales.checkedOn)))add({id:'marcus:report',agent:'marcus',by:'worker',stage:'results',state:'active',text:'Write the weekly report for Claude: node tools/weekly-report.mjs, then commit reports/ on branch chatgpt/reports and push it.',command:'node tools/weekly-report.mjs'});
+  /* ---- ideas taken from other AI marketing teams, kept only where they help sell candles ---- */
+  /* Audience listener (Kian): the questions customers actually ask in comments, counted. Feeds the next briefs. */
+  const aud=input.audience||null,audAge=aud&&aud.checkedOn?days(aud.checkedOn):null;
+  if(audAge===null||audAge>=7)add({id:'kian:audience',agent:'kian',by:'worker',stage:'research',state:'active',text:'Read the comments on our TikTok posts from the last 30 days (Metricool or TikTok). Group them into the questions people actually ask, with a count for each (text only, no usernames). Save as JSON and run: node tools/worker-job.mjs audience <file>. Format: docs/AGENCY.md (Audience listener).',command:'node tools/worker-job.mjs audience <file.json>'});
+  /* Comment replier (Kaylee): reply drafts in the brand voice; you paste them into TikTok. */
+  const rep2=input.replies||null,pendingReplies=((rep2&&rep2.drafts)||[]).filter(d=>d.status==='pending'),repAge2=rep2&&rep2.lastRun?days(rep2.lastRun):null;
+  if(campaigns.some(c=>c.status==='published')||(tools.posts||[]).length){if(repAge2===null||repAge2>=1)add({id:'kaylee:replies',agent:'kaylee',by:'worker',state:'active',text:'Read new comments on our TikTok posts since '+(rep2&&rep2.lastRun?rep2.lastRun:'the last 7 days')+' and draft a short reply for each one worth answering, in the voice of docs/reply-guide.md. Never post them. Save as JSON and run: node tools/worker-job.mjs replies <file>. Comment text only, no usernames.',command:'node tools/worker-job.mjs replies <file.json>'})}
+  if(pendingReplies.length)add({id:'kaylee:post-replies',agent:'kaylee',by:'you',state:'active',text:pendingReplies.length+' reply '+(pendingReplies.length===1?'draft is':'drafts are')+' ready. Open Kaylee’s desk, copy each one into TikTok, and mark it done (or skip it).',action:{type:'open-desk',desk:'Kaylee',label:'Open Kaylee’s desk'}});
+  /* Loop feeder (Bilal): when a post clearly wins, the next briefs build on it. */
+  const res=(input.results||[]).filter(r=>r.views>=1000),score=r=>(r.orders||0)*1000/r.views*10+(r.saves||0)*1000/r.views,winner=res.length>=2?[...res].sort((a,b)=>score(b)-score(a))[0]:null;
+  if(winner&&!briefs.some(b=>b.basedOn===winner.post))add({id:'bilal:loop',agent:'bilal',by:'claude',state:'active',text:'“'+(winner.title||winner.post)+'” is the best post so far ('+Math.round((winner.saves||0)*1000/winner.views)+' saves and '+(Math.round((winner.orders||0)*100)/100)+' orders on '+winner.views.toLocaleString('en-US')+' views). Write 2 follow-up briefs that keep what worked (same kind of hook, pillar or candle) and change one thing each. Set "basedOn": "'+winner.post+'" in each.'});
+  if(aud&&(aud.questions||[]).length&&!briefs.some(b=>(b.answers||[]).length))add({id:'bilal:questions',agent:'bilal',by:'claude',state:'active',text:'Customers keep asking: '+aud.questions.slice(0,3).map(q=>'“'+q.q+'” ('+q.count+')').join(', ')+'. Write a brief that answers the top question with real product facts, and list it in "answers".'});
   const verified=(tools.posts||[]);
   if(tracked){const missing=verified.filter(v=>!tracked.includes(v.url)).length;if(missing)add({id:'marcus:log',agent:'marcus',by:'you',state:'active',text:missing+' verified TikTok '+(missing===1?'post is':'posts are')+' not in the tracker yet.',action:{type:'log-verified',label:'Add them to the tracker'}})}
   const inFlight=posts.filter(p=>p.campaignStatus!=='published'&&p.state!=='later').length;
@@ -242,6 +266,20 @@ function agencyState(input){
     else{const done=posts.filter(p=>p.stages.some(s=>s.agent===key&&s.state==='done')).length;now=done?'Nothing waiting. '+done+' '+(done===1?'post has':'posts have')+' passed this desk.':'Nothing waiting.';next=key==='stony'&&branding.generationReady!==true?'AI picture generation stays on hold; real photographs do not need it.':'Waits for the next handoff.'}
     agents[key]={key,name:AGENCY_NAMES[key],status,now,next,tasks:mine,inbox,outbox}}
 
+  /* ---- morning page: what worked, what is waiting, what happens today ---- */
+  const hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false}).format(now))%24;
+  const morning={greeting:hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.',worked:winner?{post:winner.post,title:winner.title||winner.post,views:winner.views,saves:winner.saves||0,orders:winner.orders||0,revenue:winner.revenue||0}:null,
+    workedNote:winner?null:res.length?'Only one post has 1,000+ views so far, so nothing can be compared yet.':'No post has 1,000 views with results logged yet, so nothing is called a winner.',
+    topQuestions:aud?(aud.questions||[]).slice(0,3):[],repliesWaiting:pendingReplies.length};
+  /* ---- agency map: the jobs from other AI marketing teams that help a candle shop, and their honest status ---- */
+  const ON='live',DRAFT='drafts',LATER='not connected yet';
+  const departments=[
+    {name:'Research',jobs:[['Trend scout','Kian',ON,'Cited research in research/ and each brief'],['Audience listener','Kian',aud?ON:'waiting for first run','Customer questions from comments, counted'],['Competitor watch','Kian',ON,'Official competitor pages, cited']]},
+    {name:'Content',jobs:[['Post writer','Bilal + Claude',ON,'Photo briefs with hook tests'],['Carousel builder','James',ON,'Slides from your real photos'],['Brand check','Stony',ON,'Automatic gate: no slop, no unverified claims'],['Approval desk','You',ON,'Nothing posts without you']]},
+    {name:'Publish',jobs:[['TikTok poster','Sam',ON,'Metricool via the ChatGPT worker (first upload not yet confirmed)'],['Scheduler','Sam',ON,'One post a day, 20 a month'],['Reels and Shorts poster','Sam',LATER,'Same video could go to Instagram and YouTube once those accounts are connected in Metricool']]},
+    {name:'Community',jobs:[['Comment replier','Kaylee',DRAFT,'Reply drafts; you paste them into TikTok'],['Creator outreach','Kaylee',DRAFT,'Gmail drafts; you send'],['Customer thank-yous','Augustine',DRAFT,'Gmail drafts after each order; you send']]},
+    {name:'The loop',jobs:[['Post analyst','Marcus',ON,'Tracker with verdicts per hook, pillar and photo'],['Revenue tracker','Marcus',sales?ON:'waiting for first run','Shopify orders per post, exact and estimated'],['Weekly report','Marcus',ON,'reports/ for Claude'],['Loop feeder','Bilal',ON,'Winners become next week’s briefs'],['Morning page','You',ON,'This page']]}];
+  const scrapped=[['Voiceover (ElevenLabs)','Paid API; photo slideshows do not need a voice'],['Lead scorer, call booker, CRM sync, payment links','A candle shop sells through its store, not sales calls'],['DM agent, FAQ builder, review asker, lead catcher','Too little volume yet; the comment replier and thank-you emails cover it'],['X poster, newsletter','No X audience; newsletters belong in Shopify Email, not here']];
   /* ---- every job gets the model it should run on ---- */
   const ctx={everPosted:campaigns.some(c=>['scheduled','published'].includes(c.status))};
   for(const t of tasks)Object.assign(t,routeModel(t,ctx));
@@ -256,7 +294,7 @@ function agencyState(input){
   const runTier=list=>{const k=tierMax(...list.map(t=>t.model.tier));const m=MODEL_TIERS[k];return{tier:k,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort}};
   const models={worker:worker.length?runTier(worker):null,claude:claude.length?runTier(claude):null,rules:['Customers or followers will see it: Sonnet 5.5 or better, never Haiku.','It decides (what to post, which photo, is a result good, something went wrong): Opus 5.5.','Code already does it: no model.','Fable 5.2 only for big redesigns of the app.']};
   return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,models,
-    report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
+    morning,departments,scrapped,audience:aud?{checkedOn:aud.checkedOn,questions:aud.questions||[]}:null,repliesPending:pendingReplies.length,report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
 function workerPrompt(a){
@@ -271,7 +309,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

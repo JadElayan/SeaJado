@@ -151,6 +151,8 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:8px;border:2px solid
 .pipe td.later{background:#e7e9f3;color:#4b5270}
 .intake input,.intake select{display:block;margin:6px 0;max-width:100%}.intake input[type=text],.intake input:not([type]){width:100%}
 .modelChip{display:inline-block;margin-left:8px;padding:1px 7px;font-size:11px;border-radius:9px;background:#e7e3d4;color:#4d4332;vertical-align:middle}.modelChip.decide{background:#3a2f4d;color:#f1e9ff}.modelChip.write{background:#dfe9f7;color:#22406b}.runOn{font-weight:600;margin:4px 0 8px}
+.morning h2{margin:0 0 6px}.morning .win{font-weight:600}.jobs{list-style:none;padding:0;margin:0}.jobs li{padding:4px 0;border-top:1px solid #eee6cf}.jstat{display:inline-block;min-width:92px;font-size:11px;padding:1px 6px;border-radius:8px;background:#e7e3d4;color:#4d4332;text-align:center}.jstat.live{background:#d9efdc;color:#2c6b3c}.jstat.drafts{background:#dfe9f7;color:#22406b}.jstat.not-connected-yet,.jstat.waiting-for-first-run{background:#f3ead2;color:#7a5a10}.listening textarea{width:100%;min-height:54px}
+button.danger{color:#8c2d1f;border-color:#c98b80}
 </style>
 </head>
 <body data-scene="city">
@@ -722,6 +724,16 @@ const HOOK_LETTERS='BCD';
 function expandBriefs(list){const out=[];for(const b of list||[]){out.push(b);(b.hookVariants||[]).slice(0,3).forEach((h,k)=>{const v=JSON.parse(JSON.stringify(b));delete v.hookVariants;
   v.id=b.id+'-h'+HOOK_LETTERS[k].toLowerCase();v.variantOf=b.id;v.hookLetter=HOOK_LETTERS[k];v.title=b.title+' · hook '+HOOK_LETTERS[k];v.day=(b.day||0)+3*(k+1);v.slides[0].t=h;
   v.hypothesis='Hook test: same post as '+b.id+' except slide 1 (“'+h+'”). '+(b.hypothesis||'');out.push(v)})}return out}
+/* Reply drafts get the same claim and filler checks as posts, plus reply-specific limits. */
+function replyCheck(text,products){const issues=[],t=String(text||'');
+  if(!t.trim())issues.push('Empty reply.');if(t.length>150)issues.push('Over 150 characters; keep replies short.');
+  if(/https?:\/\//i.test(t))issues.push('No links in replies (TikTok may hide them); point to the bio instead.');
+  const s=AGENCY_SLOP.exec(t);if(s)issues.push('Filler phrase “'+s[0]+'”.');
+  for(const [re,what] of AGENCY_CLAIMS){const m=re.exec(t);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”).')}
+  const off=(products&&products.offers)||{},allowed=new Set(((products&&products.products)||[]).map(p=>Number(p.price)));if(off.freeShipping&&off.freeShipping.live)allowed.add(off.freeShipping.threshold);if(off.bundle&&off.bundle.live)allowed.add(off.bundle.price);
+  for(const m of t.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Price “'+m[0]+'” is not current.');
+  if(/donat|charit|\bprofits?\b/i.test(t)&&!/10% of profits/i.test(t))issues.push('Donation wording must be “10% of profits”.');
+  return{pass:!issues.length,issues}}
 /* Stony's checklist. Automatic rules taken from docs/brand/BRAND_GUIDE_V1.md. Passing it is not a human sign-off. */
 function brandLint(brief,products,decisions){
   const issues=[],notes=[],slides=Array.isArray(brief.slides)?brief.slides:[],prods=(products&&products.products)||[];
@@ -804,6 +816,8 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   else if(t.by==='claude'){kind='decide';why='Writing or fixing a brief decides what gets posted.'}
   else if(t.stage==='publish'){if(!ctx.everPosted){kind='decide';why='First real upload: nothing has been posted through Metricool yet, so use the strongest model and watch every step.'}else{kind='checklist';why='Uploading an approved post is a checklist.'}audience='public'}
   else if(id==='stony:photos'){kind='decide';why='Visual judgment on the candle and its label.'}
+  else if(id==='kian:audience'){kind='write';why='Grouping real comments into the questions customers ask; no decisions.'}
+  else if(id==='kaylee:replies'){kind='write';audience='public';why='Followers read the replies.'}
   else if(id==='augustine:thanks'){kind='write';audience='public';why='Customers read these drafts.'}
   else if(id==='liam:recheck'||t.stage==='facts'){kind='lookup';why='Copying facts from Shopify.'}
   else if(id==='marcus:sales'||id==='marcus:report'){kind='checklist';why='Reading totals and running the report script; code does the maths.'}
@@ -813,7 +827,7 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   if(audience==='public'&&kind!=='none')kind=tierMax(kind,'write');
   const m=MODEL_TIERS[kind];return{model:{tier:kind,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort,audience,why:why.trim()}}}
 function agencyState(input){
-  const briefs=input.briefs||[],files=input.files||null,campaigns=input.campaigns||[],jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
+  const briefs=input.briefs||[],files=input.files||null,campaigns=(input.campaigns||[]).filter(c=>c.status!=='removed'),jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
     decisions=((input.decisions||{}).decisions||[]).filter(d=>d.status==='open'),tracked=input.tracked||null,now=input.now?new Date(input.now):new Date();
   const days=d=>d?Math.floor((now-new Date(d+'T00:00:00Z'))/864e5):null;
   const posts=[],tasks=[];
@@ -894,6 +908,18 @@ function agencyState(input){
   /* weekly report: the bridge to Claude, which cannot see this computer */
   const rep=input.lastReport||null,repAge=rep?days(rep):null;
   if(sales&&(repAge===null||repAge>=7||(sales.checkedOn&&rep<sales.checkedOn)))add({id:'marcus:report',agent:'marcus',by:'worker',stage:'results',state:'active',text:'Write the weekly report for Claude: node tools/weekly-report.mjs, then commit reports/ on branch chatgpt/reports and push it.',command:'node tools/weekly-report.mjs'});
+  /* ---- ideas taken from other AI marketing teams, kept only where they help sell candles ---- */
+  /* Audience listener (Kian): the questions customers actually ask in comments, counted. Feeds the next briefs. */
+  const aud=input.audience||null,audAge=aud&&aud.checkedOn?days(aud.checkedOn):null;
+  if(audAge===null||audAge>=7)add({id:'kian:audience',agent:'kian',by:'worker',stage:'research',state:'active',text:'Read the comments on our TikTok posts from the last 30 days (Metricool or TikTok). Group them into the questions people actually ask, with a count for each (text only, no usernames). Save as JSON and run: node tools/worker-job.mjs audience <file>. Format: docs/AGENCY.md (Audience listener).',command:'node tools/worker-job.mjs audience <file.json>'});
+  /* Comment replier (Kaylee): reply drafts in the brand voice; you paste them into TikTok. */
+  const rep2=input.replies||null,pendingReplies=((rep2&&rep2.drafts)||[]).filter(d=>d.status==='pending'),repAge2=rep2&&rep2.lastRun?days(rep2.lastRun):null;
+  if(campaigns.some(c=>c.status==='published')||(tools.posts||[]).length){if(repAge2===null||repAge2>=1)add({id:'kaylee:replies',agent:'kaylee',by:'worker',state:'active',text:'Read new comments on our TikTok posts since '+(rep2&&rep2.lastRun?rep2.lastRun:'the last 7 days')+' and draft a short reply for each one worth answering, in the voice of docs/reply-guide.md. Never post them. Save as JSON and run: node tools/worker-job.mjs replies <file>. Comment text only, no usernames.',command:'node tools/worker-job.mjs replies <file.json>'})}
+  if(pendingReplies.length)add({id:'kaylee:post-replies',agent:'kaylee',by:'you',state:'active',text:pendingReplies.length+' reply '+(pendingReplies.length===1?'draft is':'drafts are')+' ready. Open Kaylee’s desk, copy each one into TikTok, and mark it done (or skip it).',action:{type:'open-desk',desk:'Kaylee',label:'Open Kaylee’s desk'}});
+  /* Loop feeder (Bilal): when a post clearly wins, the next briefs build on it. */
+  const res=(input.results||[]).filter(r=>r.views>=1000),score=r=>(r.orders||0)*1000/r.views*10+(r.saves||0)*1000/r.views,winner=res.length>=2?[...res].sort((a,b)=>score(b)-score(a))[0]:null;
+  if(winner&&!briefs.some(b=>b.basedOn===winner.post))add({id:'bilal:loop',agent:'bilal',by:'claude',state:'active',text:'“'+(winner.title||winner.post)+'” is the best post so far ('+Math.round((winner.saves||0)*1000/winner.views)+' saves and '+(Math.round((winner.orders||0)*100)/100)+' orders on '+winner.views.toLocaleString('en-US')+' views). Write 2 follow-up briefs that keep what worked (same kind of hook, pillar or candle) and change one thing each. Set "basedOn": "'+winner.post+'" in each.'});
+  if(aud&&(aud.questions||[]).length&&!briefs.some(b=>(b.answers||[]).length))add({id:'bilal:questions',agent:'bilal',by:'claude',state:'active',text:'Customers keep asking: '+aud.questions.slice(0,3).map(q=>'“'+q.q+'” ('+q.count+')').join(', ')+'. Write a brief that answers the top question with real product facts, and list it in "answers".'});
   const verified=(tools.posts||[]);
   if(tracked){const missing=verified.filter(v=>!tracked.includes(v.url)).length;if(missing)add({id:'marcus:log',agent:'marcus',by:'you',state:'active',text:missing+' verified TikTok '+(missing===1?'post is':'posts are')+' not in the tracker yet.',action:{type:'log-verified',label:'Add them to the tracker'}})}
   const inFlight=posts.filter(p=>p.campaignStatus!=='published'&&p.state!=='later').length;
@@ -923,6 +949,20 @@ function agencyState(input){
     else{const done=posts.filter(p=>p.stages.some(s=>s.agent===key&&s.state==='done')).length;now=done?'Nothing waiting. '+done+' '+(done===1?'post has':'posts have')+' passed this desk.':'Nothing waiting.';next=key==='stony'&&branding.generationReady!==true?'AI picture generation stays on hold; real photographs do not need it.':'Waits for the next handoff.'}
     agents[key]={key,name:AGENCY_NAMES[key],status,now,next,tasks:mine,inbox,outbox}}
 
+  /* ---- morning page: what worked, what is waiting, what happens today ---- */
+  const hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false}).format(now))%24;
+  const morning={greeting:hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.',worked:winner?{post:winner.post,title:winner.title||winner.post,views:winner.views,saves:winner.saves||0,orders:winner.orders||0,revenue:winner.revenue||0}:null,
+    workedNote:winner?null:res.length?'Only one post has 1,000+ views so far, so nothing can be compared yet.':'No post has 1,000 views with results logged yet, so nothing is called a winner.',
+    topQuestions:aud?(aud.questions||[]).slice(0,3):[],repliesWaiting:pendingReplies.length};
+  /* ---- agency map: the jobs from other AI marketing teams that help a candle shop, and their honest status ---- */
+  const ON='live',DRAFT='drafts',LATER='not connected yet';
+  const departments=[
+    {name:'Research',jobs:[['Trend scout','Kian',ON,'Cited research in research/ and each brief'],['Audience listener','Kian',aud?ON:'waiting for first run','Customer questions from comments, counted'],['Competitor watch','Kian',ON,'Official competitor pages, cited']]},
+    {name:'Content',jobs:[['Post writer','Bilal + Claude',ON,'Photo briefs with hook tests'],['Carousel builder','James',ON,'Slides from your real photos'],['Brand check','Stony',ON,'Automatic gate: no slop, no unverified claims'],['Approval desk','You',ON,'Nothing posts without you']]},
+    {name:'Publish',jobs:[['TikTok poster','Sam',ON,'Metricool via the ChatGPT worker (first upload not yet confirmed)'],['Scheduler','Sam',ON,'One post a day, 20 a month'],['Reels and Shorts poster','Sam',LATER,'Same video could go to Instagram and YouTube once those accounts are connected in Metricool']]},
+    {name:'Community',jobs:[['Comment replier','Kaylee',DRAFT,'Reply drafts; you paste them into TikTok'],['Creator outreach','Kaylee',DRAFT,'Gmail drafts; you send'],['Customer thank-yous','Augustine',DRAFT,'Gmail drafts after each order; you send']]},
+    {name:'The loop',jobs:[['Post analyst','Marcus',ON,'Tracker with verdicts per hook, pillar and photo'],['Revenue tracker','Marcus',sales?ON:'waiting for first run','Shopify orders per post, exact and estimated'],['Weekly report','Marcus',ON,'reports/ for Claude'],['Loop feeder','Bilal',ON,'Winners become next week’s briefs'],['Morning page','You',ON,'This page']]}];
+  const scrapped=[['Voiceover (ElevenLabs)','Paid API; photo slideshows do not need a voice'],['Lead scorer, call booker, CRM sync, payment links','A candle shop sells through its store, not sales calls'],['DM agent, FAQ builder, review asker, lead catcher','Too little volume yet; the comment replier and thank-you emails cover it'],['X poster, newsletter','No X audience; newsletters belong in Shopify Email, not here']];
   /* ---- every job gets the model it should run on ---- */
   const ctx={everPosted:campaigns.some(c=>['scheduled','published'].includes(c.status))};
   for(const t of tasks)Object.assign(t,routeModel(t,ctx));
@@ -937,7 +977,7 @@ function agencyState(input){
   const runTier=list=>{const k=tierMax(...list.map(t=>t.model.tier));const m=MODEL_TIERS[k];return{tier:k,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort}};
   const models={worker:worker.length?runTier(worker):null,claude:claude.length?runTier(claude):null,rules:['Customers or followers will see it: Sonnet 5.5 or better, never Haiku.','It decides (what to post, which photo, is a result good, something went wrong): Opus 5.5.','Code already does it: no model.','Fable 5.2 only for big redesigns of the app.']};
   return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,models,
-    report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
+    morning,departments,scrapped,audience:aud?{checkedOn:aud.checkedOn,questions:aud.questions||[]}:null,repliesPending:pendingReplies.length,report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
 function workerPrompt(a){
@@ -952,7 +992,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):
@@ -1165,13 +1205,13 @@ async function refreshBriefs(){try{if(!/^https?:$/.test(location.protocol))retur
 const imageRequestFor=id=>[...imageRequests].reverse().find(j=>j.briefId===id);
 async function queueImages(show){const r=await fetch('/api/images/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:show.id})});const d=await r.json();if(!r.ok)throw Error(d.error);imageRequests=imageRequests.filter(j=>j.id!==d.job.id).concat(d.job);return d.job;}
 function imageRequestControls(show){const wrap=mk('div','actions'),job=imageRequestFor(show.id),button=mk('button','prim',job?.state==='blocked'?'Retry image request':'Ask ChatGPT to make images'),status=mk('span','small');status.setAttribute('aria-live','polite');const labels={queued:'Queued for the ChatGPT worker · no images generated yet',generating:'Worker claimed the request · images being prepared',ready:'Images saved · human label check still needed',blocked:'Image request blocked'};status.textContent=job?(labels[job.state]||job.state)+(job.reason?' · '+job.reason:''):'Concept prompts queue automatically. New generation waits for Stony’s brand review and the worker run; no posting approval.';button.disabled=!!job&&['queued','generating'].includes(job.state);button.onclick=async()=>{button.disabled=true;status.textContent='Saving image prompts for ChatGPT…';try{const j=await queueImages(show);status.textContent='Queued '+j.missing.length+' missing images for ChatGPT. Nothing posted.';if(window.openai?.sendFollowUpMessage){try{await window.openai.sendFollowUpMessage({prompt:'Process the saved San Fran Jado image request '+j.id+' for '+j.briefId+'. Read the local image queue and use the built-in image-generation tool. Do not approve or publish the campaign.',title:'Generate campaign images'});status.textContent+=' Request sent to ChatGPT.';}catch{status.textContent+=' The worker will pick it up on its next run.';}}}catch(e){status.textContent=e.message;button.disabled=false;}};wrap.append(button,status);return wrap;}
-const wfCampaigns=()=>{try{return workflowData?.campaigns||[]}catch{return[]}};
+const wfCampaigns=()=>{try{return (workflowData?.campaigns||[]).filter(c=>c.status!=='removed')}catch{return[]}};
 const campaignFor=id=>wfCampaigns().find(c=>c.id===id);
 function stageOf(s){if(campaignFor(s.id))return'campaign';const i=briefInfo[s.id];if(!i)return'offline';if(i.finals.every(Boolean))return'finals';if(i.bg.every(Boolean))return'images';return'needs-images'}
 const PHOTO_STAGE_LABEL={images:'PHOTOS READY · SEND TO YOUR REVIEW',finals:'SLIDES BUILT · SEND TO YOUR REVIEW','needs-images':'A PHOTOGRAPH IS MISSING FROM MEDIA/'};
 const STAGE_LABEL={'needs-images':'NEEDS IMAGES FROM CHATGPT',images:'IMAGES READY · BUILD FINAL SLIDES',finals:'SLIDES SAVED · WAITING FOR THE WORKER',offline:'OPEN THE LOCAL SERVER TO SEE PRODUCTION STATUS'};
 const stageLabel=s=>(s.kind==='photo'&&PHOTO_STAGE_LABEL[stageOf(s)])||STAGE_LABEL[stageOf(s)]||'IN REVIEW';
-const CAMPAIGN_LABEL={review:'WAITING FOR YOU',queued:'APPROVED · QUEUED FOR THE WORKER',publishing:'WORKER PROCESSING',scheduled:'SCHEDULED · NOT YET PUBLISHED',published:'POSTED',rework:'SENT BACK',uncertain:'CHECK METRICOOL BEFORE RETRYING'};
+const CAMPAIGN_LABEL={removed:'REMOVED',review:'WAITING FOR YOU',queued:'APPROVED · QUEUED FOR THE WORKER',publishing:'WORKER PROCESSING',scheduled:'SCHEDULED · NOT YET PUBLISHED',published:'POSTED',rework:'SENT BACK',uncertain:'CHECK METRICOOL BEFORE RETRYING'};
 function deskCounts(){const c=wfCampaigns(),prod=SHOWS.filter(s=>!campaignFor(s.id)).length;return{waiting:c.filter(p=>p.status==='review').length,approved:c.filter(p=>['queued','publishing','scheduled','uncertain'].includes(p.status)).length,rework:c.filter(p=>p.status==='rework').length,posted:c.filter(p=>p.status==='published').length,production:prod,total:c.length+prod}}
 
 /* ---- the one block the owner (or ChatGPT) pastes to get all the pictures ---- */
@@ -1213,6 +1253,8 @@ async function submitForReview(show,statEl){if(!await buildFinalSlides(show,stat
   try{const r=await fetch('/api/briefs/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:show.id})}),d=await r.json();if(!r.ok)throw Error(d.error);
     await workflowRefresh();if(window.agencyRefresh)await agencyRefresh();if(statEl)statEl.textContent='On your desk for review (revision '+d.campaign.revision+'). Nothing is posted until you approve.';return true}
   catch(e){if(statEl)statEl.textContent='Could not send it to review: '+e.message;return false}}
+/* Undo approval / remove: same-origin POSTs; returns an error message or null. */
+async function postAction(route,body){try{const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);await workflowRefresh();if(window.agencyRefresh)await agencyRefresh();return null}catch(e){return e.message}}
 /* ---- the desk ---- */
 function deskView(){const root=mk('div','desk');let cur=null,filter='review',touched=false,timer=null;
   const onBg=()=>{if(!root.isConnected){window.removeEventListener('meiya-bg',onBg);return}root.querySelectorAll('canvas.pthumb').forEach(t=>{const s=SHOWS.find(x=>x.id===t.dataset.id);if(s)renderSlide(t.getContext('2d'),s.slides[0],162,288)})};
@@ -1239,10 +1281,11 @@ function deskView(){const root=mk('div','desk');let cur=null,filter='review',tou
     list.forEach(it=>{const card=mk('article','pcard'),body=mk('div','pbody');card.dataset.id=it.id;let open;
       if(it.kind==='brief'){const s=it.show,th=mk('canvas');th.width=162;th.height=288;th.className='pthumb';th.dataset.id=s.id;th.setAttribute('aria-label','First slide of '+s.name);renderSlide(th.getContext('2d'),s.slides[0],162,288);
         body.append(mk('span','badge st-submitted',stageLabel(s)),mk('h3',null,s.name),mk('p','small','Submitted by '+s.by+' · '+roleOf(s.by)+' · research by '+s.brief.stages.research+', brief by '+s.brief.stages.brief+(s.kind==='photo'?' · real photographs':'')),mk('p','small',dateLabel(s)+' · '+s.time+' · '+s.account),mk('p','phook','“'+s.slides[0].t+'”'));
-        const row=mk('div','actions');open=mk('button','prim','Open');open.onclick=()=>{cur={id:s.id};render()};row.append(open);if(s.kind==='photo'){const st2=mk('p','small');if(['images','finals'].includes(stageOf(s))){const sb=mk('button',null,'Send to my review');sb.onclick=async()=>{sb.disabled=true;await submitForReview(s,st2);render()};row.append(sb)}body.append(row,st2)}else{const cp=mk('button',null,'Copy ChatGPT prompts');cp.onclick=()=>copyText(promptBlock(s.brief),cp,'Copied');row.append(cp);body.append(row);if(stageOf(s)==='needs-images')body.append(imageRequestControls(s))}card.append(th,body);th.onclick=open.onclick}
+        const row=mk('div','actions');open=mk('button','prim','Open');open.onclick=()=>{cur={id:s.id};render()};row.append(open);{const rm=mk('button','danger','Remove');rm.onclick=async()=>{if(!confirm('Remove “'+s.name+'”'+(s.brief.variantOf?' (this hook test)':' and its hook tests')+'? It moves to the archive and will never be posted.'))return;rm.disabled=true;try{const r=await fetch('/api/briefs/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,note:'Removed from the desk'})}),d=await r.json();if(!r.ok)throw Error(d.error);location.reload()}catch(e){rm.disabled=false;alert(/Failed to fetch|file:/.test(e.message)?'Start the app with the launcher to remove posts.':e.message)}};row.append(rm)}
+        if(s.kind==='photo'){const st2=mk('p','small');if(['images','finals'].includes(stageOf(s))){const sb=mk('button',null,'Send to my review');sb.onclick=async()=>{sb.disabled=true;await submitForReview(s,st2);render()};row.append(sb)}body.append(row,st2)}else{const cp=mk('button',null,'Copy ChatGPT prompts');cp.onclick=()=>copyText(promptBlock(s.brief),cp,'Copied');row.append(cp);body.append(row);if(stageOf(s)==='needs-images')body.append(imageRequestControls(s))}card.append(th,body);th.onclick=open.onclick}
       else{const p=it.p,img=mk('img');img.className='pthumb';img.src=p.images[0];img.alt='First image of '+p.title;
         body.append(mk('span','badge st-'+(p.status==='review'?'submitted':p.status==='published'?'posted':p.status==='rework'?'rework':'approved'),CAMPAIGN_LABEL[p.status]||p.status),mk('h3',null,p.title),mk('p','small','Submitted by '+(p.submittedBy||'James')+' · '+roleOf(p.submittedBy||'James')),mk('p','small',p.account+' · revision '+p.revision),mk('p','phook','“'+p.title+'”'));
-        const row=mk('div','actions'),note=mk('p','small');open=mk('button','prim','Open');open.onclick=()=>{cur={id:p.id};render()};const ap=mk('button',null,'Approve');ap.disabled=p.status!=='review';ap.onclick=async()=>{ap.disabled=true;note.textContent='Saving exact revision for the worker…';const err=await approve(p);if(err){note.textContent=err;ap.disabled=false}else render()};row.append(open,ap);body.append(row,note);card.append(img,body);img.onclick=open.onclick}
+        const row=mk('div','actions'),note=mk('p','small');open=mk('button','prim','Open');open.onclick=()=>{cur={id:p.id};render()};const ap=mk('button',null,'Approve');ap.disabled=p.status!=='review';ap.onclick=async()=>{if(!confirm('Approve “'+p.title+'” for posting? The ChatGPT worker posts it on its next run. You can undo this until then.'))return;ap.disabled=true;note.textContent='Saving exact revision for the worker…';const err=await approve(p);if(err){note.textContent=err;ap.disabled=false}else render()};row.append(open,ap);if(p.status==='queued'){const un=mk('button',null,'Undo approval');un.onclick=async()=>{un.disabled=true;note.textContent=await postAction('withdraw',{id:p.id})||'Back on your desk; not queued any more.';render()};row.append(un)}if(['review','rework','queued'].includes(p.status)){const rm=mk('button','danger','Remove post');rm.onclick=async()=>{if(!confirm('Remove “'+p.title+'”? It will never be posted. This cannot be undone from the app.'))return;rm.disabled=true;note.textContent=await postAction('remove',{id:p.id,note:'Removed from the desk'})||'Removed.';render()};row.append(rm)}body.append(row,note);card.append(img,body);img.onclick=open.onclick}
       grid.append(card)});
     root.append(head,grid)};
   (async()=>{await refreshBriefs();try{await workflowRefresh()}catch{}render();timer=setInterval(async()=>{if(!root.isConnected){clearInterval(timer);return}const was=JSON.stringify([briefInfo,imageRequests]);await refreshBriefs();if(JSON.stringify([briefInfo,imageRequests])!==was)render()},8000)})();
@@ -1544,7 +1587,7 @@ let workflowData=null,workflowError='',flowReplayUntil=0,workflowBusy=false,flow
 const workflowOldDesk=ownerRight;
 const quotaChip=mk('button','quotaChip');quotaChip.id='metricoolRemaining';quotaChip.replaceChildren(mk('span','qlong','Metricool posts remaining · '),mk('span',null,'checking'));quotaChip.onclick=()=>visit(OWNER);document.querySelector('.brand').append(quotaChip);
 const flowSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');flowSvg.id='transferLines';flowSvg.setAttribute('viewBox','0 0 640 360');flowSvg.setAttribute('aria-label','Recorded campaign handoffs');el('camera').append(flowSvg);
-const workflowStatusNames={review:'Ready for your review',queued:'Waiting for ChatGPT worker',rework:'Changes requested',publishing:'Worker processing · not yet confirmed',scheduled:'Scheduled · awaiting publication',published:'Published',uncertain:'Check Metricool before retrying'};
+const workflowStatusNames={removed:'Removed · will not be posted',review:'Ready for your review',queued:'Waiting for ChatGPT worker',rework:'Changes requested',publishing:'Worker processing · not yet confirmed',scheduled:'Scheduled · awaiting publication',published:'Published',uncertain:'Check Metricool before retrying'};
 async function workflowRefresh(){try{if(!/^https?:$/.test(location.protocol))throw Error('Open the local server to use shared workflow records.');const r=await fetch('/api/workflow',{cache:'no-store'});if(!r.ok)throw Error('Workflow server unavailable');workflowData=await r.json();workflowError='';if(!workflowBusy)for(const p of workflowData.campaigns){const old=document.querySelector('.campaignCard[data-campaign="'+p.id+'"]');if(old&&old.dataset.version!==p.revision+':'+p.status+':'+(p.error||'')){const note=old.querySelector('textarea')?.value,newCard=workflowCard(p);if(note&&!p.feedback)newCard.querySelector('textarea').value=note;old.replaceWith(newCard);}}}catch(e){workflowError=e.message;}updateWorkflowHud();renderFlow();}
 function updateWorkflowHud(){const q=workflowData?.quota;window.meiyaReviewCount=(workflowData?.campaigns||[]).filter(p=>p.status==='review').length;quotaChip.replaceChildren(mk('span','qlong','Metricool posts remaining · '),mk('span',null,(q?.remaining??'UNKNOWN')+(q?' / '+q.limit:'')));quotaChip.setAttribute('aria-label','Metricool posts remaining: '+(q?.remaining??'unknown')+(q?' of '+q.limit:''));quotaChip.title=q?`${q.reason} Baseline checked ${q.verifiedOn}. ${q.reserved||0} reserved by this desk.`:workflowError;}
 function flowPoint(name){if(name==='owner')return{x:320,y:67};const i=team.findIndex(t=>t.name.toLowerCase()===name);return i<0?null:{x:desks[i].x+40,y:desks[i].y+8};}
@@ -1564,9 +1607,11 @@ function workflowCard(p){const card=mk('section','campaignCard');card.dataset.ca
  const strip=mk('div','photoStrip');for(const url of p.images){const a=mk('a'),img=mk('img');a.href=url;a.target='_blank';a.rel='noopener';img.src=url;img.alt='Campaign preview image';a.append(img);strip.append(a);}card.append(strip);
  const details=mk('details');details.append(mk('summary',null,'Research → brief → creative decisions'),mk('p',null,p.brief));for(const r of p.research){const a=mk('a',null,r.url.includes('boysmells')?'Boy Smells reference':'Salt & Stone reference');a.href=r.url;a.target='_blank';a.rel='noopener';details.append(a,mk('p','small',r.observed),mk('p',null,'Applied: '+r.decision));}details.append(mk('p',null,'Test: '+p.hypothesis),mk('p','small',p.measurement),mk('p','small',p.provenance));const checks=mk('ul');p.checks.forEach(t=>checks.append(mk('li',null,t)));details.append(checks);card.append(details,mk('h3',null,'Caption'),mk('p','caption',p.caption));
  const actions=mk('div','actions'),approve=mk('button','prim',p.status==='published'?'Published':'Approve & queue for posting'),sendBack=mk('button',null,'Send back'),download=mk('a','downloadLink','Download finished video'),note=mk('textarea'),status=mk('p','workflowNotice',p.error||'');status.setAttribute('aria-live','polite');note.placeholder='What should James change?';note.setAttribute('aria-label','Revision feedback');note.value=p.feedback||'';download.href=p.media[0];download.download='meiya-'+p.id+'.mp4';
- approve.disabled=workflowBusy||!p.ready||['queued','publishing','published','scheduled','uncertain','rework'].includes(p.status);sendBack.disabled=workflowBusy||['publishing','published','scheduled','uncertain'].includes(p.status);
+ approve.disabled=workflowBusy||!p.ready||['queued','publishing','published','scheduled','uncertain','rework','removed'].includes(p.status);sendBack.disabled=workflowBusy||['publishing','published','scheduled','uncertain','removed'].includes(p.status);
  async function submit(route,body){workflowBusy=true;approve.disabled=true;sendBack.disabled=true;status.textContent=route==='approve'?'Saving exact revision for the publishing worker…':'Saving feedback…';try{const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error);workflowData=d.workflow;workflowBusy=false;flowReplayUntil=Date.now()+5000;updateWorkflowHud();card.replaceWith(workflowCard(d.campaign));renderFlow();}catch(e){status.textContent=e.message;workflowBusy=false;approve.disabled=false;sendBack.disabled=false;}}
- approve.onclick=()=>submit('approve',{id:p.id,revision:p.revision});sendBack.onclick=()=>{if(!note.value.trim()){status.textContent='Write a revision note first.';return;}submit('feedback',{id:p.id,note:note.value.trim()});};actions.append(approve,sendBack,download);card.append(note,actions,status);if(p.url){const a=mk('a',null,'View published TikTok');a.href=p.url;a.target='_blank';a.rel='noopener';card.append(a);}return card;}
+ approve.onclick=()=>{if(confirm('Approve “'+p.title+'” for posting? The ChatGPT worker posts it on its next run. You can undo this until then.'))submit('approve',{id:p.id,revision:p.revision})};sendBack.onclick=()=>{if(!note.value.trim()){status.textContent='Write a revision note first.';return;}submit('feedback',{id:p.id,note:note.value.trim()});};const undo=mk('button',null,'Undo approval'),remove=mk('button','danger','Remove post');undo.hidden=p.status!=='queued';remove.hidden=!['review','rework','queued'].includes(p.status);undo.disabled=remove.disabled=workflowBusy;
+ undo.onclick=()=>submit('withdraw',{id:p.id});remove.onclick=()=>{if(confirm('Remove “'+p.title+'”? It will never be posted. This cannot be undone from the app.'))submit('remove',{id:p.id,note:note.value.trim()})};
+ actions.append(approve,sendBack,undo,remove,download);card.append(note,actions,status);if(p.url){const a=mk('a',null,'View published TikTok');a.href=p.url;a.target='_blank';a.rel='noopener';card.append(a);}return card;}
 function campaignWorkflowView(){const root=mk('div','workflowView'),intro=mk('section','workflowIntro'),q=workflowData?.quota;intro.append(mk('h2',null,'Your campaign desk'),mk('p',null,'Research → strategy → creative → your review → Sam → results'),mk('p','small','Named desks are responsibilities. Lines replay saved handoff records; they do not claim AI agents are currently running.'));
  const info=mk('p','small',q?`${q.remaining??'Unknown'} remaining from a ${q.limit}-post allowance. Last Metricool baseline: ${q.verifiedOn}. ${q.reason}`:workflowError||'Loading workflow…');intro.append(info);if(workflowData?.publishing.reason)intro.append(mk('p','workflowNotice',workflowData.publishing.reason));
  const replay=mk('button',null,'Replay handoffs in office'),refresh=mk('button',null,'Refresh desk');replay.onclick=()=>{flowReplayUntil=Date.now()+10000;scene='office';nav();renderScene();say('Replaying recorded handoffs · not live agent activity.');};refresh.onclick=async()=>{await workflowRefresh();root.replaceWith(campaignWorkflowView());};intro.append(replay,refresh);root.append(intro);
@@ -1615,6 +1660,11 @@ flowLegend.innerHTML='<b>The agency, from real files</b><span class="g">green = 
 /* ---- Today: one screen that says what needs you, what the worker will do and what Claude should write next ---- */
 function todayView(){const root=mk('div','today');
   const draw=()=>{root.replaceChildren();if(!agency){root.append(mk('p','small','Working out today’s jobs…'));return}const a=agency;
+    const mo=a.morning,mc=mk('section','card morning');mc.append(mk('h2',null,mo.greeting));
+    if(mo.worked){const w=mo.worked;mc.append(mk('p','small','What worked'),mk('p','win','“'+w.title+'”: '+w.views.toLocaleString()+' views, '+Math.round(w.saves*1000/w.views)+' saves per 1,000, '+(Math.round(w.orders*100)/100)+' orders'+(w.revenue?' ($'+w.revenue.toFixed(2)+')':'')+'.'))}else mc.append(mk('p','small',mo.workedNote));
+    if(mo.topQuestions.length)mc.append(mk('p','small','Customers are asking: '+mo.topQuestions.map(q=>'“'+q.q+'” ('+q.count+')').join(' · ')));
+    mc.append(mk('p','small',(a.you.length?a.you.length+' '+(a.you.length===1?'thing needs':'things need')+' you':'Nothing needs you')+' · the worker has '+a.worker.length+' '+(a.worker.length===1?'job':'jobs')+' tonight'+(a.models&&a.models.worker?' on '+a.models.worker.chatgpt:'')+(mo.repliesWaiting?' · '+mo.repliesWaiting+' reply drafts waiting':'')));
+    root.append(mc);
     root.append(mk('h2',null,a.summary.headline),mk('p','small',agencyOnline?'Read from your project files and saved records just now. Nothing here is guessed.':'Preview mode: this page was opened as a file, so it cannot see which slides exist or what is on your desk. Start the app with the launcher for the real state.'));
     /* pipeline board: every post across the eight desks */
     const tbl=mk('table','pipe'),hr=mk('tr');hr.append(mk('th',null,'Post'));a.stages.forEach(s=>hr.append(mk('th',null,AGENCY_NAMES[s.agent])));tbl.append(hr);
@@ -1627,6 +1677,7 @@ function todayView(){const root=mk('div','today');
         if(t.action.type==='submit'){const s=SHOWS.find(x=>x.id===t.action.id);if(s)await submitForReview(s,st)}
         else if(t.action.type==='review'){openDeskTab('Desk')}
         else if(t.action.type==='log-verified'){st.textContent=logVerifiedPosts()}
+        else if(t.action.type==='open-desk'){const i=team.findIndex(x=>x.name===t.action.desk);if(i>=0)visit(i)}
         else if(t.action.type==='bio'){copyText(t.action.link,st,'Copied. Paste it into TikTok → Edit profile → Website.');try{localStorage.setItem('meiya-bio-v1',JSON.stringify([...bioDone(),t.action.id]))}catch{}}
         await agencyRefresh();draw()};row.append(b)}row.append(st);yb.append(row)});root.append(yb);
     /* worker */
@@ -1648,8 +1699,13 @@ function openDeskTab(name){const b=[...document.querySelectorAll('.ownerRight > 
 
 /* owner: Today becomes the first tab */
 const agencyPrevOwner=ownerRight;
+function agencyMapView(){const root=mk('div','today');const draw=()=>{root.replaceChildren();if(!agency){root.append(mk('p','small','Working it out…'));return}
+    root.append(mk('h2',null,'The agency'),mk('p','small','Jobs taken from AI marketing teams that help a candle shop sell, and what each one really does here. Live means it runs today; drafts means it writes and you send.'));
+    for(const d of agency.departments){const c=mk('section','card');c.append(mk('h3',null,d.name+' · '+d.jobs.length+' jobs'));const ul=mk('ul','jobs');d.jobs.forEach(([job,who,st,what])=>{const li=mk('li');li.append(mk('span','jstat '+st.replace(/\s+/g,'-'),st),mk('b',null,' '+job),mk('span','small',' · '+who+' · '+what));ul.append(li)});c.append(ul);root.append(c)}
+    const sc=mk('section','card');sc.append(mk('h3',null,'Left out on purpose'));agency.scrapped.forEach(([what,why])=>sc.append(mk('p','small','• '+what+': '+why)));root.append(sc)};
+  draw();if(!agency)agencyRefresh().then(draw);return root}
 ownerRight=function(){const root=agencyPrevOwner(),tabs=root.querySelector('.segs'),host=root.querySelector('.host'),b=mk('button',null,'Today');
-  b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(todayView())};tabs.prepend(b);b.click();return root};
+  b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(todayView())};const mapB=mk('button',null,'Agency map');mapB.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));mapB.setAttribute('aria-pressed','true');host.replaceChildren(agencyMapView())};tabs.prepend(b);b.after(mapB);b.click();return root};
 
 /* every desk: what it holds right now, from the same engine */
 const agencyPrevConn=agentConnectionView;
@@ -1657,7 +1713,7 @@ agentConnectionView=function(person){const box=mk('section','card nowCard'),k=pe
     const [sym,col,word]=STATUS_MARK[a.status]||STATUS_MARK.clear,badge=mk('span','badge',word.toUpperCase());badge.style.background=col;badge.style.color='#fff';box.append(badge,mk('p',null,a.now),mk('p','small','Next: '+a.next));
     const io=mk('ul','small');a.inbox.forEach(h=>io.append(mk('li',null,'From '+AGENCY_NAMES[h.from]+': '+h.label)));a.outbox.forEach(h=>io.append(mk('li',null,'To '+AGENCY_NAMES[h.to]+': '+h.label)));if(io.children.length)box.append(io);
     if(!agencyOnline)box.append(mk('p','small','Preview mode: start the local server for the real state.'))};
-  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());return wrap};
+  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());if(k==='kian'||k==='kaylee')listeningCard(k).then(c=>box.after(c));return wrap};
 
 /* ---- Stony: drop new product photos in; originals are kept, a 9:16 crop is made here, both go into the manifest ---- */
 function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('h3',null,'Add product photos'),mk('p','small','Pick photos from your computer. Each original is kept unchanged; a 9:16 crop is made for slides and both are recorded for Stony to review. Duplicates are refused.'));
@@ -1673,6 +1729,20 @@ function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('
       const r=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({original:original.replace('data:image/jpg','data:image/jpeg'),crop:cv.toDataURL('image/jpeg',.9),scent:scent.value||null,note:(note.value||f.name.replace(/\.[a-z]+$/i,'')),cropBox:[Math.round(cx),Math.round(cy),Math.round(cx+cw),Math.round(cy+ch)]})}),d=await r.json();if(!r.ok)throw Error(d.error);ok++}catch(e){errs.push(f.name+': '+e.message)}}
     st.textContent='Added '+ok+' of '+files.length+'.'+(errs.length?' '+errs.join(' '):'')+(ok?' Stony reviews them on the next worker run.':'');go.disabled=false;inp.value='';agencyRefresh()};
   box.append(inp,scent,note,go,st);return box}
+/* ---- Kian: what customers ask; Kaylee: reply drafts you paste into TikTok ---- */
+async function listeningCard(who){const box=mk('section','card listening');
+  if(!/^https?:$/.test(location.protocol)){box.append(mk('h3',null,who==='kian'?'What customers ask':'Reply drafts'),mk('p','small','Start the app with the launcher to see these.'));return box}
+  let d;try{d=await (await fetch('/api/replies',{cache:'no-store'})).json()}catch{box.append(mk('p','small','Unavailable.'));return box}
+  if(who==='kian'){box.append(mk('h3',null,'What customers ask'));if(!d.audience){box.append(mk('p','small','Not read yet. The worker reads comments once a week and counts the questions people ask.'));return box}
+    box.append(mk('p','small','From comments, read '+d.audience.checkedOn+'. '+d.audience.method));const ol=mk('ol');d.audience.questions.forEach(q=>ol.append(mk('li',null,q.q+' ('+q.count+')')));box.append(ol);return box}
+  const pend=d.drafts.filter(x=>x.status==='pending');box.append(mk('h3',null,'Reply drafts ('+pend.length+')'),mk('p','small','Kaylee drafts a reply to each comment worth answering. Copy it into TikTok yourself, then mark it done. Nothing is posted for you.'));
+  if(!pend.length)box.append(mk('p','small',d.lastRun?'All caught up. Last read '+d.lastRun+'.':'No comments read yet.'));
+  pend.forEach(x=>{const c=mk('div','task'),ta=mk('textarea'),st=mk('span','small'),cp=mk('button','prim','Copy reply'),dn=mk('button',null,'Mark done'),sk=mk('button',null,'Skip'),op=mk('a',null,'Open the post');
+    ta.value=x.reply;ta.setAttribute('aria-label','Reply draft');op.href=x.postUrl;op.target='_blank';op.rel='noopener';c.append(mk('p',null,'Comment: “'+x.comment+'”'),ta);
+    if(x.issues&&x.issues.length)c.append(mk('p','workflowNotice','Stony: '+x.issues.join(' ')));
+    cp.onclick=()=>copyText(ta.value,st,'Copied. Paste it as a reply in TikTok.');
+    const mark=async s=>{try{const r=await fetch('/api/replies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,status:s,reply:ta.value})});if(!r.ok)throw Error((await r.json()).error);c.remove();agencyRefresh()}catch(e){st.textContent=e.message}};
+    dn.onclick=()=>mark('done');sk.onclick=()=>mark('skipped');const row=mk('div','actions');row.append(cp,dn,sk,op,st);c.append(row);box.append(c)});return box}
 /* ---- Marcus: sales by post, from the worker's weekly Shopify read ---- */
 async function salesCard(){const box=mk('section','card salesCard');box.append(mk('h3',null,'Sales by post (Shopify)'));
   if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to see sales. Opened as a file, it cannot read the private sales record.'));return box}

@@ -33,6 +33,11 @@ flowLegend.innerHTML='<b>The agency, from real files</b><span class="g">green = 
 /* ---- Today: one screen that says what needs you, what the worker will do and what Claude should write next ---- */
 function todayView(){const root=mk('div','today');
   const draw=()=>{root.replaceChildren();if(!agency){root.append(mk('p','small','Working out today’s jobs…'));return}const a=agency;
+    const mo=a.morning,mc=mk('section','card morning');mc.append(mk('h2',null,mo.greeting));
+    if(mo.worked){const w=mo.worked;mc.append(mk('p','small','What worked'),mk('p','win','“'+w.title+'”: '+w.views.toLocaleString()+' views, '+Math.round(w.saves*1000/w.views)+' saves per 1,000, '+(Math.round(w.orders*100)/100)+' orders'+(w.revenue?' ($'+w.revenue.toFixed(2)+')':'')+'.'))}else mc.append(mk('p','small',mo.workedNote));
+    if(mo.topQuestions.length)mc.append(mk('p','small','Customers are asking: '+mo.topQuestions.map(q=>'“'+q.q+'” ('+q.count+')').join(' · ')));
+    mc.append(mk('p','small',(a.you.length?a.you.length+' '+(a.you.length===1?'thing needs':'things need')+' you':'Nothing needs you')+' · the worker has '+a.worker.length+' '+(a.worker.length===1?'job':'jobs')+' tonight'+(a.models&&a.models.worker?' on '+a.models.worker.chatgpt:'')+(mo.repliesWaiting?' · '+mo.repliesWaiting+' reply drafts waiting':'')));
+    root.append(mc);
     root.append(mk('h2',null,a.summary.headline),mk('p','small',agencyOnline?'Read from your project files and saved records just now. Nothing here is guessed.':'Preview mode: this page was opened as a file, so it cannot see which slides exist or what is on your desk. Start the app with the launcher for the real state.'));
     /* pipeline board: every post across the eight desks */
     const tbl=mk('table','pipe'),hr=mk('tr');hr.append(mk('th',null,'Post'));a.stages.forEach(s=>hr.append(mk('th',null,AGENCY_NAMES[s.agent])));tbl.append(hr);
@@ -45,6 +50,7 @@ function todayView(){const root=mk('div','today');
         if(t.action.type==='submit'){const s=SHOWS.find(x=>x.id===t.action.id);if(s)await submitForReview(s,st)}
         else if(t.action.type==='review'){openDeskTab('Desk')}
         else if(t.action.type==='log-verified'){st.textContent=logVerifiedPosts()}
+        else if(t.action.type==='open-desk'){const i=team.findIndex(x=>x.name===t.action.desk);if(i>=0)visit(i)}
         else if(t.action.type==='bio'){copyText(t.action.link,st,'Copied. Paste it into TikTok → Edit profile → Website.');try{localStorage.setItem('meiya-bio-v1',JSON.stringify([...bioDone(),t.action.id]))}catch{}}
         await agencyRefresh();draw()};row.append(b)}row.append(st);yb.append(row)});root.append(yb);
     /* worker */
@@ -66,8 +72,13 @@ function openDeskTab(name){const b=[...document.querySelectorAll('.ownerRight > 
 
 /* owner: Today becomes the first tab */
 const agencyPrevOwner=ownerRight;
+function agencyMapView(){const root=mk('div','today');const draw=()=>{root.replaceChildren();if(!agency){root.append(mk('p','small','Working it out…'));return}
+    root.append(mk('h2',null,'The agency'),mk('p','small','Jobs taken from AI marketing teams that help a candle shop sell, and what each one really does here. Live means it runs today; drafts means it writes and you send.'));
+    for(const d of agency.departments){const c=mk('section','card');c.append(mk('h3',null,d.name+' · '+d.jobs.length+' jobs'));const ul=mk('ul','jobs');d.jobs.forEach(([job,who,st,what])=>{const li=mk('li');li.append(mk('span','jstat '+st.replace(/\s+/g,'-'),st),mk('b',null,' '+job),mk('span','small',' · '+who+' · '+what));ul.append(li)});c.append(ul);root.append(c)}
+    const sc=mk('section','card');sc.append(mk('h3',null,'Left out on purpose'));agency.scrapped.forEach(([what,why])=>sc.append(mk('p','small','• '+what+': '+why)));root.append(sc)};
+  draw();if(!agency)agencyRefresh().then(draw);return root}
 ownerRight=function(){const root=agencyPrevOwner(),tabs=root.querySelector('.segs'),host=root.querySelector('.host'),b=mk('button',null,'Today');
-  b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(todayView())};tabs.prepend(b);b.click();return root};
+  b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');host.replaceChildren(todayView())};const mapB=mk('button',null,'Agency map');mapB.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed','false'));mapB.setAttribute('aria-pressed','true');host.replaceChildren(agencyMapView())};tabs.prepend(b);b.after(mapB);b.click();return root};
 
 /* every desk: what it holds right now, from the same engine */
 const agencyPrevConn=agentConnectionView;
@@ -75,7 +86,7 @@ agentConnectionView=function(person){const box=mk('section','card nowCard'),k=pe
     const [sym,col,word]=STATUS_MARK[a.status]||STATUS_MARK.clear,badge=mk('span','badge',word.toUpperCase());badge.style.background=col;badge.style.color='#fff';box.append(badge,mk('p',null,a.now),mk('p','small','Next: '+a.next));
     const io=mk('ul','small');a.inbox.forEach(h=>io.append(mk('li',null,'From '+AGENCY_NAMES[h.from]+': '+h.label)));a.outbox.forEach(h=>io.append(mk('li',null,'To '+AGENCY_NAMES[h.to]+': '+h.label)));if(io.children.length)box.append(io);
     if(!agencyOnline)box.append(mk('p','small','Preview mode: start the local server for the real state.'))};
-  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());return wrap};
+  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());if(k==='kian'||k==='kaylee')listeningCard(k).then(c=>box.after(c));return wrap};
 
 /* ---- Stony: drop new product photos in; originals are kept, a 9:16 crop is made here, both go into the manifest ---- */
 function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('h3',null,'Add product photos'),mk('p','small','Pick photos from your computer. Each original is kept unchanged; a 9:16 crop is made for slides and both are recorded for Stony to review. Duplicates are refused.'));
@@ -91,6 +102,20 @@ function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('
       const r=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({original:original.replace('data:image/jpg','data:image/jpeg'),crop:cv.toDataURL('image/jpeg',.9),scent:scent.value||null,note:(note.value||f.name.replace(/\.[a-z]+$/i,'')),cropBox:[Math.round(cx),Math.round(cy),Math.round(cx+cw),Math.round(cy+ch)]})}),d=await r.json();if(!r.ok)throw Error(d.error);ok++}catch(e){errs.push(f.name+': '+e.message)}}
     st.textContent='Added '+ok+' of '+files.length+'.'+(errs.length?' '+errs.join(' '):'')+(ok?' Stony reviews them on the next worker run.':'');go.disabled=false;inp.value='';agencyRefresh()};
   box.append(inp,scent,note,go,st);return box}
+/* ---- Kian: what customers ask; Kaylee: reply drafts you paste into TikTok ---- */
+async function listeningCard(who){const box=mk('section','card listening');
+  if(!/^https?:$/.test(location.protocol)){box.append(mk('h3',null,who==='kian'?'What customers ask':'Reply drafts'),mk('p','small','Start the app with the launcher to see these.'));return box}
+  let d;try{d=await (await fetch('/api/replies',{cache:'no-store'})).json()}catch{box.append(mk('p','small','Unavailable.'));return box}
+  if(who==='kian'){box.append(mk('h3',null,'What customers ask'));if(!d.audience){box.append(mk('p','small','Not read yet. The worker reads comments once a week and counts the questions people ask.'));return box}
+    box.append(mk('p','small','From comments, read '+d.audience.checkedOn+'. '+d.audience.method));const ol=mk('ol');d.audience.questions.forEach(q=>ol.append(mk('li',null,q.q+' ('+q.count+')')));box.append(ol);return box}
+  const pend=d.drafts.filter(x=>x.status==='pending');box.append(mk('h3',null,'Reply drafts ('+pend.length+')'),mk('p','small','Kaylee drafts a reply to each comment worth answering. Copy it into TikTok yourself, then mark it done. Nothing is posted for you.'));
+  if(!pend.length)box.append(mk('p','small',d.lastRun?'All caught up. Last read '+d.lastRun+'.':'No comments read yet.'));
+  pend.forEach(x=>{const c=mk('div','task'),ta=mk('textarea'),st=mk('span','small'),cp=mk('button','prim','Copy reply'),dn=mk('button',null,'Mark done'),sk=mk('button',null,'Skip'),op=mk('a',null,'Open the post');
+    ta.value=x.reply;ta.setAttribute('aria-label','Reply draft');op.href=x.postUrl;op.target='_blank';op.rel='noopener';c.append(mk('p',null,'Comment: “'+x.comment+'”'),ta);
+    if(x.issues&&x.issues.length)c.append(mk('p','workflowNotice','Stony: '+x.issues.join(' ')));
+    cp.onclick=()=>copyText(ta.value,st,'Copied. Paste it as a reply in TikTok.');
+    const mark=async s=>{try{const r=await fetch('/api/replies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,status:s,reply:ta.value})});if(!r.ok)throw Error((await r.json()).error);c.remove();agencyRefresh()}catch(e){st.textContent=e.message}};
+    dn.onclick=()=>mark('done');sk.onclick=()=>mark('skipped');const row=mk('div','actions');row.append(cp,dn,sk,op,st);c.append(row);box.append(c)});return box}
 /* ---- Marcus: sales by post, from the worker's weekly Shopify read ---- */
 async function salesCard(){const box=mk('section','card salesCard');box.append(mk('h3',null,'Sales by post (Shopify)'));
   if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to see sales. Opened as a file, it cannot read the private sales record.'));return box}

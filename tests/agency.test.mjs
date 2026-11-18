@@ -1,6 +1,6 @@
 // Unit tests for the agency engine (src/js/09-agency.js): the brand/quality gate and the "who does what next" state.
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync,readdirSync} from 'node:fs';
-const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt,attributeSales,expandBriefs}=require('../src/js/09-agency.js');
+const require=createRequire(import.meta.url);const {holidayPlan,agencyState,brandLint,workerPrompt,attributeSales,expandBriefs}=require('../src/js/09-agency.js');
 const j=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url)));
 const products=j('src/data/products.json'),live=readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f)),
  /* the brand-account posts were archived (owner: 2–3 posts at a time) but stay as test fixtures for the brand rules */
@@ -123,3 +123,20 @@ test('generation: scents without good photos get a studio-shot job; generated ph
  i.assets.push({id:40,scent:'01',crop:'m',needsReview:true,aiGenerated:true});a=agencyState(i);
  assert.ok(!a.worker.some(t=>t.id==='james:studio-01'),'no second batch while one waits for the label check');assert.ok(a.you.some(t=>t.id==='stony:label-check'&&/40/.test(t.text)));assert.ok(!a.worker.some(t=>t.id==='stony:photos'));
  i.branding={generationReady:false};assert.ok(!agencyState(i).worker.some(t=>t.id.startsWith('james:studio-')),'no generation while generation is off');});
+
+test('holiday planner: ideas open before each date, chosen ideas become Claude jobs (max 3 on the desk), skipped ones disappear',()=>{
+ const M=j('src/data/moments.json'),D=j('src/data/decisions.json'),now=new Date('2026-11-18T12:00:00Z');
+ let p=holidayPlan(M,products,D,{ideas:{}},[],[],now);
+ assert.deepEqual(p.toDecide.map(i=>i.id).slice(0,2),['friendsgiving-host','black-friday-free-shipping'],'soonest first');
+ assert.equal(p.ideas.find(i=>i.id==='ship-by-christmas').status,'needs-you','no date invented for the shipping cutoff');
+ assert.equal(p.ideas.find(i=>i.id==='lunar-new-year-mandarins').status,'upcoming');
+ assert.ok(p.ideas.some(i=>i.id==='gift-matcha-friend-christmas'&&i.generated),'who × candle × moment ideas are generated');
+ const D2=structuredClone(D);D2.decisions.find(d=>d.id==='ship-by-christmas').date='2026-12-16';
+ assert.equal(holidayPlan(M,products,D2,{ideas:{}},[],[],new Date('2026-12-08T12:00:00Z')).ideas.find(i=>i.id==='ship-by-christmas').status,'open');
+ const P2=structuredClone(products);P2.offers.bundle.live=false;assert.equal(holidayPlan(M,P2,D,{ideas:{}},[],[],now).ideas.find(i=>i.id==='cyber-monday-bundle').status,'blocked','an idea never relies on an offer that is not live');
+ p=holidayPlan(M,products,D,{ideas:{'shop-small':{action:'skip'},'friendsgiving-host':{action:'make'}}},[],[],now);
+ assert.ok(!p.toDecide.some(i=>i.id==='shop-small'||i.id==='friendsgiving-host'));assert.deepEqual(p.chosen.map(i=>i.id),['friendsgiving-host']);
+ assert.equal(holidayPlan(M,products,D,{ideas:{}},[{id:'x',ideaId:'friendsgiving-host'}],[],now).ideas.find(i=>i.id==='friendsgiving-host').status,'made');
+ const i=base();i.now='2026-11-18T12:00:00Z';i.moments=M;i.ideaState={ideas:{'friendsgiving-host':{action:'make'},'cyber-monday-bundle':{action:'make'}}};const a=agencyState(i);
+ const jobs=a.claude.filter(t=>t.id.startsWith('idea:'));assert.equal(jobs.length,2);assert.ok(jobs.every(t=>/ideaId/.test(t.text)));
+ const inFlight=a.posts.filter(p=>p.campaignStatus!=='published'&&p.state!=='later').length;assert.equal(jobs.filter(t=>t.state==='active').length,Math.max(0,Math.min(2,3-inFlight)),'only fills the desk up to 3');});

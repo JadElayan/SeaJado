@@ -190,6 +190,28 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   /* floors: rules 1 and 2 */
   if(audience==='public'&&kind!=='none')kind=tierMax(kind,'write');
   const m=MODEL_TIERS[kind];return{model:{tier:kind,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort,audience,why:why.trim()}}}
+/* ---------- HOLIDAY PLANNER AND IDEA CARDS ----------
+   moments.json lists the dates that matter and the post ideas for each. An idea is open from `opens` (or leadDays before the date)
+   until the date. The owner taps Make this or Skip; Claude writes a brief only for chosen ideas (brief.ideaId), and only while fewer
+   than 3 posts wait on the desk. Gift moments also get one generated idea per person in moments.who (who × candle × moment). */
+function holidayPlan(moments,products,decisions,ideaState,briefs,campaigns,now){
+  const M=moments||{},lead=M.leadDays||12,day=d=>new Date(d+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),today=iso(now),
+    names=Object.fromEntries(((products||{}).products||[]).map(p=>[p.no,p.name])),state=(ideaState&&ideaState.ideas)||{},
+    dec=Object.fromEntries((((decisions||{}).decisions)||[]).map(d=>[d.id,d])),offers=(products||{}).offers||{};
+  const moments2=(M.moments||[]).map(m=>{let date=m.date,needs=null;if(!date&&m.decision){const d=dec[m.decision];date=d&&d.date||null;if(!date)needs=d?d.question:'Needs your answer first.'}
+    const opens=m.opens||(date?iso(new Date(day(date)-lead*864e5)):null);return{...m,date,opens,needs}});
+  const byId=Object.fromEntries(moments2.map(m=>[m.id,m]));
+  const ideas=[...(M.ideas||[])];
+  for(const g of M.giftMoments||[])for(const w of M.who||[])ideas.push({id:'gift-'+w.id+'-'+g,moment:g,who:w.label,candles:[w.candle],hook:'gift idea for '+w.label,generated:true,
+    slides:['your real photo: '+w.photo,'No.'+w.candle+' '+(names[w.candle]||'')+': “link in bio”'],photos:[w.photo]});
+  const out=ideas.map(i=>{const m=byId[i.moment]||{},b=(briefs||[]).find(x=>x.ideaId===i.id),c=b&&(campaigns||[]).find(x=>x.id===b.id),st=state[i.id];
+    const offerOk=!i.offer||(offers[i.offer]&&offers[i.offer].live);
+    const status=c&&c.status==='published'?'posted':b?'made':st&&st.action==='make'?'chosen':st&&st.action==='skip'?'skipped':!offerOk?'blocked':m.needs?'needs-you':!m.date?'later':today>m.date?'past':today<m.opens?'upcoming':'open';
+    return{...i,candleNames:(i.candles||[]).map(n=>'No.'+n+' '+(names[n]||'')),moment:m.name||i.moment,momentId:i.moment,date:m.date||null,opens:m.opens||null,postBy:m.postBy||m.date||null,why:m.why||'',needs:m.needs||null,status,briefId:b?b.id:null}});
+  const daysTo=d=>d?Math.round((day(d)-day(today))/864e5):null;
+  const calendar=moments2.filter(m=>!m.date||m.date>=today).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(m=>({id:m.id,name:m.name,date:m.date,daysAway:daysTo(m.date),why:m.why,needs:m.needs,ideas:out.filter(i=>i.momentId===m.id).map(i=>({id:i.id,hook:i.hook,status:i.status}))}));
+  const toDecide=out.filter(i=>i.status==='open').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.generated?1:0)-(b.generated?1:0));
+  return{calendar,ideas:out,toDecide,chosen:out.filter(i=>i.status==='chosen')}}
 function agencyState(input){
   const briefs=input.briefs||[],files=input.files||null,campaigns=(input.campaigns||[]).filter(c=>c.status!=='removed'),jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
     decisions=((input.decisions||{}).decisions||[]).filter(d=>d.status==='open'),tracked=input.tracked||null,now=input.now?new Date(input.now):new Date();
@@ -297,7 +319,10 @@ function agencyState(input){
   const verified=(tools.posts||[]);
   if(tracked){const missing=verified.filter(v=>!tracked.includes(v.url)).length;if(missing)add({id:'marcus:log',agent:'marcus',by:'you',state:'active',text:missing+' verified TikTok '+(missing===1?'post is':'posts are')+' not in the tracker yet.',action:{type:'log-verified',label:'Add them to the tracker'}})}
   const inFlight=posts.filter(p=>p.campaignStatus!=='published'&&p.state!=='later').length;
-  if(inFlight<3)add({id:'bilal:next',agent:'bilal',by:'claude',state:'active',text:'Only '+inFlight+' unpublished '+(inFlight===1?'post is':'posts are')+' in the pipeline. Write the next brief from Marcus’s results and Stony’s photo list.'});
+  const plan=holidayPlan(input.moments,products,input.decisions,input.ideaState,briefs,campaigns,now);
+  plan.chosen.forEach((i,k)=>add({id:'idea:'+i.id,agent:'bilal',by:'claude',state:inFlight+k<3?'active':'later',title:i.hook,
+    text:(inFlight+k<3?'':'Waits until fewer than 3 posts are on the desk. ')+'The owner chose this idea: “'+i.hook+'” for '+i.moment+(i.postBy?' (post by '+i.postBy+')':'')+'. Candle: '+i.candleNames.join(', ')+'. Slides: '+i.slides.join(' → ')+'. Real photos only'+(i.photos.length?'; photos needed: '+i.photos.join(', '):'')+'. Set "ideaId": "'+i.id+'" in the brief. Keep it to 2–3 slides.'}));
+  if(inFlight<3&&!plan.chosen.length)add({id:'bilal:next',agent:'bilal',by:'claude',state:'active',text:'Only '+inFlight+' unpublished '+(inFlight===1?'post is':'posts are')+' in the pipeline. Write the next brief from Marcus’s results and Stony’s photo list.'});
   for(const d of decisions)add({id:'decision:'+d.id,agent:'owner',by:'you',state:'active',text:d.question,blocks:d.blocks,askedBy:d.askedBy});
 
   /* ---- handoffs: the lines in the office ---- */
@@ -319,7 +344,7 @@ function agencyState(input){
     let status=blocked.length?'blocked':active.length?(active.some(t=>t.by==='you')?'needs-you':'working'):'clear',now,next;
     if(key==='augustine'&&!mine.length){status='clear';now=em?'Drafted '+em.drafted+' thank-you '+(em.drafted===1?'email':'emails')+' in your Gmail on '+em.date+'. You send them.':'Ready to draft thank-you emails in your Gmail. Nothing is sent without you.';next='Checks new orders on each worker run.'}
     else if(key==='kaylee'){status='not-connected';now='Creator notes are drafts (docs/email-drafts.md). Name a few creators to Claude or ChatGPT and they will be drafted in your Gmail for you to send.';next='No outreach is sent automatically.'}
-    else if(mine.length){const t=blocked[0]||active[0];now=(t.title?'“'+t.title+'”: ':'')+t.text;next=mine.length>1?(mine.length-1)+' more in the queue.':'Nothing else queued.'}
+    else if(mine.length){const t=blocked[0]||active[0]||mine[0];now=(t.title?'“'+t.title+'”: ':'')+t.text;next=mine.length>1?(mine.length-1)+' more in the queue.':'Nothing else queued.'}
     else{const done=posts.filter(p=>p.stages.some(s=>s.agent===key&&s.state==='done')).length;now=done?'Nothing waiting. '+done+' '+(done===1?'post has':'posts have')+' passed this desk.':'Nothing waiting.';next=key==='stony'&&branding.generationReady!==true?'AI picture generation stays on hold; real photographs do not need it.':'Waits for the next handoff.'}
     agents[key]={key,name:AGENCY_NAMES[key],status,now,next,tasks:mine,inbox,outbox}}
 
@@ -350,7 +375,7 @@ function agencyState(input){
   /* one run uses one model: the highest tier any of its jobs needs */
   const runTier=list=>{const k=tierMax(...list.map(t=>t.model.tier));const m=MODEL_TIERS[k];return{tier:k,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort}};
   const models={worker:worker.length?runTier(worker):null,claude:claude.length?runTier(claude):null,rules:['Customers or followers will see it: Sonnet 5.5 or better, never Haiku.','It decides (what to post, which photo, is a result good, something went wrong): Opus 5.5.','Code already does it: no model.','Fable 5.2 only for big redesigns of the app.']};
-  return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,handoffs,agents,you,worker,claude,summary,models,
+  return{generatedAt:now.toISOString(),filesKnown:!!files,stages:AGENCY_STAGES,posts,tasks,plan,handoffs,agents,you,worker,claude,summary,models,
     morning,departments,scrapped,audience:aud?{checkedOn:aud.checkedOn,questions:aud.questions||[]}:null,repliesPending:pendingReplies.length,report:rep,emails:em,hold:{generationReady:branding.generationReady===true,reason:branding.reason||''},sales:sales?{checkedOn:sales.checkedOn,age:salesAge,period:sales.period}:null,catalog:{checkedOn:products.checkedOn||null,age:catalogAge}}}
 
 /* The message to paste into ChatGPT for an interactive run. Built from the same task list the scheduled worker reads. */
@@ -366,7 +391,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={ACCOUNTS,FORMATS,ownerPosts,textInApp,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={holidayPlan,ACCOUNTS,FORMATS,ownerPosts,textInApp,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

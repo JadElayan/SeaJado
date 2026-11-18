@@ -1,6 +1,8 @@
 ## 2026-11-18 — Meiya brand and production skills
 
 Added a private plugin with the Meiya Brand Review, Scene Builder, and Marketing Reporting skills, plus SeaJado marketplace metadata. The skills use the existing brand guide, catalog, manifest, and agency worker commands. They preserve product label pixels, distinguish unknown metrics from zeros, and route creative to owner review.
+Validation passed for the two plugin manifests, marketplace entry, and three skill entrypoints. SeaJado passed 77 backend tests and 73 browser checks.
+
 ## 2026-11-17 — Task-first ChatGPT worker
 
 Replaced conflicting historical docs/WORKER_PROMPT.md with the current README/task-list startup and updated the existing daily heartbeat to match. Acknowledged Claude's handoff in inbox/for-claude.md. Verified README and agency docs from current main. Local ZIP copy lacks the tasks command; no agency job was processed. Documentation/configuration only; no application test run.

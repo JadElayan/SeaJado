@@ -11,4 +11,3 @@ Read SeaJado's latest `AGENTS.md`, `docs/CONTENT_PLAYBOOK.md`, `docs/brand/BRAND
 - Match the pictured candle to its manifest entry and intended scent. Inspect the final crop at full size for label spelling, artwork, legibility, and obstruction. Hold any uncertain wording, wrong artwork, or asset with pending owner review. Check AI provenance across every slide and call out the required disclosure if any slide uses generated imagery.
 - Check that the hook sounds like the creator and the layout leaves the real subject and label readable. Reuse the app's brand gate when it is available and report any visual checks it cannot perform.
 - Return a pass or hold with brief ID, checked asset IDs, disclosure, and exact fixes. Only the owner approves a post. This review grants no publishing authority.
-

@@ -1,3 +1,7 @@
+## 2026-11-17 — Task-first ChatGPT worker
+
+Replaced conflicting historical docs/WORKER_PROMPT.md with the current README/task-list startup and updated the existing daily heartbeat to match. Acknowledged Claude's handoff in inbox/for-claude.md. Verified README and agency docs from current main. Local ZIP copy lacks the tasks command; no agency job was processed. Documentation/configuration only; no application test run.
+
 ## 2026-11-16 — Current Claude README
 
 Added README_FOR_CLAUDE.md and linked it from README.md. Documents merged implementation, new photo references, branding hold, real worker limits and remaining work; supersedes stale historical handoff statements. Documentation-only review against current branding policy and guide; no application changes or new test run.

@@ -50,6 +50,10 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Desktop icon — 2026-11-18 (Claude)
+- `assets/san-fran-jado.ico` (16–256 px) and `.png`: a pixel-art Meiya candle for the desktop shortcut. README explains how to set it.
+
+
 ## Standing instruction: merge after every change — 2026-11-18 (Claude)
 - The owner asked that assistants always merge their own changes to `main` without asking. Recorded as step 7 of the sync routine in `AGENTS.md`, with limits: all tests must pass; never someone else's open work or PR #4; approving, publishing, sending, spending or price changes still need `OWNER APPROVED:`. Noted in `CLAUDE.md`.
 

@@ -16,6 +16,8 @@ A cosy pixel-art office where nine named desks run Meiya's TikTok marketing. Res
    - **Linux:** `sh start.sh`.
 4. Your browser opens the office by itself. **Keep the small black window open** while you use the app; closing it stops the app.
 
+**Desktop icon (Windows):** right-click `Start San Fran Jado.bat` → **Show more options → Send to → Desktop (create shortcut)**. Then right-click the new shortcut → **Properties → Change Icon… → Browse…** and pick `assets\san-fran-jado.ico` in the project folder.
+
 Double-clicking again while it is already running just opens the browser again. If something else on your computer is using the app's port, the black window says so in plain words.
 
 **Optional:** install [ffmpeg](https://ffmpeg.org/download.html) to have each post turned into a short video. Without it, posts go to your desk as photo slides, which TikTok also accepts.

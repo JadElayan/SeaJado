@@ -50,6 +50,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Meiya brand skill — 2026-11-18 (Claude, owner approved)
+- `.claude/skills/meiya-brand/SKILL.md`: one place for the brand rules every Claude session follows (simple words, real photos and AI only for close-up product shots, Molly Tea for No.02 only, link in bio, Cormorant Garamond and the label look, confirmed facts, what never to claim). No install, no new usage.
+
 ## Holiday planner and idea cards — 2026-11-18 (Claude, owner approved)
 - `src/data/moments.json`: Thanksgiving, Black Friday, Small Business Saturday, Cyber Monday, Secret Santa season, last day to order for Christmas (date from the owner), Christmas, New Year, Lunar New Year (Feb 6, 2027, No.03 Mandarin & Osmanthus) and Valentine's, each with simple 2-slide post ideas using only confirmed offers, plus who × candle ideas for Christmas (matcha friend, Molly Tea friend, roommate, coworker, tea lover).
 - To do shows up to 4 **idea cards** (soonest first) with **Make this / Skip**, the ideas you chose (with Undo), and a **Coming up** calendar with each idea's status. Choices are kept in `.runtime/ideas.json` (`POST /api/ideas`, same-origin).

@@ -139,4 +139,9 @@ function applySales(d){const posts=loadPosts(),a=d.attribution;let n=0,add=0;
 /* the left pane's Now / Next come from the engine too, so no desk shows stale hand-written status */
 const agencyPrevProfile=profile;profile=function(i){agencyPrevProfile(i);if(i>=OWNER)return;const dd=el('leftBody').querySelectorAll('dl dd'),m=deskModel(team[i].name.toLowerCase());if(dd[2])dd[2].textContent=m.claude+' · '+m.chatgpt+'. '+m.why;
   if(!agency)return;const a=agency.agents[team[i].name.toLowerCase()];if(!a)return;if(dd[0])dd[0].textContent=a.now;if(dd[1])dd[1].textContent=a.next};
+/* which version is serving this desk (and whether a restart is needed to use newer files) */
+const verChip=mk('div','verChip');document.querySelector('.brand').append(verChip);
+async function versionRefresh(){if(!/^https?:$/.test(location.protocol)){verChip.textContent='Preview (no server)';return}try{const v=await (await fetch('/api/version',{cache:'no-store'})).json();
+  verChip.classList.toggle('stale',!!v.stale);verChip.textContent=v.runningShort?(v.stale?'Restart the app to update':'Version '+v.runningShort):'Version unknown';verChip.title=v.note+(v.runningShort?' Running '+v.runningShort+(v.disk?', files on disk '+v.disk.slice(0,7):'')+'.':'')}catch{verChip.textContent=''}}
+versionRefresh();setInterval(versionRefresh,60000);
 agencyRefresh();setInterval(agencyRefresh,30000);

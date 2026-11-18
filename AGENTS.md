@@ -2,6 +2,21 @@
 
 Shared by every AI assistant working in this repo. Claude reads `CLAUDE.md`, which points here.
 
+## Sync routine: do this at the start of EVERY task (Claude, Codex, ChatGPT)
+
+GitHub `main` is the single source of truth for code and docs. Live records (approvals, the publishing queue, tracker, sales) stay in `.runtime/` on the office PC and are never in git.
+
+1. `git fetch origin main`. On a clean local `main`: `git pull --ff-only`. Never force-push, and never reset away local work. If the checkout has local changes or extra commits, stop and say so.
+2. Read the newest entries in `CHANGELOG.md`, then the inbox meant for you (`inbox/for-claude.md` or `inbox/for-chatgpt.md`). Newer notes supersede older docs.
+3. Working on a feature branch? Fetch first and check which `main` commit it is based on (`git merge-base HEAD origin/main`). Rebase or merge `origin/main` before adding work.
+4. Need work from an open pull request? Ask the owner for the PR link and read that branch; don't assume it is merged.
+5. **Office PC / daily worker:** after updating, make sure the RUNNING app uses the new files. `node tools/worker-job.mjs tasks` refuses to give jobs while the app is older than the files on disk; the owner then closes and restarts the app. The app's top-left corner shows its version.
+6. Finish with a branch and pull request, a CHANGELOG entry, and an inbox note if another assistant must act. Once the owner merges, everyone picks it up through step 1.
+
+The launchers run `node tools/update.mjs` before starting. It only fast-forwards a clean `main` to `origin/main`, and says plainly when it skips (local changes, another branch, extra commits, offline, or the app already running).
+
+## Shared rules
+
 1. Read `CLAUDE_HANDOFF.md` and `CHANGELOG.md` before editing. Use repo files as shared state, not chat memory.
 2. Work on your own branch: `claude/<topic>` or `chatgpt/<topic>`. Never push to `main` directly; open a pull request.
 3. The app source is in `src/` (split into small files). Edit `src/`, then run `python3 tools/bundle.py` to rebuild the single-file `meiya-office.html`. One owner per file at a time. Say in `CHANGELOG.md` which files you touched.

@@ -109,3 +109,7 @@ test('remove from the desk: a production brief moves to the archive, a hook test
  try{const r=await post('/api/briefs/remove',{id:'three-scents-window-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
   const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('three-scents-window-v1'));}
  finally{try{await mv(moved,parent);}catch{}}assert.equal(await rf(parent,'utf8'),before,'restored for other tests');});
+test('version: the server reports what it is running; the updater refuses while the app is open',async()=>{
+ const v=await (await fetch(base+'/api/version')).json();assert.ok('running' in v&&'stale' in v&&v.note);if(v.running)assert.equal(v.runningShort,v.running.slice(0,7));assert.equal(v.stale,false);
+ const {execFileSync}=await import('node:child_process');const out=execFileSync(process.execPath,[path.join(root,'tools','update.mjs')],{encoding:'utf8',env:{...process.env,PORT:String(port)}});
+ assert.match(out,/already running|not a git copy|Git is not installed/);});

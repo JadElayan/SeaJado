@@ -11,6 +11,7 @@ else if(command==='audience'){route='audience';body=JSON.parse(await readFile(pa
 else if(command==='replies'){route='replies';body=JSON.parse(await readFile(path.resolve(id),'utf8'));}
 else if(command==='photo'){route='photos';const f=path.resolve(id),buf=await readFile(f);if(!(buf[0]===0xff&&buf[1]===0xd8))throw Error('Save the photo as a JPEG (1080×1920)');body={image:'data:image/jpeg;base64,'+buf.toString('base64'),scent:revisionOrFile,note:process.argv.slice(5).join(' ')};}
 else if(command==='emails'){route='emails';body={drafted:Number(id)};}
+else if(command==='review-photo'){route='photo-review';if(!['ok','reject'].includes(revisionOrFile))throw Error('Usage: review-photo <id> ok|reject "<description or reason>" [01-04]');body={id:Number(id),ok:revisionOrFile==='ok',description:process.argv[5]||'',scent:process.argv[6]||null};}
 else if(command==='sales'){route='sales';body=JSON.parse(await readFile(path.resolve(id),'utf8'));}
 else if(command==='images'){const r=await fetch(session.origin+'/api/images');if(!r.ok)throw Error('Image queue unavailable');console.log(JSON.stringify(await r.json(),null,2));process.exit(0);}
 else if(command==='image-claim'){route='images/claim';body={id};}

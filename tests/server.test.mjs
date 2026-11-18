@@ -125,3 +125,11 @@ test('generated photos: worker-only, JPEG only, saved as AI and waiting; your la
  assert.equal((await post('/api/photos/review',{id:r.asset.id,ok:true})).status,403,'same-origin only');
  const ok=await (await post('/api/photos/review',{id:r.asset.id,ok:false,note:'notes misspelled'},o)).json();assert.equal(ok.asset.rejected,true);assert.equal(ok.asset.needsReview,false);
  ag=await (await fetch(base+'/api/agency')).json();assert.ok(!ag.you.some(t=>t.id==='stony:label-check'));});
+test('ideas: owner picks Make this or Skip (same-origin only); the choice reaches the engine',async()=>{const o={Origin:base};
+ assert.equal((await post('/api/ideas',{id:'shop-small',action:'make'})).status,403,'no origin');
+ assert.equal((await post('/api/ideas',{id:'not-an-idea',action:'make'},o)).status,400);
+ assert.equal((await post('/api/ideas',{id:'shop-small',action:'publish'},o)).status,400);
+ assert.equal((await post('/api/ideas',{id:'shop-small',action:'make'},o)).status,200);
+ let a=await (await fetch(base+'/api/agency')).json();assert.ok(a.plan.chosen.some(i=>i.id==='shop-small'));assert.ok(a.claude.some(t=>t.id==='idea:shop-small'));
+ assert.equal((await post('/api/ideas',{id:'shop-small',action:'undo'},o)).status,200);
+ a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.plan.chosen.some(i=>i.id==='shop-small'));});

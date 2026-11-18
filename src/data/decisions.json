@@ -45,6 +45,27 @@
    "blocks": "Nothing, but without it most TikTok sales stay estimates.",
    "askedBy": "Marcus",
    "status": "open"
+  },
+  {
+   "id": "ship-by-christmas",
+   "question": "What is the last day to order for Christmas delivery? (Add it here as \"date\": \"2026-12-DD\".)",
+   "blocks": "The “last day to order for Christmas” post.",
+   "askedBy": "Liam",
+   "status": "open"
+  },
+  {
+   "id": "black-friday-offer",
+   "question": "Black Friday: any special deal, or keep the regular offers (free shipping over $40, all four for $80)?",
+   "blocks": "Any post that mentions a Black Friday deal. Until then posts use only the regular offers.",
+   "askedBy": "Liam",
+   "status": "open"
+  },
+  {
+   "id": "gift-wrap",
+   "question": "Do you offer gift wrap or gift notes?",
+   "blocks": "Any post that mentions gift wrap or notes.",
+   "askedBy": "Liam",
+   "status": "open"
   }
  ]
 }

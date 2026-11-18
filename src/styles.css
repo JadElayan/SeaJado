@@ -190,3 +190,10 @@ button.big{font-size:16px;padding:10px 18px;min-height:44px}
 .owPhoneBar{display:flex;align-items:center;gap:10px;margin:12px 0}.owDots{display:flex;gap:5px;flex:1;justify-content:center}.owDots span{width:8px;height:8px;border-radius:50%;background:#c9c0a3}.owDots span.on{background:var(--ink)}
 @media (max-width:700px){.owList li{grid-template-columns:22px 1fr}.owList li>button{grid-column:1/3}.owSteps li{font-size:10px}}
 .owRoot button.prim,.owModal button.prim{background:#14273a;color:#fff0c8;border-color:#14273a}.owRoot button.prim:disabled{opacity:.55}
+.owIdeas{margin:6px 0 18px}.owIdeaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.owIdea{background:#fffaf0;border:2px solid var(--line);padding:12px 14px;display:flex;flex-direction:column}.owIdea h3{font-family:Georgia,serif;font-size:19px;margin:8px 0 2px}.owIdea .owActs{margin-top:auto;padding-top:8px}
+.owIdeaSlides{margin:8px 0 6px 18px;padding:0;font-size:14px}.owIdeaSlides li{margin:2px 0}.owNeed{font-size:13px;background:#f3f0e4;border-left:3px solid var(--gold);padding:4px 8px;margin:4px 0}
+.owChosen{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.owChosen p{margin:4px 0;font-size:14px}.owChosen button{font-size:12px;padding:2px 8px;margin-left:6px}
+.owCal{margin:0 0 18px}.owCalList{list-style:none;margin:0;padding:0;display:grid;gap:8px}.owCalList li{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#fffaf0;border:1px solid var(--line);padding:10px 12px}
+.owWhen b{display:block;font-size:17px}.owWhen span{font-size:12px;color:#5d6b63}.owCalList h4{margin:0;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}.owCalList p{margin:2px 0}
+.owCalIdeas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px!important}.owTag{font-size:12px;padding:2px 8px;background:#ece6d2;border-radius:10px}.owTag.open{background:var(--gold)}.owTag.chosen,.owTag.made{background:#cfe6d4}.owTag.posted{background:#b9dcc2}.owTag.skipped,.owTag.past{opacity:.6}.owTag.needs-you{background:#fbe0d0}

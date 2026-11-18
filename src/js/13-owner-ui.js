@@ -88,6 +88,26 @@ function owPostsView(){const root=mk('div','owPosts');const draw=()=>{root.repla
     if(!Object.values(groups).some(g=>g.length))root.append(mk('p','small','No posts yet. Claude writes the next ones.'));
     if(owFocus){const el2=root.querySelector('[data-post="'+owFocus+'"]');owFocus=null;if(el2)requestAnimationFrame(()=>el2.scrollIntoView({block:'start'}))}};
   draw();Promise.all([workflowRefresh().catch(()=>{}),refreshBriefs().catch(()=>{}),agencyRefresh()]).then(draw);return root}
+/* Ideas for you (who × candle × moment) and the holiday planner, on the To do tab */
+const owFmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'date to set';
+function owIdeasBlock(a,redraw){const wrap=mk('div','owIdeasWrap'),plan=a.plan;if(!plan)return wrap;
+  const pick=plan.toDecide.slice(0,4),chosen=plan.chosen;
+  const sec=mk('section','owIdeas');sec.append(mk('h2',null,'Ideas for you'),mk('p','small','Pick the ones you like. Claude writes a post only for ideas you choose, and keeps your desk at 3 posts or fewer.'));
+  if(!pick.length)sec.append(mk('p','small','No new ideas right now. More open up as each holiday gets closer.'));
+  const grid=mk('div','owIdeaGrid');pick.forEach(i=>{const c=mk('div','owIdea'),st=mk('span','small');
+    c.append(mk('span','owBadge',i.moment+' · '+owFmtDate(i.postBy||i.date)),mk('h3',null,'“'+i.hook+'”'),mk('p','small','For '+i.who+' · '+i.candleNames.join(', ')));
+    const ol=mk('ol','owIdeaSlides');i.slides.forEach(t=>ol.append(mk('li',null,t)));c.append(ol);
+    if(i.photos&&i.photos.length)c.append(mk('p','owNeed','Photo needed: '+i.photos.join(', ')));
+    const acts=mk('div','owActs'),go=(action)=>async()=>{acts.querySelectorAll('button').forEach(b=>b.disabled=true);const err=await postAction('ideas',{id:i.id,action});if(err){st.textContent=location.protocol==='file:'?'Open the app with the launcher to choose ideas.':err;acts.querySelectorAll('button').forEach(b=>b.disabled=false);return}await agencyRefresh();redraw()};
+    const mkb=mk('button','prim big','Make this'),sk=mk('button','big','Skip');mkb.onclick=go('make');sk.onclick=go('skip');acts.append(mkb,sk);c.append(acts,st);grid.append(c)});
+  sec.append(grid);
+  if(chosen.length){const d=mk('div','owChosen');d.append(mk('h3',null,'You chose ('+chosen.length+')'));chosen.forEach(i=>{const row=mk('p',null,'“'+i.hook+'” · '+i.moment+' · Claude writes it when there is room on your desk. '),u=mk('button',null,'Undo');u.onclick=async()=>{u.disabled=true;await postAction('ideas',{id:i.id,action:'undo'});await agencyRefresh();redraw()};row.append(u);d.append(row)});sec.append(d)}
+  wrap.append(sec);
+  /* holiday planner */
+  const cal=mk('section','owCal');cal.append(mk('h2',null,'Coming up'));const ul=mk('ul','owCalList');
+  plan.calendar.slice(0,8).forEach(m=>{const li=mk('li'),when=mk('div','owWhen');when.append(mk('b',null,owFmtDate(m.date)),mk('span',null,m.daysAway==null?'':m.daysAway===0?'today':m.daysAway===1?'tomorrow':'in '+m.daysAway+' days'));
+    const body=mk('div');body.append(mk('h4',null,m.name),mk('p','small',m.needs||m.why));const tags=mk('p','owCalIdeas');m.ideas.forEach(i=>tags.append(mk('span','owTag '+i.status,'“'+i.hook+'” · '+({open:'pick now',chosen:'chosen',made:'on your desk',posted:'posted',skipped:'skipped',upcoming:'opens soon',past:'passed','needs-you':'needs your answer',blocked:'offer not live',later:'date to set'}[i.status]||i.status))));body.append(tags);li.append(when,body);ul.append(li)});
+  cal.append(ul);wrap.append(cal);return wrap}
 /* To do tab: a short checklist (item 2) */
 function owTodoView(go){const root=mk('div','owTodo');const draw=()=>{root.replaceChildren();if(!agency){root.append(mk('p','small','Working out today’s list…'));return}const a=agency;
     const items=a.you.map(t=>{const show=t.post?owShow(t.post):null,title=t.title||(show&&show.name)||'';let text=t.text,label=t.action&&t.action.label,run=null;
@@ -101,6 +121,7 @@ function owTodoView(go){const root=mk('div','owTodo');const draw=()=>{root.repla
     if(!agencyOnline)root.append(mk('p','owWarn','Preview only: open the app with the launcher to see your real list.'));
     const ul=mk('ul','owList');items.forEach(it=>{const li=mk('li'),st=mk('span','small');li.append(mk('span','owBox'),mk('p',null,it.text));if(it.more)li.append(mk('p','small',it.more));if(it.run){const b=mk('button','prim big',it.label||'Open');b.onclick=async()=>{b.disabled=true;await it.run(st);await agencyRefresh();if(root.isConnected)draw()};li.append(b)}li.append(st);ul.append(li)});root.append(ul);
     if(!items.length)root.append(mk('p','small','Posts waiting for you, photos to check and anything to post yourself will show up here.'));
+    root.append(owIdeasBlock(a,draw));
     /* what happens without you */
     const side=mk('section','owSoon'),wn=a.worker.length,cn=a.claude.length;side.append(mk('h3',null,'Happening without you'),mk('p',null,'ChatGPT: '+(wn?wn+' job'+(wn>1?'s':'')+' '+owNextRun()+' (posting, sales, pictures, drafts).':'nothing queued.')),mk('p',null,'Claude: '+(cn?cn+' thing'+(cn>1?'s':'')+' to write or fix.':'nothing open.')));
     const ws=mk('span','small'),w=mk('button',null,'Copy message for ChatGPT'),c=mk('button',null,'Copy message for Claude');w.onclick=()=>copyText(workerPrompt(a),ws,'Copied. Paste it into ChatGPT on this computer.');c.onclick=()=>copyText(claudePrompt(a),ws,'Copied. Paste it into a Claude chat with the repository.');const row=mk('div','owActs');row.append(w,c);side.append(row,ws);root.append(side)};

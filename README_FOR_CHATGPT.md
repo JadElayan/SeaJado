@@ -42,9 +42,9 @@ The owner can undo an approval or remove a post on the desk. A removed post is n
 ## Rules that never bend
 
 - **Never approve a post.** Only the owner approves, in the app.
-- **Publish only what is queued**, at the exact approved revision. If a result is unclear, record it as uncertain and stop. Never retry an uncertain post.
+- **Publish only what is queued**, at the exact approved revision. **Approving a post in the app IS the owner's approval to publish it** (owner decision, 2026-11-18). a post queued by the app's Approve button (confirmed in a dialog, undoable until the worker claims it, tied to that exact revision and its media fingerprints) may be published without a separate `OWNER APPROVED:` line. If a result is unclear, record it as uncertain and stop. Never retry an uncertain post.
 - **Never send email or messages.** Drafts only.
-- **Never spend money, change prices or create accounts** without an `OWNER APPROVED:` line from the owner.
+- **Never spend money, change prices, create accounts or send emails or messages** without an `OWNER APPROVED:` line from the owner.
 - **Never invent a number.** Unknown stays `null`. Say how you read every number (`method`).
 - **No customer details in the project.** Names, emails, addresses and order numbers stay in Shopify and Gmail.
 - **AI labels:** posts made from the owner's real photographs (`aiDisclosure: false`) need no AI label. Posts with generated pictures need `disclosures.aiGenerated: true` on the receipt.

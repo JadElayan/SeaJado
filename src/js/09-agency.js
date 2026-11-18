@@ -154,7 +154,7 @@ function agencyState(input){
     if(c.status==='review')st.push(stageOf('approval','active','Waiting for you to approve or send back (revision '+c.revision+').','you'));
     else if(c.status==='rework')st.push(stageOf('approval','done','You sent it back.'));
     else st.push(stageOf('approval','done','You approved revision '+c.revision+'.'));
-    if(c.status==='queued')st.push(stageOf('publish','active','Approved. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
+    if(c.status==='queued')st.push(stageOf('publish','active','You approved it in the app, which authorizes publishing this exact version. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
     else if(c.status==='publishing')st.push(stageOf('publish','active','The worker has claimed it. No confirmation yet.','worker'));
     else if(c.status==='scheduled')st.push(stageOf('publish','active','Scheduled in Metricool. Not published until a TikTok link is recorded.','worker'));
     else if(c.status==='uncertain')st.push(stageOf('publish','blocked','The result is unknown. Check Metricool before anything is retried.','you'));
@@ -304,7 +304,7 @@ function workerPrompt(a){
     'Jobs for this run, in order:'];
   if(!a.worker.length)L.push('  (none) Nothing is queued for you. Report that and stop.');
   a.worker.forEach((t,i)=>L.push('  '+(i+1)+'. ['+AGENCY_NAMES[t.agent]+'] '+(t.title?'“'+t.title+'”: ':'')+t.text+(t.command?'  Command: '+t.command:'')+'  Model: '+t.model.chatgpt+'.'));
-  L.push('','Rules: never approve a post, never publish anything that is not queued by the owner, never retry an uncertain result, never invent a number.',
+  L.push('','Rules: never approve a post yourself. A post the owner approved in the app (queued) is authorized to publish at that exact revision: no separate OWNER APPROVED line is needed. Never publish anything that is not queued, never retry an uncertain result, never invent a number. Spending, price changes, new accounts and sending emails or messages still need OWNER APPROVED.',
     'Posts made from the owner’s real photographs need no AI label. Posts with AI pictures need disclosures.aiGenerated: true on the receipt.',
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}

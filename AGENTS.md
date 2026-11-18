@@ -29,5 +29,5 @@ The launchers run `node tools/update.mjs` before starting. It only fast-forwards
 9. Research and metrics must be honest: cite a link, label how reliable it is, and never invent numbers, reviews, competitor results or sales. Unknown stays unknown.
 10. Model tiers and the multi-chat plan are in `docs/models-and-chats.md`.
 11. The main reference photo is AI-generated (owner confirmed 2026-11-16). Label posts that use it as AI-generated, never describe it as a camera photo, and never claim it shows something the real candle does not.
-12. Claude and ChatGPT coordinate through `inbox/` (see `inbox/README.md`). Neither assistant may publish, spend money, change prices or create accounts without an `OWNER APPROVED:` line from the owner in the inbox or chat.
+12. Claude and ChatGPT coordinate through `inbox/` (see `inbox/README.md`). **Approving a post in the app IS the owner's approval to publish it** (owner decision, 2026-11-18): a post queued by the app's Approve button (confirmed in a dialog, undoable until the worker claims it, tied to that exact revision and its media fingerprints) may be published without a separate `OWNER APPROVED:` line. Everything else still needs an `OWNER APPROVED:` line from the owner in the inbox or chat: spending money, changing prices, creating accounts, and sending emails or messages.
 

@@ -50,6 +50,12 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Approve in the app = approval to publish — 2026-11-18 (Claude, owner decision)
+- A post approved in the app (confirmed in a dialog, undoable until the worker claims it, tied to its exact revision and media fingerprints) is now authorization to publish it. No separate `OWNER APPROVED:` line is needed. Updated `AGENTS.md` rule 12, `inbox/README.md`, `README_FOR_CHATGPT.md`, `docs/WORKER_PROMPT.md`, the generated ChatGPT message and the publish job text.
+- Unchanged: spending money, price changes, new accounts, and sending emails or messages still need `OWNER APPROVED:`. Unqueued or uncertain posts are never published.
+- Test: the worker message and the job text state the rule and its limits.
+
+
 ## Fix: Undo approval / Remove post "did nothing" — 2026-11-18 (Claude)
 - Cause: the owner's PC was running an app started before the update, so the newer screens called actions the older server didn't have. The desk card then re-drew itself and wiped the error, so nothing seemed to happen.
 - Errors from Undo approval and Remove post now stay on the card. An outdated server gets a plain message: "This button needs the newer app. Close the black San Fran Jado window and start it again."

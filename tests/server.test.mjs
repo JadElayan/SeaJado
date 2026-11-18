@@ -82,8 +82,12 @@ test('photo intake: original kept, 9:16 crop saved, catalogued for Stony, duplic
  assert.equal((await post('/api/photos',{...body,scent:'09'},o)).status,400,'unknown scent');
  const r=await (await post('/api/photos',body,o)).json();assert.equal(r.asset.needsReview,true);assert.equal(r.asset.scent,'02');assert.equal(r.asset.width,3000);assert.match(r.asset.crop,/^media\/photo-\d+-no-02-label-close-up\.jpg$/);
  const again=await post('/api/photos',body,o);assert.equal(again.status,400);assert.match((await again.json()).error,/already catalogued/);
- const m=JSON.parse(await readFile(path.join(dir,'intake/docs/brand/asset-manifest.json'),'utf8'));assert.ok(m.some(a=>a.id===r.asset.id));
- const a=await (await fetch(base+'/api/agency')).json();assert.ok(a.worker.some(t=>t.id==='stony:photos'));});
+ const m=JSON.parse(await readFile(path.join(dir,'intake/docs/brand/asset-manifest.json'),'utf8'));assert.ok(!m.some(a=>a.id===r.asset.id),'the tracked photo list is never edited (it blocked updates)');
+ assert.ok(r.asset.id>=1001,'local photos are numbered from 1001');const own=JSON.parse(await readFile(path.join(dir,'owner-photos.json'),'utf8'));assert.ok(own.photos.some(a=>a.id===r.asset.id));
+ const a=await (await fetch(base+'/api/agency')).json();assert.ok(a.worker.some(t=>t.id==='stony:photos'&&/review-photo/.test(t.text)));
+ const W={'X-Seajado-Worker':token};assert.equal((await post('/api/worker/photo-review',{id:r.asset.id,ok:true,description:'No.02 label close-up, sharp',scent:'02'})).status,403);
+ const rv=await (await post('/api/worker/photo-review',{id:r.asset.id,ok:true,description:'No.02 label close-up, sharp',scent:'02'},W)).json();assert.equal(rv.asset.needsReview,false);
+ const pend=await (await fetch(base+'/api/photos/pending')).json();assert.ok(!pend.photos.some(p=>p.id===r.asset.id));});
 test('tracker lives on the computer: saved, read back, customer-shaped fields refused',async()=>{const o={Origin:base};
  assert.equal((await post('/api/tracker',{rows:[]})).status,403);
  assert.equal((await post('/api/tracker',{rows:[{id:'p1',views:10,email:'a@b.c'}]},o)).status,400);

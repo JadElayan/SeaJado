@@ -153,6 +153,7 @@ const agencyPrevProfile=profile;profile=function(i){agencyPrevProfile(i);if(i>=O
 /* which version is serving this desk (and whether a restart is needed to use newer files) */
 const verChip=mk('div','verChip');document.querySelector('.brand').append(verChip);
 async function versionRefresh(){if(!/^https?:$/.test(location.protocol)){verChip.textContent='Preview (no server)';return}try{const vr=await fetch('/api/version',{cache:'no-store'});if(!vr.ok){verChip.classList.add('stale');verChip.textContent='Restart the app to update';verChip.title='The running app is older than these screens. Close the black window and start it again.';return}const v=await vr.json();
-  verChip.classList.toggle('stale',!!v.stale);verChip.textContent=v.runningShort?(v.stale?'Restart the app to update':'Version '+v.runningShort):'Version unknown';verChip.title=v.note+(v.runningShort?' Running '+v.runningShort+(v.disk?', files on disk '+v.disk.slice(0,7):'')+'.':'')}catch{verChip.textContent=''}}
+  verChip.classList.toggle('stale',!!v.stale);verChip.textContent=v.runningShort?(v.stale?'Restart the app to update':'Version '+v.runningShort):'Version unknown';verChip.title=v.note+(v.runningShort?' Running '+v.runningShort+(v.disk?', files on disk '+v.disk.slice(0,7):'')+'.':'');window.meiyaVersion=v;
+  const lu=v.lastUpdate;if(!v.stale&&lu&&lu.status==='skipped'){verChip.classList.add('stale');verChip.textContent='Update skipped · see To do';verChip.title=lu.reason}}catch{verChip.textContent=''}}
 versionRefresh();setInterval(versionRefresh,60000);
 agencyRefresh();setInterval(agencyRefresh,30000);

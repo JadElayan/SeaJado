@@ -119,6 +119,7 @@ function owTodoView(go){const root=mk('div','owTodo');const draw=()=>{root.repla
       return{text,label,run,more:t.blocks}});
     root.append(mk('h2',null,items.length?items.length+(items.length===1?' thing':' things')+' to do':'Nothing to do right now'));
     if(!agencyOnline)root.append(mk('p','owWarn','Preview only: open the app with the launcher to see your real list.'));
+    {const lu=window.meiyaVersion&&window.meiyaVersion.lastUpdate;if(lu&&lu.status==='skipped')root.append(mk('p','owWarn','The app could not update itself when it started: '+lu.reason))}
     const ul=mk('ul','owList');items.forEach(it=>{const li=mk('li'),st=mk('span','small');li.append(mk('span','owBox'),mk('p',null,it.text));if(it.more)li.append(mk('p','small',it.more));if(it.run){const b=mk('button','prim big',it.label||'Open');b.onclick=async()=>{b.disabled=true;await it.run(st);await agencyRefresh();if(root.isConnected)draw()};li.append(b)}li.append(st);ul.append(li)});root.append(ul);
     if(!items.length)root.append(mk('p','small','Posts waiting for you, photos to check and anything to post yourself will show up here.'));
     root.append(owIdeasBlock(a,draw));

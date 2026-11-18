@@ -55,6 +55,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## The office PC can update again — 2026-11-18 (Claude)
+- Root cause: adding photos in the app edited the tracked `docs/brand/asset-manifest.json`, so the auto-updater saw "local changes" and refused every update; the owner's PC was stuck on an old version. A second cause: `tests/image-jobs.test.mjs` was stored with mixed line endings, so every fresh copy looked changed.
+- New photos now go to a private list (`.runtime/owner-photos.json`, originals in `.runtime/photos/`), numbered from 1001 so they never clash with GitHub's numbers. Reviews of library photos are stored there too. Nothing in the app edits tracked files any more.
+- The updater moves old-style photos to the private list by itself, ignores line-ending-only differences, and records its result in `.runtime/last-update.json`; the app shows "Update skipped" (version chip and To do) with the reason.
+- `tools/rescue-photos.mjs`: one-time fix for a stuck copy (`--from-stash`), or bring photos and private records over from an old ZIP copy. README has the steps.
+- ChatGPT reviews photos with `node tools/worker-job.mjs review-photo <id> ok|reject "<description>" [01-04]`.
+- Engine: the "write a brief for these photos" job ignores photos of other brands' products; the loop feeder only uses verified posts (with a TikTok link) that have real saves or orders; both wait while 3 posts are on the desk.
+- Tests: 81 backend and 74 browser checks pass, including a simulated stuck copy.
+
 ## Meiya brand skill — 2026-11-18 (Claude, owner approved)
 - `.claude/skills/meiya-brand/SKILL.md`: one place for the brand rules every Claude session follows (simple words, real photos and AI only for close-up product shots, Molly Tea for No.02 only, link in bio, Cormorant Garamond and the label look, confirmed facts, what never to claim). No install, no new usage.
 

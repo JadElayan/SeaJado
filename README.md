@@ -28,6 +28,30 @@ Double-clicking again while it is already running just opens the browser again. 
 
 **ZIP copy:** it cannot update itself. Download the ZIP again, or better, switch to a git copy (`git clone https://github.com/JadElayan/SeaJado.git`) and copy your hidden `.runtime` folder into it.
 
+## Stuck on an old version? One-time fix (2026-11-18)
+
+Adding photos in the app used to edit a project file, which made the auto-updater refuse to update. That is fixed: new photos go into your private list (`.runtime/owner-photos.json`), and the updater now moves old-style photos there by itself. A copy that is already stuck needs this once. Close the app, open PowerShell and run these one at a time:
+
+```
+cd "C:\Users\Jad\Documents\Codex\seajado-system"
+git stash push -- docs/brand
+git pull
+node tools/rescue-photos.mjs --from-stash
+```
+
+Then start the app as usual. Your photos come back with new numbers (1001 and up); nothing is deleted.
+
+**If `git stash` says "not a git repository"** (a ZIP copy): download a fresh copy next to it and bring your photos and private records over:
+
+```
+cd "C:\Users\Jad\Documents\Codex"
+git clone https://github.com/JadElayan/SeaJado.git seajado-new
+cd seajado-new
+node tools/rescue-photos.mjs "C:\Users\Jad\Documents\Codex\seajado-system"
+```
+
+Then use `Start San Fran Jado.bat` in `seajado-new` (update your desktop shortcut). The app shows "Update skipped" on To do if it ever cannot update.
+
 ## Keep it running and up to date by itself (Windows)
 
 Two one-time steps on the office PC:

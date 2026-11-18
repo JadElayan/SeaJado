@@ -9,4 +9,4 @@ const BRIEFS=expandBriefs(window.MEIYA_BRIEFS||[]);
 const MEDIA_BASE=location.protocol==='file:'?(location.pathname.includes('/src/')?'../media/':'media/'):'/media/';
 const SHOWS=BRIEFS.map(b=>({id:b.id,day:b.day,date:dayDate(b.day),time:'6:00 PM Pacific',by:b.submittedBy,pillar:b.pillar,account:b.account,hook:b.hookType,name:b.title,note:b.note,tag:b.kind==='photo'?'REAL PHOTOGRAPHS':'PRODUCTION BRIEF',caption:b.caption,brief:b,
   kind:b.kind||'concept',
-  slides:b.slides.map(s=>({n:s.n,t:s.t,s:s.s,k:s.k,pos:s.pos,cta:s.cta,prompt:s.prompt,voice:((typeof ACCOUNTS!=='undefined'&&ACCOUNTS[b.account])||{}).voice||'brand',photo:s.photo,asset:s.asset,layout:s.layout,focus:s.focus,zoom:s.zoom,bgUrl:s.layout==='note'?null:s.photo?MEDIA_BASE+s.photo:'/media/'+b.id+'-bg-'+s.n+'.png'}))}));
+  slides:b.slides.map(s=>({n:s.n,t:s.t,s:s.s,k:s.k,pos:s.pos,cta:s.cta,prompt:s.prompt,voice:((typeof ACCOUNTS!=='undefined'&&ACCOUNTS[b.account])||{}).voice||'brand',photo:s.photo,asset:s.asset,ai:s.ai===true,layout:s.layout,focus:s.focus,zoom:s.zoom,bgUrl:s.layout==='note'?null:s.photo?MEDIA_BASE+s.photo:'/media/'+b.id+'-bg-'+s.n+'.png'}))}));

@@ -50,6 +50,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AI studio photos and the product card — 2026-11-18 (Claude, owner decision)
+- Owner-supplied AI studio shots of No.04 added as assets 29 and 30, label checked against the real candle. Known scents tagged in the manifest.
+- **Generation back on** (`src/data/branding.json`) with safeguards: the worker gets a studio-shot job for any scent with fewer than 3 usable photos, built from that scent's real label references (`node tools/worker-job.mjs photo …`). Every generated photo waits for the owner's label check on Stony's desk (new "Photos to check" card: Label is right / Reject) and can't be used until it passes.
+- **AI label rule:** a post using an AI photo must say so on the slide (`ai: true`), carry `aiDisclosure: true` and name the images in its provenance; real-photo posts must not.
+- **Product-card format** (brand account, Boy Smells-style): studio shot, name, a large price line, notes, website. New post `no04-product-card-v1`.
+- Renderer: price lines render large; better line balancing.
+- Tests: 75 backend (AI label, generation job, label check, worker photo route, price) and 67 browser checks pass.
+
+
 ## Content system: two accounts, proven formats, creator-style posts — 2026-11-18 (Claude)
 - **Research pass** on how Le Labo, Salt & Stone, Pura, Vitruvi and slideshow guides market on TikTok (Voluspa claims discarded as unreliable), written up with sources in `docs/CONTENT_PLAYBOOK.md`.
 - **Two accounts with two jobs:** `@meiyacandlestudio` is the quiet brand catalogue (3–5 frames, serif, label art); `@matchastudy56` runs creator slideshows (5–8 slides, TikTok-native bold text, the candle as one natural part, a save prompt last). Briefs must name an `account` and a `format`.

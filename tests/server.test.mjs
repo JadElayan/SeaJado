@@ -113,3 +113,12 @@ test('version: the server reports what it is running; the updater refuses while 
  const v=await (await fetch(base+'/api/version')).json();assert.ok('running' in v&&'stale' in v&&v.note);if(v.running)assert.equal(v.runningShort,v.running.slice(0,7));assert.equal(v.stale,false);
  const {execFileSync}=await import('node:child_process');const out=execFileSync(process.execPath,[path.join(root,'tools','update.mjs')],{encoding:'utf8',env:{...process.env,PORT:String(port)}});
  assert.match(out,/already running|not a git copy|Git is not installed/);});
+test('generated photos: worker-only, JPEG only, saved as AI and waiting; your label check approves or rejects',async()=>{const W={'X-Seajado-Worker':token},o={Origin:base};
+ const img=jpeg(1080,1920);assert.equal((await post('/api/worker/photos',{image:img,scent:'02',note:'No.02 studio hero'})).status,403);
+ assert.equal((await post('/api/worker/photos',{image:'data:image/png;base64,iVBORw0KGgo=',scent:'02'},W)).status,400);
+ const r=await (await post('/api/worker/photos',{image:img,scent:'02',note:'No.02 studio hero'},W)).json();assert.equal(r.asset.needsReview,true);
+ const pend=await (await fetch(base+'/api/photos/pending')).json();const a=pend.photos.find(p=>p.id===r.asset.id);assert.ok(a&&a.aiGenerated===true&&/AI-generated/.test(a.provenance));
+ let ag=await (await fetch(base+'/api/agency')).json();assert.ok(ag.you.some(t=>t.id==='stony:label-check'));
+ assert.equal((await post('/api/photos/review',{id:r.asset.id,ok:true})).status,403,'same-origin only');
+ const ok=await (await post('/api/photos/review',{id:r.asset.id,ok:false,note:'notes misspelled'},o)).json();assert.equal(ok.asset.rejected,true);assert.equal(ok.asset.needsReview,false);
+ ag=await (await fetch(base+'/api/agency')).json();assert.ok(!ag.you.some(t=>t.id==='stony:label-check'));});

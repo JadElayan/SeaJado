@@ -86,8 +86,18 @@ agentConnectionView=function(person){const box=mk('section','card nowCard'),k=pe
     const [sym,col,word]=STATUS_MARK[a.status]||STATUS_MARK.clear,badge=mk('span','badge',word.toUpperCase());badge.style.background=col;badge.style.color='#fff';box.append(badge,mk('p',null,a.now),mk('p','small','Next: '+a.next));
     const io=mk('ul','small');a.inbox.forEach(h=>io.append(mk('li',null,'From '+AGENCY_NAMES[h.from]+': '+h.label)));a.outbox.forEach(h=>io.append(mk('li',null,'To '+AGENCY_NAMES[h.to]+': '+h.label)));if(io.children.length)box.append(io);
     if(!agencyOnline)box.append(mk('p','small','Preview mode: start the local server for the real state.'))};
-  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony')box.after(photoIntakeCard());if(k==='kian'||k==='kaylee')listeningCard(k).then(c=>box.after(c));return wrap};
+  fill();if(!agency)agencyRefresh().then(fill);const wrap=mk('div');wrap.append(box,agencyPrevConn(person));if(k==='marcus')salesCard().then(c=>box.after(c));if(k==='stony'){box.after(photoIntakeCard());photoCheckCard().then(c=>{if(c.childNodes.length)box.after(c)})}if(k==='kian'||k==='kaylee')listeningCard(k).then(c=>box.after(c));return wrap};
 
+/* ---- Stony: photos waiting for a check (AI photos need the owner's label check before any post can use them) ---- */
+async function photoCheckCard(){const box=mk('section','card photoCheck');if(!/^https?:$/.test(location.protocol))return box;
+  let list=[];try{list=(await (await fetch('/api/photos/pending',{cache:'no-store'})).json()).photos||[]}catch{return box}
+  if(!list.length)return box;box.append(mk('h3',null,'Photos to check ('+list.length+')'),mk('p','small','Look closely at each label: candle name, number, fragrance notes and small print must match the real candle exactly. A photo can only be used after you say yes.'));
+  list.forEach(a=>{const row=mk('div','pcheck'),img=mk('img'),info=mk('div'),st=mk('p','small');img.src='/'+a.crop;img.alt='Photo '+a.id;img.loading='lazy';
+    info.append(mk('p',null,(a.aiGenerated?'AI-generated · ':'')+'No.'+(a.scent||'?')+' · '+a.description),mk('p','small',a.provenance));
+    const yes=mk('button','prim','Label is right'),no=mk('button','danger','Reject');
+    const send=async ok=>{yes.disabled=no.disabled=true;let note='';if(!ok){note=prompt('What is wrong with it? (for example: the notes are misspelled)')||'Label not right'}
+      try{const r=await fetch('/api/photos/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:a.id,ok,note})}),d=await r.json().catch(()=>({error:'Unknown action'}));if(!r.ok)throw Error(typeof friendlyError==='function'?friendlyError(d.error):d.error);row.remove();agencyRefresh()}catch(e){st.textContent=e.message;yes.disabled=no.disabled=false}};
+    yes.onclick=()=>send(true);no.onclick=()=>send(false);const acts=mk('div','actions');acts.append(yes,no);info.append(acts,st);row.append(img,info);box.append(row)});return box}
 /* ---- Stony: drop new product photos in; originals are kept, a 9:16 crop is made here, both go into the manifest ---- */
 function photoIntakeCard(){const box=mk('section','card intake');box.append(mk('h3',null,'Add product photos'),mk('p','small','Pick photos from your computer. Each original is kept unchanged; a 9:16 crop is made for slides and both are recorded for Stony to review. Duplicates are refused.'));
   if(!/^https?:$/.test(location.protocol)){box.append(mk('p','small','Start the app with the launcher to add photos.'));return box}

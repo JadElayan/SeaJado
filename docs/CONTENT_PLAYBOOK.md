@@ -27,8 +27,10 @@ Voluspa's "5.7M views" claims ([Osmoz](https://www.osmoz.fr/en/?p=14158)) contra
 - Formats: **scent-scene** and **label-art**.
 - It only posts automatically once Metricool is connected to @meiyacandlestudio. Until then the worker skips it and the desk tells you to post it yourself.
 
-**@matchastudy56: creator slideshows** (5–8 slides)
-- Reads like a person's post: a relatable moment or list, TikTok's own bold white text, the candle as one natural part of it, and a reason to save at the end.
+**@matchastudy56: creator slideshows** (3–8 slides)
+- Plain and simple (owner, 2026-11-18): "if you like green tea" → "you'll probably like this candle" → "link in bio · meiyacandlestudio.com". A few words per slide (8 or fewer), nothing clever, no hard sell.
+- The pictures are clean. The owner types the words in the TikTok app with its own text tool (it looks native and TikTok indexes it), posts it, and presses **Mark as posted** with the link.
+- Holiday season: lead with gifts ("gift idea for your matcha friend"). No.02 Jasmine & White Tea is Molly Tea inspired and smells like it: "if you like jasmine tea / Molly Tea" (allowed for No.02 only).
 - This is where reach and sales come from.
 - Formats: **room-list**, **pov-moment** and **scent-compare**.
 
@@ -57,9 +59,10 @@ Each brief has `thinking.audience`, `thinking.insight`, `thinking.whyStop` and `
 | `label-art` | brand | the jar or label close-up → what the artwork shows → which scent → close | |
 | `room-list` | creator | personal hook (no brand name) → 3–6 numbered items, the candle is not item 1 → save prompt | ≥3 numbered items; candle not first |
 | `pov-moment` | creator | "pov: …" → 3–5 beats of the moment, the candle mid-way → save prompt | |
-| `scent-compare` | creator | a familiar, non-brand experience → which candle → real notes → save prompt | never compare with another brand's product |
+| `scent-compare` | creator | "if you like ___" (photo of the drink) → "you'll probably like this candle" (the candle) → "link in bio" | only owner-confirmed comparisons |
+| `gift-for` | creator | "gift idea for your ___ friend" → the candle (name, price) → "link in bio" | holiday season |
 
-**Every creator post:** slide 1 sounds like a person (you, my, I, pov) and doesn't name Meiya or the candle; the last slide gives a reason to save; at least one slide shows the real candle; the caption carries the website.
+**Every creator post:** slide 1 sounds like a person (you, my, I, pov) and doesn't name Meiya or the candle; the last slide says where to buy (link in bio); at least one slide shows the real candle; the caption carries the website.
 
 **Every post:** a hook of 10 words or fewer; no filler ("elevate your", "cozy vibes", "must-have"…); only confirmed facts and offers; fragrance notes word for word; no repeated or near-identical photos; 1–2 hook variants to test.
 
@@ -83,3 +86,7 @@ Each new photo unlocks new posts automatically: once three reviewed photos of on
 ## How it improves itself
 
 The weekly loop (`docs/AGENCY.md`) reads sales and post numbers. The loop feeder turns the best post into follow-ups, and hook tests compare one change at a time. Formats that win get more posts; formats that don't, stop. That's how the system gets better each week instead of guessing.
+
+## Framing photos
+
+Any photo slide can set `zoom` (1–3) and `focus` [x, y] (0–1, the point to centre, usually the candle). Check the render and adjust until the candle is centred and large.

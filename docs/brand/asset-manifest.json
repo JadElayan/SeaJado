@@ -101,7 +101,13 @@
   "provenance": "Owner-supplied design/screenshot; source photography or AI status not independently confirmed",
   "use": "Brand reference and possible creative source after quality/label review",
   "exactDuplicateOf": null,
-  "scent": "02"
+  "scent": "02",
+  "crop": "media/photo-09-studio-no02-hero.jpg",
+  "aiGenerated": true,
+  "needsReview": false,
+  "aiNote": "Treated as AI-generated because its provenance is not confirmed (it looks like a rendered mockup). Posts using it carry the TikTok AI label.",
+  "labelCheck": "passed 2026-11-18 (Claude, against asset 06): Jasmine & White Tea, No. 02, 240G / 8.5 OZ., Jasmine · White Tea · Soft Sandalwood, SOY WAX · BAMBOO WICK · HAND-MADE",
+  "cropNote": "Candle cropped out of the square design (no Shop Now text) and the plain wall and table extended by pixel fill to 9:16; the candle and label are untouched."
  },
  {
   "id": 10,
@@ -337,7 +343,7 @@
   "description": "No.04 studio close-up on warm grey: label in sharp focus, wood wick",
   "width": 941,
   "height": 1672,
-  "provenance": "AI-generated studio image supplied by the owner on 2026-11-18. Label checked by Claude against the real No.04 label: name, No. 04, 240G / 8.5 OZ., fragrance notes, SOY WAX \u00b7 BAMBOO WICK \u00b7 HAND-MADE and the scene line all match.",
+  "provenance": "AI-generated studio image supplied by the owner on 2026-11-18. Label checked by Claude against the real No.04 label: name, No. 04, 240G / 8.5 OZ., fragrance notes, SOY WAX · BAMBOO WICK · HAND-MADE and the scene line all match.",
   "use": "Product photograph for slides; posts using it must carry the TikTok AI-generated label",
   "exactDuplicateOf": null,
   "sha256": "6f136950932834d2ea33f7683901726bf581369b504a02a9ebf0df7c68d98d88",
@@ -353,7 +359,7 @@
   "description": "No.04 studio hero on warm grey, centred with generous space above",
   "width": 941,
   "height": 1672,
-  "provenance": "AI-generated studio image supplied by the owner on 2026-11-18. Label checked by Claude against the real No.04 label: name, No. 04, 240G / 8.5 OZ., fragrance notes, SOY WAX \u00b7 BAMBOO WICK \u00b7 HAND-MADE and the scene line all match.",
+  "provenance": "AI-generated studio image supplied by the owner on 2026-11-18. Label checked by Claude against the real No.04 label: name, No. 04, 240G / 8.5 OZ., fragrance notes, SOY WAX · BAMBOO WICK · HAND-MADE and the scene line all match.",
   "use": "Product photograph for slides; posts using it must carry the TikTok AI-generated label",
   "exactDuplicateOf": null,
   "sha256": "437573080711a16f50434a434053a1df6e2afb07bf6f6267e2ee711bfbf2a128",

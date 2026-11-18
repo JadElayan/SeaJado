@@ -105,11 +105,7 @@ const BG=new Map();
 const BRAND_SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif';
 const brandFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('Cormorant Garamond','url('+base+'CormorantGaramond.woff2)',{weight:'300 700'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
 /* A real product photograph with quiet editorial text: small spaced label, a thin rule, one serif line. Text stays inside TikTok's safe area. */
-/* Creator-account text: the look of TikTok's own text tool (bold, centred, outlined), so the post reads as a person's post. */
 const NATIVE_SANS='"Proxima Nova","Helvetica Neue",Arial,sans-serif';
-function nativeText(g,s,y0){g.textAlign='center';g.lineJoin='round';const t=String(s.t||''),size=t.length>48?62:t.length>28?72:84;g.font='700 '+size+'px '+NATIVE_SANS;let y=y0;
-  wrapLines(g,t,900).forEach(l=>{y+=size*1.18;g.lineWidth=10;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(l,540,y);g.fillStyle='#fff';g.fillText(l,540,y)});
-  if(s.s){g.font='600 46px '+NATIVE_SANS;y+=20;wrapLines(g,s.s,860).forEach(l=>{y+=58;g.lineWidth=8;g.strokeText(l,540,y);g.fillStyle='#fff';g.fillText(l,540,y)})}}
 /* A plain notes-style slide for list items without a photo: warm paper, dark text, nothing else. */
 function renderNoteSlide(g,s){g.fillStyle='#FBF8F1';g.fillRect(0,0,1080,1920);
   g.textAlign='left';g.fillStyle='#1d1d1f';const t=String(s.t||''),size=t.length>48?66:t.length>26?78:92;g.font='600 '+size+'px '+NATIVE_SANS;let y=600;
@@ -118,13 +114,16 @@ function renderNoteSlide(g,s){g.fillStyle='#FBF8F1';g.fillRect(0,0,1080,1920);
 function renderPhotoSlide(g,s,img){
   if(img&&s.layout==='detail'){ /* close-up of the label; words stay at the top, away from the label's own print */
     const z=Math.min(3,Math.max(1.2,s.zoom||1.8)),[fx,fy]=s.focus||[.5,.62],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
-    const x=Math.min(0,Math.max(1080-w,540-fx*w)),y=Math.min(0,Math.max(1920-h,1150-fy*h));g.drawImage(img,x,y,w,h);
+    const x=Math.min(0,Math.max(1080-w,540-fx*w)),y=Math.min(0,Math.max(1920-h,1150-fy*h));g.drawImage(img,x,y,w,h);if(s.voice==='creator')return;
     const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'rgba(8,10,9,.66)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,900);img=null;s={...s,_drawn:true}}
-  if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
+  if(img){ /* framing: zoom (1–3) and focus [x,y] (0–1, the point of the photo to centre, e.g. the candle) */
+    const z=Math.min(3,Math.max(1,s.zoom||1)),[fx,fy]=s.focus||[.5,.5],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+    g.drawImage(img,Math.min(0,Math.max(1080-w,540-fx*w)),Math.min(0,Math.max(1920-h,960-fy*h)),w,h);
+    if(s.voice==='creator')return; /* creator slides stay clean: the words are typed in TikTok */
     const gr=g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(8,10,9,.62)');gr.addColorStop(.55,'rgba(8,10,9,.34)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1000);
     if(s.cta){const b=g.createLinearGradient(0,1920,0,1250);b.addColorStop(0,'rgba(8,10,9,.5)');b.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=b;g.fillRect(0,1250,1080,670)}}
   else if(!s._drawn){g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(s.layout==='scene'?'SCENE PICTURE COMING':location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);if(s.layout==='scene'){g.font='400 30px '+BRAND_SERIF;spaced(g,0);wrapLines(g,String(s.scene||''),760).slice(0,4).forEach((l,i)=>g.fillText(l,540,1070+i*42))}spaced(g,0)}
-  if(s.voice==='creator'&&(img||s._drawn)){nativeText(g,s,330);return}
+  if(s.voice==='creator'&&s._drawn)return;
   const lit=img||s._drawn,ink=lit?'#fff':'#111';g.textAlign='left';g.fillStyle=ink;if(lit){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18}
   let y=268;
   if(s.k){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);g.globalAlpha=.92;g.fillText(String(s.k).toUpperCase(),96,y);spaced(g,0);g.globalAlpha=1;y+=34;g.shadowBlur=0;g.fillRect(98,y,72,2);if(lit)g.shadowBlur=18;y+=26}
@@ -137,7 +136,10 @@ function renderPhotoSlide(g,s,img){
   g.shadowBlur=0}
 function bgImage(url){let e=BG.get(url);if(!e){if(location.protocol==='file:'&&url.startsWith('/')){e={img:null,state:'missing'};BG.set(url,e);return e}e={img:new Image(),state:'loading'};e.img.onload=()=>{e.state='ok';window.dispatchEvent(new Event('meiya-bg'))};e.img.onerror=()=>{e.state='missing'};e.img.src=url;BG.set(url,e)}return e}
 function renderBgSlide(g,s,img){const low=s.pos==='low';
-  if(img){const sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight),w=img.naturalWidth*sc,h=img.naturalHeight*sc;g.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);
+  if(img){ /* framing: zoom (1–3) and focus [x,y] (0–1, the point of the photo to centre, e.g. the candle) */
+    const z=Math.min(3,Math.max(1,s.zoom||1)),[fx,fy]=s.focus||[.5,.5],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
+    g.drawImage(img,Math.min(0,Math.max(1080-w,540-fx*w)),Math.min(0,Math.max(1920-h,960-fy*h)),w,h);
+    if(s.voice==='creator')return; /* creator slides stay clean: the words are typed in TikTok */
     const gr=low?g.createLinearGradient(0,1560,0,820):g.createLinearGradient(0,0,0,980);gr.addColorStop(0,'rgba(12,14,12,'+(low?.66:.58)+')');gr.addColorStop(1,'rgba(12,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,820,1080,740);else g.fillRect(0,0,1080,980)}
   else{const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#e7dfce');gr.addColorStop(1,'#cfc3ab');g.fillStyle=gr;g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(60,45,30,.28)';g.lineWidth=4;g.setLineDash([26,18]);g.strokeRect(70,70,940,1780);g.setLineDash([]);
     g.textAlign='center';g.fillStyle='rgba(60,45,30,.55)';g.font='700 38px '+SANS;spaced(g,1,6);g.fillText('IMAGE PENDING',540,1000);spaced(g,0);g.font='400 32px '+SANS;g.fillText('ChatGPT makes this picture from the brief',540,1052)}

@@ -49,6 +49,7 @@ function todayView(){const root=mk('div','today');
       if(t.action){const b=mk('button','prim',t.action.label);b.onclick=async()=>{b.disabled=true;
         if(t.action.type==='submit'){const s=SHOWS.find(x=>x.id===t.action.id);if(s)await submitForReview(s,st)}
         else if(t.action.type==='review'){openDeskTab('Desk')}
+        else if(t.action.type==='posted'){const url=prompt('Paste the TikTok link of the post you made:');if(url){const err=await postAction('posted',{id:t.action.id,url:url.trim()});st.textContent=err||'Marked as posted. Marcus reads its numbers in 1–2 days.'}}
         else if(t.action.type==='log-verified'){st.textContent=logVerifiedPosts()}
         else if(t.action.type==='open-desk'){const i=team.findIndex(x=>x.name===t.action.desk);if(i>=0)visit(i)}
         else if(t.action.type==='bio'){copyText(t.action.link,st,'Copied. Paste it into TikTok → Edit profile → Website.');try{localStorage.setItem('meiya-bio-v1',JSON.stringify([...bioDone(),t.action.id]))}catch{}}

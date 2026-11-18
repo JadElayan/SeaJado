@@ -12,7 +12,7 @@ before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=a
 after(()=>{proc?.kill();});
 const post=(p,body,h={})=>fetch(base+p,{method:'POST',headers:{...J,...h},body:JSON.stringify(body)});
 test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'no04-product-card-v2'})).status,403);const r=await post('/api/images/request',{id:'no04-product-card-v2'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);const jobs=(await (await fetch(base+'/api/images')).json()).jobs;assert.ok(!jobs.some(j=>j.briefId==='no04-product-card-v2'),'no image job for a post made only of photos');
- const scene=jobs.find(j=>j.briefId==='study-ritual-pov-v1');assert.ok(scene,'a post with scene slides gets an image request');assert.deepEqual(scene.missing,[1,2,3]);
+ const scene=jobs.find(j=>j.briefId==='jasmine-tea-like-v1');assert.ok(scene,'a post with scene slides gets an image request');assert.deepEqual(scene.missing,[1,3]);
  assert.ok(!jobs.some(j=>/-h[bcd]$/.test(j.briefId)),'hook variants reuse the original scene pictures, never a second generation');});
 test('static guard: secrets and runtime files are never served, including Windows-style paths',()=>{
  for(const lib of [path,path.win32]){const r=lib===path.win32?'C:\\proj':'/proj';

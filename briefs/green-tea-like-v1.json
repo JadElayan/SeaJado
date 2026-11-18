@@ -1,0 +1,101 @@
+{
+ "id": "green-tea-like-v1",
+ "kind": "photo",
+ "title": "if you like green tea",
+ "account": "@matchastudy56",
+ "format": "scent-compare",
+ "pillar": "Holiday gifts / tea",
+ "hookType": "scent-compare",
+ "day": 1,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "Green tea and matcha drinkers on @matchastudy56 shopping for small gifts this holiday season.",
+  "insight": "Nobody can smell a candle through a screen, but everyone knows what their favourite tea smells like. Naming it does the smelling.",
+  "whyStop": "“if you like green tea” is a plain yes-or-no question; green tea people stop because it is about them.",
+  "whyBuy": "The very next slide shows a real candle built on green tea, and the last slide says exactly where to get it: link in bio."
+ },
+ "note": "Nobody can smell a candle through a screen, but everyone knows what their favourite tea smells like. Naming it does the smelling.",
+ "hypothesis": "A plain “if you like X” comparison may sell better than describing the notes. Untested.",
+ "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views; test hooks one at a time.",
+ "research": [
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
+   "decision": "Name the drink the viewer already loves; that does the smelling for them."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver.",
+   "decision": "Name the candle exactly; price only if shown, word for word."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a simple personal post on @matchastudy56.",
+   "decision": "Keep creator posts plain and personal; the owner adds the words in TikTok."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "if you like green tea, you’ll probably like No. 04 Asian Plum & Green Tea. meiyacandlestudio.com #greentea #giftideas",
+ "style": "Simple creator slideshow: clean photos, the owner types the words in TikTok with its own text tool.",
+ "references": [],
+ "checks": [
+  "Plain words, nothing clever.",
+  "Only confirmed facts and comparisons (Molly Tea for No.02 only)."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and the No. 04 studio images supplied by the owner (assets 29, 30, label checked). Asset 24 is a real photograph.",
+ "brief": "Nobody can smell a candle through a screen, but everyone knows what their favourite tea smells like. Naming it does the smelling.",
+ "hookVariants": [
+  "if green tea is your comfort drink"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "pos": "top",
+   "t": "if you like green tea",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A cup of freshly brewed green tea in a pale ceramic cup on a wooden table, loose green tea leaves beside it, soft morning daylight, calm and simple."
+  },
+  {
+   "n": 2,
+   "pos": "top",
+   "t": "you’ll probably like this candle",
+   "photo": "photo-30-studio-no04-hero.jpg",
+   "asset": 30,
+   "ai": true,
+   "focus": [
+    0.5,
+    0.56
+   ],
+   "zoom": 1.35
+  },
+  {
+   "n": 3,
+   "pos": "top",
+   "t": "link in bio · meiyacandlestudio.com",
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24,
+   "cta": true,
+   "focus": [
+    0.62,
+    0.72
+   ],
+   "zoom": 1.3
+  }
+ ]
+}

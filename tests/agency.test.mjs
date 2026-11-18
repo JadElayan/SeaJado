@@ -92,16 +92,22 @@ test('reply drafts get the same honesty checks as posts',()=>{assert.ok(replyChe
 test('in-app approval is the publishing authorization: the worker message says so, and still requires OWNER APPROVED for everything else',()=>{const i=base();i.campaigns=[{id:'no04-product-card-v2',revision:1,status:'queued'}];const a=agencyState(i),m=workerPrompt(a);
  assert.match(m,/approved in the app \(queued\) is authorized to publish at that exact revision/);assert.match(m,/no separate OWNER APPROVED line is needed/);assert.match(m,/Spending, price changes, new accounts and sending emails or messages still need OWNER APPROVED/);
  assert.match(a.worker.find(t=>t.stage==='publish').text,/authorizes publishing this exact version/);});
-test('formats and accounts: creator posts must read like a person and end with a save prompt; brand posts stay on the brand account',()=>{
- const c=()=>structuredClone(briefs.find(b=>b.id==='tea-friend-gift-list-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
- const cases=[[b=>{b.slides[0].t='Meiya No. 04 on my desk'},/reads as an ad/],[b=>{b.slides[0].t='Desk ideas for autumn'},/sound like a person/],[b=>{b.slides[5].t='that is all';b.slides[5].s=''},/reason to save/],
-  [b=>{b.slides=b.slides.slice(0,4)},/5 to 8 frames/],[b=>{b.format='scent-scene'},/belongs on @meiyacandlestudio/],[b=>{b.account='@someone'},/Unknown account/],[b=>{b.format='viral-hack'},/Choose a format/],
-  [b=>{b.slides.forEach(s=>{s.layout='note';delete s.photo})},/real photo of the candle/],[b=>{[b.slides[1],b.slides[3]]=[b.slides[3],b.slides[1]];b.slides.forEach((s,i)=>s.n=i+1);b.slides[1].t='1. a candle that smells like a spring garden';b.slides[1].s='No. 04, Asian Plum & Green Tea';b.slides[3].t='3. a window with soft afternoon light'},/item 1/]];
+test('formats and accounts: creator posts are plain, personal and end with where to buy; brand posts stay on the brand account',()=>{
+ const c=()=>structuredClone(briefs.find(b=>b.id==='jasmine-gift-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
+ const cases=[[b=>{b.slides[0].t='Meiya No. 02 for your friend'},/reads as an ad/],[b=>{b.slides[0].t='Holiday gift ideas'},/sound like a person/],[b=>{b.slides[2].t='that is all'},/where to buy/],
+  [b=>{b.slides=b.slides.slice(0,2)},/3 to 8 frames/],[b=>{b.format='scent-scene'},/belongs on @meiyacandlestudio/],[b=>{b.account='@someone'},/Unknown account/],[b=>{b.format='viral-hack'},/Choose a format/],
+  [b=>{b.slides[1]={n:2,t:'the candle',layout:'scene',ai:true,scene:'A cup of jasmine tea on a table, soft daylight, calm and simple, plenty of space.'}},/real photo of the candle/],
+  [b=>{b.slides[1].layout='note'},/typed in TikTok/],[b=>{b.slides[1].t='this one smells exactly like the jasmine milk tea you order'},/8 words or fewer/],
+  [b=>{b.caption+=' #a #b #c'},/1 to 3 hashtags/],[b=>{b.slides[1].zoom=5},/zoom must be between 1 and 3/]];
  for(const [mut,re] of cases){const b=c();mut(b);const l=brandLint(b,products);assert.equal(l.pass,false,String(re));assert.ok(l.issues.some(i=>re.test(i)),re+' not in '+l.issues.join(' | '))}
  const brand=structuredClone(briefs.find(b=>b.id==='no04-product-card-v2'));assert.equal(brand.account,'@meiyacandlestudio');assert.ok(brandLint(brand,products).pass);});
-test('posts for an account Metricool is not connected to are never handed to the worker',()=>{const i=base();i.tools={posts:[],connectedAccounts:['@matchastudy56']};
- i.campaigns=[{id:'no04-product-card-v2',revision:1,status:'queued',account:'@meiyacandlestudio'},{id:'tea-friend-gift-list-v1',revision:1,status:'queued',account:'@matchastudy56'}];const a=agencyState(i);
- assert.ok(!a.worker.some(t=>t.post==='no04-product-card-v2'));assert.ok(a.worker.some(t=>t.post==='tea-friend-gift-list-v1'&&t.stage==='publish'));
+test('Molly Tea is allowed for No.02 only (owner confirmed), never for another candle',()=>{
+ assert.ok(brandLint(structuredClone(briefs.find(b=>b.id==='molly-tea-like-v1')),products).pass);
+ const b=structuredClone(briefs.find(b=>b.id==='green-tea-like-v1'));b.caption=b.caption.replace('#greentea','#greentea like Molly Tea');const l=brandLint(b,products);assert.ok(l.issues.some(i=>/third-party scent comparison/.test(i)),l.issues.join(' | '));});
+test('posts whose words are typed in TikTok are posted by the owner, never handed to the worker',()=>{const i=base();i.tools={posts:[],connectedAccounts:['@matchastudy56']};
+ i.campaigns=[{id:'no04-product-card-v2',revision:1,status:'queued',account:'@meiyacandlestudio'},{id:'jasmine-gift-v1',revision:1,status:'queued',account:'@matchastudy56',textInApp:true},{id:'green-tea-like-v1',revision:1,status:'queued',account:'@matchastudy56'}];const a=agencyState(i);
+ assert.ok(!a.worker.some(t=>t.post==='no04-product-card-v2'));assert.ok(!a.worker.some(t=>t.post==='jasmine-gift-v1'));assert.ok(a.worker.some(t=>t.post==='green-tea-like-v1'&&t.stage==='publish'),'a post with its words baked in can still go to the worker');
+ const own=a.you.find(t=>t.post==='jasmine-gift-v1');assert.ok(own&&own.action&&own.action.type==='posted',JSON.stringify(own));
  const p=a.posts.find(p=>p.id==='no04-product-card-v2');assert.equal(p.state,'blocked');assert.match(p.stages.find(s=>s.key==='publish').text,/not connected to @meiyacandlestudio/);});
 test('AI photos: a post using one must carry the AI label; the product card must show the live price',()=>{const c=()=>structuredClone(briefs.find(b=>b.id==='no04-product-card-v2'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
  let b=c();b.aiDisclosure=false;assert.ok(brandLint(b,products).issues.some(i=>/must carry the TikTok AI label/.test(i)));

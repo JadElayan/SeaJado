@@ -1,0 +1,97 @@
+{
+ "id": "jasmine-tea-like-v1",
+ "kind": "photo",
+ "title": "if you like jasmine tea",
+ "account": "@matchastudy56",
+ "format": "scent-compare",
+ "pillar": "Holiday gifts / tea",
+ "hookType": "scent-compare",
+ "day": 2,
+ "submittedBy": "Bilal",
+ "products": [
+  "02"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "Jasmine tea lovers on @matchastudy56 looking for a gift that matches someone’s favourite drink.",
+  "insight": "No. 02 really smells like jasmine tea, so the comparison is honest and does all the work a description cannot.",
+  "whyStop": "Jasmine tea people instantly recognise themselves in “if you like jasmine tea”, and the tea picture is calm and pretty.",
+  "whyBuy": "It is a clear promise (it smells like the tea you love) followed by the real candle and where to buy it."
+ },
+ "note": "No. 02 really smells like jasmine tea, so the comparison is honest and does all the work a description cannot.",
+ "hypothesis": "Jasmine tea may be the clearest comparison we have for No. 02. Untested.",
+ "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views; test hooks one at a time.",
+ "research": [
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
+   "decision": "Name the drink the viewer already loves; that does the smelling for them."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
+   "observed": "Live product page: No. 02 Jasmine & White Tea, $24.99, notes Jasmine · White Tea · Soft Sandalwood. Owner confirmed (2026-11-18) it is Molly Tea inspired and smells like it.",
+   "decision": "Lead No.02 posts with jasmine tea and Molly Tea, the comparisons the owner confirmed."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a simple personal post on @matchastudy56.",
+   "decision": "Keep creator posts plain and personal; the owner adds the words in TikTok."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "if you like jasmine tea, you’ll probably like No. 02 Jasmine & White Tea. meiyacandlestudio.com #jasminetea #giftideas",
+ "style": "Simple creator slideshow: clean photos, the owner types the words in TikTok with its own text tool.",
+ "references": [],
+ "checks": [
+  "Plain words, nothing clever.",
+  "Only confirmed facts and comparisons (Molly Tea for No.02 only)."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and the No. 02 studio image (asset 09, provenance unconfirmed so treated as AI-generated, label checked against asset 06).",
+ "brief": "No. 02 really smells like jasmine tea, so the comparison is honest and does all the work a description cannot.",
+ "hookVariants": [
+  "for the jasmine tea person in your life"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "pos": "top",
+   "t": "if you like jasmine tea",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A glass teapot of pale jasmine tea with a few white jasmine flowers floating in it, a small cup beside it, soft window light, white and green tones."
+  },
+  {
+   "n": 2,
+   "pos": "top",
+   "t": "you’ll probably like this candle",
+   "photo": "photo-09-studio-no02-hero.jpg",
+   "asset": 9,
+   "ai": true,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.5
+  },
+  {
+   "n": 3,
+   "pos": "top",
+   "t": "link in bio · meiyacandlestudio.com",
+   "layout": "scene",
+   "ai": true,
+   "scene": "Loose white tea leaves and a few dried jasmine buds on a cream linen cloth, top-down, soft daylight, lots of calm empty space.",
+   "cta": true
+  }
+ ]
+}

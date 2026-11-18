@@ -21,6 +21,8 @@
   {
    "no": "02",
    "name": "Jasmine & White Tea",
+   "comparisons": ["Molly Tea", "jasmine tea"],
+   "comparisonsNote": "Owner confirmed 2026-11-18: No.02 is Molly Tea inspired and smells like it in real life. Use these comparisons for No.02 only.",
    "handle": "jasmine-white-tea-no-05",
    "price": "24.99",
    "available": true,

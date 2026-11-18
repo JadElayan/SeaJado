@@ -58,15 +58,20 @@ function replyCheck(text,products){const issues=[],t=String(text||'');
    format sells a moment, a comparison or the label art, never "buy our candle". */
 const ACCOUNTS={
   '@meiyacandlestudio':{voice:'brand',label:'Brand catalogue',frames:[3,5],about:'Quiet, editorial: the real product, one scent per post, label art as the signature.'},
-  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[5,8],about:'Feels like a person’s post, not an ad: a relatable moment or list where the candle is one natural part, ending with a reason to save.'}};
-const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,PERSONAL=/\b(you|your|you're|i|i'm|my|me|pov)\b/i;
+  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[3,8],ownerPosts:true,about:'Simple, like a person’s post: clean photos, a few plain words per slide added with TikTok’s own text tool, ending with “link in bio”. The owner posts these in the TikTok app.'}};
+/* Creator slides are clean pictures: their words are typed in the TikTok app (owner decision 2026-11-18), so TikTok indexes them
+   and they look native. A clean picture cannot carry that text through Metricool, so the owner posts these and marks them posted. */
+const textInApp=account=>!!(ACCOUNTS[account]&&ACCOUNTS[account].ownerPosts);  /* new posts on this account get their words in TikTok */
+const ownerPosts=c=>!!(c&&c.textInApp===true);  /* this saved post is posted by the owner */
+const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,LINK_CTA=/link in bio|meiyacandlestudio\.com/i,PERSONAL=/\b(you|your|you're|you'll|i|i'm|my|me|pov)\b/i;
 const FORMATS={
   'scent-scene':{account:'@meiyacandlestudio',name:'Scent as a scene',structure:'Hero photo with the store’s scene line → the candle name → the exact fragrance notes → a quiet close to the website.',why:'Scent is invisible on screen; a named moment (Margiela-style) and exact notes do the work.',needsNotes:true},
   'label-art':{account:'@meiyacandlestudio',name:'The label is the art',structure:'The jar or label close-up → what the artwork shows → which scent it belongs to → close.',why:'A recognisable visual code (Le Labo’s labels) is what makes a quiet brand account memorable.'},
   'product-card':{account:'@meiyacandlestudio',name:'Product card',structure:'Clean studio shot with the candle name and price → label close-up with the exact notes → a quiet close to the website.',why:'Boy Smells-style: the product, its price and where to buy it, nothing else. Simple posts that let a good photo sell.',needsNotes:true,needsPrice:true},
   'room-list':{account:'@matchastudy56',name:'Things that make my space feel like…',structure:'Personal hook on slide 1 (no brand name) → 3–6 numbered items, the candle is one of them and not the first → a save prompt last.',why:'Curated lists are the strongest slideshow format for saves; our own best post (2,505 views) was a room-decor list.',numbered:true},
   'pov-moment':{account:'@matchastudy56',name:'POV: a small moment',structure:'“pov: …” hook on slide 1 → 3–5 beats of the moment, the candle appears naturally mid-way → a save prompt last.',why:'POV and routine hooks (Vitruvi’s “POV…”, Sunday reset) read as native creator content, not ads.'},
-  'scent-compare':{account:'@matchastudy56',name:'If you like ___, you’d like this',structure:'Hook names a familiar, non-brand experience (jasmine tea at night, rain on a garden) → which candle → its real notes → save prompt.',why:'Creators sell scent by comparing it to familiar things (Pura). Never compare with another brand’s product.'}};
+  'scent-compare':{account:'@matchastudy56',name:'If you like ___, you’ll like this',structure:'“if you like green tea” → “you’ll probably like this candle” on the candle photo → “link in bio”. Plain words, nothing clever.',why:'Creators sell scent by comparing it to familiar things (Pura). Only comparisons the owner confirmed (products.json “comparisons”).'},
+  'gift-for':{account:'@matchastudy56',name:'A gift for someone who loves ___',structure:'“gift idea for your friend who loves matcha” → the candle → “link in bio”. 3–5 slides, holiday season.',why:'Holiday shoppers search for gifts by the person, not the product; a candle that matches their drink is an easy, specific gift.'}};
 /* Stony's checklist. Automatic rules taken from docs/brand/BRAND_GUIDE_V1.md. Passing it is not a human sign-off. */
 function brandLint(brief,products,decisions){
   const issues=[],notes=[],slides=Array.isArray(brief.slides)?brief.slides:[],prods=(products&&products.products)||[];
@@ -83,7 +88,7 @@ function brandLint(brief,products,decisions){
     else if(s.layout!=='note'&&!/^photo-\d+-[a-z0-9-]+\.jpg$/.test(s.photo||''))issues.push('Slide '+s.n+' has no staged product photograph.');
     if(AGENCY_BANNED_ASSETS[s.asset])issues.push('Slide '+s.n+' uses asset '+s.asset+': '+AGENCY_BANNED_ASSETS[s.asset]+'.');
     const words=String(s.t||'').trim().split(/\s+/).filter(Boolean).length;
-    if(words>12)issues.push('Slide '+s.n+' has '+words+' words. Keep one short thought per slide (12 words or fewer).');
+    const maxW=acc&&acc.voice==='creator'?8:12;if(words>maxW)issues.push('Slide '+s.n+' has '+words+' words. Keep it plain and short ('+maxW+' words or fewer).');
     if(s.s&&String(s.s).length>90)issues.push('Slide '+s.n+' has a long second line.');
     const m=/([A-Z][A-Za-z ]+(?: · [A-Z][A-Za-z ]+){2,})/.exec(String(s.t||''));
     if(m){const got=m[1].split(' · ').map(x=>x.trim().toLowerCase()).join('|'),ok=prods.some(p=>(brief.products||[]).includes(p.no)&&p.notes.map(x=>x.toLowerCase()).join('|')===got);
@@ -97,14 +102,15 @@ function brandLint(brief,products,decisions){
   const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(named.length&&!named.some(p=>text.toLowerCase().includes(p.name.toLowerCase())||p.name.split(' & ').every(w=>text.toLowerCase().includes(w.toLowerCase()))))issues.push('The post never names the candle it shows.');
   const cap=String(brief.caption||''),tags=(cap.match(/#[A-Za-z0-9_]+/g)||[]).length;
   if(cap.length<40)issues.push('The caption is too short to say what this is.');if(cap.length>400)issues.push('The caption is over 400 characters. Cut it.');
-  if(tags<3||tags>5)issues.push('Use three to five hashtags (this has '+tags+').');
+  const [tlo,thi]=acc&&acc.voice==='creator'?[1,3]:[3,5];if(tags<tlo||tags>thi)issues.push('Use '+tlo+' to '+thi+' hashtags (this has '+tags+').');
   if(!/meiyacandlestudio\.com/i.test(cap))issues.push('The caption does not give the website.');
   if(acc&&acc.voice==='brand'&&!slides.some(s=>s.cta))issues.push('No frame points to the website.');
   if(acc&&acc.voice==='creator'){
     if(!PERSONAL.test(hook))issues.push('Slide 1 should sound like a person (you, my, I, pov), not a brand.');
     const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(/meiya/i.test(hook)||named.some(p=>hook.toLowerCase().includes(p.name.toLowerCase())))issues.push('Slide 1 names the brand or candle, which reads as an ad. Lead with the moment; bring the candle in later.');
-    const last=slides[slides.length-1]||{};if(!SAVE_PROMPT.test([last.t,last.s].join(' ')))issues.push('The last slide should give a reason to save the post (for example “save this for…”).');
-    if(!slides.some(s=>s.photo&&s.layout!=='note'&&s.layout!=='scene'))issues.push('At least one slide needs a real photo of the candle.')}
+    const last=slides[slides.length-1]||{},lt=[last.t,last.s].join(' ');if(!LINK_CTA.test(lt)&&!SAVE_PROMPT.test(lt))issues.push('The last slide should say where to buy (“link in bio · meiyacandlestudio.com”).');
+    if(!slides.some(s=>s.photo&&s.layout!=='note'&&s.layout!=='scene'))issues.push('At least one slide needs a real photo of the candle.')
+    if(slides.some(s=>s.layout==='note'))issues.push('Creator slides are pictures; their words are typed in TikTok. Use a photo or scene instead of a text-only note slide.')}
   const slideText=slides.map(s=>[s.k,s.t,s.s].filter(Boolean).join(' ')).join(' ');
   if(fmt&&fmt.needsPrice&&!prods.some(p=>(brief.products||[]).includes(p.no)&&slideText.includes('$'+p.price)))issues.push('“'+fmt.name+'” shows the current price on a slide ($'+((prods.find(p=>(brief.products||[]).includes(p.no))||{}).price||'?')+').');
   if(fmt&&fmt.needsNotes&&!slides.some(s=>/·/.test(String(s.t||''))))issues.push('“'+fmt.name+'” needs a slide with the exact fragrance notes (Note · Note · Note).');
@@ -115,7 +121,9 @@ function brandLint(brief,products,decisions){
   for(const [k,q] of [['audience','Who exactly is this for?'],['insight','What true thing about them does it use?'],['whyStop','Why would they stop scrolling on slide 1?'],['whyBuy','Why would they want to buy after the last slide?']])if(String(th[k]||'').trim().length<40)issues.push('Thinking missing: '+q+' (thinking.'+k+', at least 40 characters).');
   if(String(brief.measurement||'').length<30)issues.push('No measurement plan. Say which numbers decide whether it worked.');
   if(!(brief.research||[]).length||!(brief.research||[]).every(r=>/^https:\/\//.test(r.url||'')&&r.observed&&r.decision))issues.push('Every research source needs a link, what was seen and what was decided from it.');
-  for(const [re,what] of AGENCY_CLAIMS){const m=re.exec(text);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”). Not verified, so it cannot be used yet.')}
+  /* comparisons the owner confirmed for this candle (e.g. No.02 smells like Molly Tea) are allowed for that candle only */
+  const okCompare=named.length&&named.every(p=>(p.comparisons||[]).some(c=>/molly tea/i.test(c)));
+  for(const [re,what] of AGENCY_CLAIMS){if(okCompare&&what==='a third-party scent comparison')continue;const m=re.exec(text);if(m)issues.push('Mentions '+what+' (“'+m[0]+'”). Not verified, so it cannot be used yet.')}
   /* offers and prices: only what the owner confirmed and the store shows */
   const off=(products&&products.offers)||{},allowed=new Set(prods.map(p=>Number(p.price)));if(off.freeShipping&&off.freeShipping.live)allowed.add(off.freeShipping.threshold);if(off.bundle&&off.bundle.live)allowed.add(off.bundle.price);
   for(const m of text.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Mentions the price “'+m[0]+'”, which is not a current price or confirmed offer.');
@@ -131,8 +139,8 @@ function brandLint(brief,products,decisions){
   if(!usesAI&&brief.aiDisclosure!==false)issues.push('This post uses only real photographs, so mark it aiDisclosure: false.');
   if(usesAI&&!/AI-generated/i.test(String(brief.provenance||'')))issues.push('The provenance must say which images are AI-generated.');
   if(!brief.facts||!brief.facts.checkedOn)issues.push('Liam has not recorded when the product facts were checked.');
-  (brief.hookVariants||[]).forEach((h,k)=>{const w=String(h).trim().split(/\s+/).filter(Boolean).length;if(w>10)issues.push('Hook '+HOOK_LETTERS[k]+' has '+w+' words (10 or fewer).');if(AGENCY_SLOP.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' uses filler.');if(String(h).trim().toLowerCase()===hook.toLowerCase())issues.push('Hook '+HOOK_LETTERS[k]+' is the same as slide 1.');for(const [re,what] of AGENCY_CLAIMS)if(re.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' mentions '+what+'.')});
-  slides.forEach(s=>{if(s.layout&&!['full','detail','note','scene'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
+  (brief.hookVariants||[]).forEach((h,k)=>{const w=String(h).trim().split(/\s+/).filter(Boolean).length;if(w>10)issues.push('Hook '+HOOK_LETTERS[k]+' has '+w+' words (10 or fewer).');if(AGENCY_SLOP.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' uses filler.');if(String(h).trim().toLowerCase()===hook.toLowerCase())issues.push('Hook '+HOOK_LETTERS[k]+' is the same as slide 1.');for(const [re,what] of AGENCY_CLAIMS)if(!(okCompare&&what==='a third-party scent comparison')&&re.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' mentions '+what+'.')});
+  slides.forEach(s=>{if(s.layout&&!['full','detail','note','scene'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.zoom!==undefined&&!(s.zoom>=1&&s.zoom<=3))issues.push('Slide '+s.n+' zoom must be between 1 and 3.');if(s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
   if(!issues.length)notes.push('Real photographs only, '+slides.length+' frames, no unverified claims.');
   return{pass:!issues.length,issues,notes}}
 
@@ -192,7 +200,8 @@ function agencyState(input){
     if(c.status==='review')st.push(stageOf('approval','active','Waiting for you to approve or send back (revision '+c.revision+').','you'));
     else if(c.status==='rework')st.push(stageOf('approval','done','You sent it back.'));
     else st.push(stageOf('approval','done','You approved revision '+c.revision+'.'));
-    if(c.status==='queued'&&c.account&&!(tools.connectedAccounts||['@matchastudy56']).includes(c.account))st.push(stageOf('publish','blocked','Metricool is not connected to '+c.account+' yet, so the worker cannot post it. Connect that account in Metricool, or post it yourself with the post package.','you'));
+    if(c.status==='queued'&&ownerPosts(c))st.push(stageOf('publish','active','Approved. Post it yourself in TikTok: add the photos, type each slide’s words with TikTok’s text tool, paste the caption, then press “Mark as posted” with the TikTok link.','you'));
+    else if(c.status==='queued'&&c.account&&!(tools.connectedAccounts||['@matchastudy56']).includes(c.account))st.push(stageOf('publish','blocked','Metricool is not connected to '+c.account+' yet, so the worker cannot post it. Connect that account in Metricool, or post it yourself with the post package.','you'));
     else if(c.status==='queued')st.push(stageOf('publish','active','You approved it in the app, which authorizes publishing this exact version. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
     else if(c.status==='publishing')st.push(stageOf('publish','active','The worker has claimed it. No confirmation yet.','worker'));
     else if(c.status==='scheduled')st.push(stageOf('publish','active','Scheduled in Metricool. Not published until a TikTok link is recorded.','worker'));
@@ -243,7 +252,7 @@ function agencyState(input){
     const t={id:p.id+':'+s.key,agent:s.agent,by:s.by||'worker',post:p.id,title:p.title,stage:s.key,state:s.state,text:s.text};
     if(s.key==='slides'&&s.by==='you')t.action={type:'submit',id:p.id,label:'Build slides and send to my review'};
     if(s.key==='approval')t.action={type:'review',id:p.id,label:'Open and review'};
-    if(s.key==='publish'&&p.campaignStatus==='queued')t.command='node tools/worker-job.mjs claim '+p.id+' '+p.revision;
+    if(s.key==='publish'&&p.campaignStatus==='queued'){if(s.by==='you')t.action={type:'posted',id:p.id,label:'Mark as posted'};else t.command='node tools/worker-job.mjs claim '+p.id+' '+p.revision}
     if(s.key==='publish'&&p.campaignStatus==='uncertain')t.action={type:'review',id:p.id,label:'Open the record'};
     add(t)}
   const catalogAge=days(products.checkedOn);
@@ -356,7 +365,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={ACCOUNTS,FORMATS,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={ACCOUNTS,FORMATS,ownerPosts,textInApp,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

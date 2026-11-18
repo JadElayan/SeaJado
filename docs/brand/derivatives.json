@@ -160,5 +160,24 @@
   "brightness": 1,
   "bytes": 199575,
   "sha256": "79cc68e4eb6cf8c6c080b485f08c41a6d9036885bb69fd4e0c8ad29495928893"
+ },
+ {
+  "file": "media/photo-09-studio-no02-hero.jpg",
+  "sourceAssetId": 9,
+  "source": "assets/product-shoot/2026-11-16/09-codex-clipboard-2a92cde9-0873-4aa7-855b-b36e8a585136.png",
+  "cropBox": [
+   170,
+   470,
+   1110,
+   1254
+  ],
+  "extended": "top 443 px and bottom 444 px filled from the edge rows (plain wall and table)",
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 155327,
+  "sha256": "0728e0a8052836b617d8754545d5710d6e1e796206dfc23dc698ad8fee4f92e4"
  }
 ]

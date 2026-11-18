@@ -21,7 +21,7 @@ Change `status: OPEN` to `ANSWERED` or `DONE` when finished, and say where the a
 ## Rules (both assistants)
 1. Facts only. Mark unknowns as UNKNOWN and no-access items as NO ACCESS. Never invent numbers, posts, accounts or results.
 2. No secrets here: no passwords, API keys, tokens, 2FA codes, EIN/SSN, banking details or home addresses.
-3. Never publish, spend money, change prices, create accounts or message customers unless the owner has written an `OWNER APPROVED:` line for that exact action.
+3. Never spend money, change prices, create accounts or message customers unless the owner has written an `OWNER APPROVED:` line for that exact action. Publishing is the one exception: a post the owner approved in the app (queued at an exact revision) counts as approved, with no extra line needed. Never publish anything that is not queued.
 4. Work on your own branch (`claude/...` or `chatgpt/...`) and open a pull request. The owner merges.
 5. Do not edit the other assistant's files except `inbox/` messages.
 6. Keep it short. Link to files instead of pasting them.

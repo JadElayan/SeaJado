@@ -9,3 +9,7 @@ README_FOR_CHATGPT.md and docs/AGENCY.md define task procedures, receipt formats
 
 ## Sync routine (added 2026-11-18)
 Before any job: in C:/Users/Jad/Documents/Codex/seajado-system run `git fetch origin main` then `git pull --ff-only` on a clean `main` (or `node tools/update.mjs`, which does only that and explains any skip). If the app is running an older version than the files (the `tasks` command stops with `"stop": true`), ask the owner to close the app window and start it again, and do no jobs until then. Never reset, force-push or discard local changes. The ZIP copy in Downloads is obsolete; do not use it.
+
+
+## Publishing authorization (owner decision, 2026-11-18)
+A post the owner approved in the app (status `queued`, claimed with `node tools/worker-job.mjs claim <id> <revision>`) is authorized for publication at that exact revision. Do not wait for a separate `OWNER APPROVED:` line. The claim fails if the content or media changed after approval, so only the version the owner saw can go out. Spending, price changes, account creation and sending emails or messages still need `OWNER APPROVED:`.

@@ -31,10 +31,20 @@ for(const n of names){
 }
 // owner
 await p.click('button[aria-label^="Open your desk"]');await p.waitForTimeout(650);
-ok('owner desk opens on Today, in honest preview mode',/Preview mode/.test(await p.textContent('.today'))&&/Every post, desk by desk/.test(await p.textContent('.today')));
-ok('Today shows every post across the eight desks',await p.locator('.pipe tr').count()===15&&await p.locator('.pipe td.unknown').count()===7&&await p.locator('.pipe td.later').count()===7,String(await p.locator('.pipe tr').count()));
-ok('Today has the worker and Claude messages',await p.locator('button:has-text("Copy message for ChatGPT")').count()===1&&await p.locator('button:has-text("Copy message for Claude")').count()===1);
-await p.click('.ownerRight > .segs button:has-text("Desk")');await p.waitForTimeout(400);
+ok('owner desk opens on To do: a plain checklist, honest about preview mode',/things? to do|Nothing to do/.test(await p.textContent('.owTodo h2'))&&/Preview only/.test(await p.textContent('.owTodo'))&&await p.locator('.owList li').count()>=1&&await p.locator('.owTabs button').count()===3);
+ok('To do keeps the ChatGPT and Claude messages',await p.locator('button:has-text("Copy message for ChatGPT")').count()===1&&await p.locator('button:has-text("Copy message for Claude")').count()===1);
+ok('left panel: date, things to do, next run',/things? to do|Nothing to do/.test(await p.textContent('.owLeft'))&&/Next ChatGPT run/.test(await p.textContent('.owLeft')));
+await p.click('.owTabs button[data-k=posts]');await p.waitForTimeout(800);
+ok('Posts: one card per post, hook tests inside their original, a step bar each',await p.locator('.owCard').count()===7&&await p.locator('.owVariants').count()===7&&await p.locator('.owSteps').count()===7,String(await p.locator('.owCard').count()));
+ok('creator posts list the words to type in TikTok',await p.locator('.owWords').count()===5);
+await p.locator('.owCard >> nth=0 >> button:has-text("See it on a phone")').click();await p.waitForTimeout(500);
+ok('phone preview opens at 9:16',await p.locator('.owPhone').count()===1&&await p.evaluate(()=>{const r=document.querySelector('.owPhone').getBoundingClientRect();return Math.abs(r.height/r.width-16/9)<.12}));
+await p.keyboard.press('ArrowRight');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+ok('Escape closes only the preview',await p.locator('.owModal').count()===0&&await p.locator('.owRoot').count()===1);
+await p.click('.owTabs button[data-k=results]');await p.waitForTimeout(300);ok('Results tab opens',await p.locator('.owResults').count()===1);
+await p.click('.owHowBtn');await p.waitForTimeout(500);
+ok('How it works keeps the full status board',/Every post, desk by desk/.test(await p.textContent('.today'))&&await p.locator('.pipe tr').count()===15&&await p.locator('.pipe td.unknown').count()===7&&await p.locator('.pipe td.later').count()===7,String(await p.locator('.pipe tr').count()));
+await p.click('.owHow .segs button:has-text("Old desk")');await p.waitForTimeout(400);
 ok('desk lists 7 posts and 7 hook tests',await p.locator('.pcard').count()===14&&/14In production/.test(await p.textContent('.tiles')),(await p.textContent('.tiles')));
 await p.click('.pcard >> nth=0 >> button.prim:has-text("Open")');await p.waitForTimeout(500);
 ok('desk detail shows Stony’s brand check and the photo sources',/Stony’s brand check · passes/.test(await p.textContent('#rightBody'))&&/(owner photograph|AI-generated studio image \(label checked\)), asset \d+/.test(await p.textContent('#rightBody')));

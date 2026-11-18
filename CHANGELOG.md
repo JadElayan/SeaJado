@@ -50,6 +50,13 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Three real-photo posts; AI only for product shots — 2026-11-18 (Claude, owner feedback)
+- Owner: generated scene pictures are not usable; AI is only for stylised close-up product photos. Stony's check now rejects AI scene slides. Pictures are real photos (the owner's own, or used with permission).
+- The desk holds three simple posts (owner posts one a day): "if you like Molly Tea" (Molly Tea cup → No.02, 2 slides), "gift idea for your Molly Tea friend" (2×2 Molly Tea grid → No.02 with price, 2 slides), "if you like matcha" (matcha photo → No.04 → No.04 by the window). Everything else archived. Creator posts may now have 2 slides.
+- New library photos 31–35: the owner's Molly Tea photos fitted to 9:16 and a 2×2 grid (marked not our product).
+- Fix: the "you post this one yourself" flag (`textInApp`) and the words to type are now kept when a post is saved; before, they were dropped, so the worker could have been offered a hand-posted post.
+- Tests: 77 backend and 73 browser checks pass.
+
 ## No.04 window photo, centred — 2026-11-18 (Claude, owner photo)
 - The owner's window photo of No.04 (asset 24) re-cropped so the candle is centred and large, with the window light above for TikTok text: `media/photo-24-window-no04-centred.jpg` (crop and slight brightening only, no AI). Used in "if you like green tea" and "gift idea for your matcha friend".
 

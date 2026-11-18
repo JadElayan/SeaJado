@@ -2,7 +2,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync,readdirSync} from 'node:fs';
 const require=createRequire(import.meta.url);const {agencyState,brandLint,workerPrompt,attributeSales,expandBriefs}=require('../src/js/09-agency.js');
 const j=f=>JSON.parse(readFileSync(new URL('../'+f,import.meta.url)));
-const products=j('src/data/products.json'),briefs=expandBriefs(readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f)));
+const products=j('src/data/products.json'),live=readdirSync(new URL('../briefs',import.meta.url)).filter(f=>f.endsWith('.json')).map(f=>j('briefs/'+f)),
+ /* the brand-account posts were archived (owner: 2–3 posts at a time) but stay as test fixtures for the brand rules */
+ briefs=expandBriefs([...live,j('briefs/archive/no04-product-card-v2.json'),j('briefs/archive/label-prints-v1.json')]);
 const good=()=>structuredClone(briefs.find(b=>b.id==='no04-product-card-v2'));
 test('every live brief passes the brand and quality gate',()=>{assert.ok(briefs.length>=2);for(const b of briefs){const l=brandLint(b,products);assert.ok(l.pass,b.id+': '+l.issues.join(' | '));}});
 test('the gate catches slop, unverified claims and weak posts',()=>{
@@ -93,11 +95,12 @@ test('in-app approval is the publishing authorization: the worker message says s
  assert.match(m,/approved in the app \(queued\) is authorized to publish at that exact revision/);assert.match(m,/no separate OWNER APPROVED line is needed/);assert.match(m,/Spending, price changes, new accounts and sending emails or messages still need OWNER APPROVED/);
  assert.match(a.worker.find(t=>t.stage==='publish').text,/authorizes publishing this exact version/);});
 test('formats and accounts: creator posts are plain, personal and end with where to buy; brand posts stay on the brand account',()=>{
- const c=()=>structuredClone(briefs.find(b=>b.id==='jasmine-gift-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
- const cases=[[b=>{b.slides[0].t='Meiya No. 02 for your friend'},/reads as an ad/],[b=>{b.slides[0].t='Holiday gift ideas'},/sound like a person/],[b=>{b.slides[2].t='that is all'},/where to buy/],
-  [b=>{b.slides=b.slides.slice(0,2)},/3 to 8 frames/],[b=>{b.format='scent-scene'},/belongs on @meiyacandlestudio/],[b=>{b.account='@someone'},/Unknown account/],[b=>{b.format='viral-hack'},/Choose a format/],
-  [b=>{b.slides[1]={n:2,t:'the candle',layout:'scene',ai:true,scene:'A cup of jasmine tea on a table, soft daylight, calm and simple, plenty of space.'}},/real photo of the candle/],
-  [b=>{b.slides[1].layout='note'},/typed in TikTok/],[b=>{b.slides[1].t='this one smells exactly like the jasmine milk tea you order'},/8 words or fewer/],
+ const c=()=>structuredClone(briefs.find(b=>b.id==='green-tea-like-v1'));assert.ok(brandLint(c(),products).pass,brandLint(c(),products).issues.join(' | '));
+ const cases=[[b=>{b.slides[0].t='Meiya No. 04 for your desk'},/reads as an ad/],[b=>{b.slides[0].t='Matcha gift ideas'},/sound like a person/],[b=>{b.slides[2].t='that is all';delete b.slides[2].s},/where to buy/],
+  [b=>{b.slides=b.slides.slice(0,1)},/2 to 8 frames/],[b=>{b.format='scent-scene'},/belongs on @meiyacandlestudio/],[b=>{b.account='@someone'},/Unknown account/],[b=>{b.format='viral-hack'},/Choose a format/],
+  [b=>{b.slides[0]={n:1,t:'if you like matcha',layout:'scene',ai:true,scene:'An iced matcha latte on a wooden table, soft daylight, calm and simple, plenty of space.'}},/AI-generated scene picture/],
+  [b=>{b.slides.forEach(s=>{s.layout='note';delete s.photo})},/real photo of the candle/],
+  [b=>{b.slides[1].layout='note'},/typed in TikTok/],[b=>{b.slides[1].t='this one smells exactly like the green tea you order'},/8 words or fewer/],
   [b=>{b.caption+=' #a #b #c'},/1 to 3 hashtags/],[b=>{b.slides[1].zoom=5},/zoom must be between 1 and 3/]];
  for(const [mut,re] of cases){const b=c();mut(b);const l=brandLint(b,products);assert.equal(l.pass,false,String(re));assert.ok(l.issues.some(i=>re.test(i)),re+' not in '+l.issues.join(' | '))}
  const brand=structuredClone(briefs.find(b=>b.id==='no04-product-card-v2'));assert.equal(brand.account,'@meiyacandlestudio');assert.ok(brandLint(brand,products).pass);});

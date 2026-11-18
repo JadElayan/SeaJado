@@ -11,9 +11,9 @@ before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=a
  token=JSON.parse(await readFile(path.join(dir,'worker-session.json'),'utf8')).token;});
 after(()=>{proc?.kill();});
 const post=(p,body,h={})=>fetch(base+p,{method:'POST',headers:{...J,...h},body:JSON.stringify(body)});
-test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'no04-product-card-v2'})).status,403);const r=await post('/api/images/request',{id:'no04-product-card-v2'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);const jobs=(await (await fetch(base+'/api/images')).json()).jobs;assert.ok(!jobs.some(j=>j.briefId==='no04-product-card-v2'),'no image job for a post made only of photos');
- const scene=jobs.find(j=>j.briefId==='jasmine-tea-like-v1');assert.ok(scene,'a post with scene slides gets an image request');assert.deepEqual(scene.missing,[1,3]);
- assert.ok(!jobs.some(j=>/-h[bcd]$/.test(j.briefId)),'hook variants reuse the original scene pictures, never a second generation');});
+test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'green-tea-like-v1'})).status,403);const r=await post('/api/images/request',{id:'green-tea-like-v1'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);const jobs=(await (await fetch(base+'/api/images')).json()).jobs;
+ for(const id of ['green-tea-like-v1','molly-tea-like-v1','jasmine-gift-v1'])assert.ok(!jobs.some(j=>j.briefId===id),'real-photo posts never ask for generated pictures: '+id);
+ assert.ok(!jobs.some(j=>/-h[bcd]$/.test(j.briefId)),'hook variants never trigger a second generation');});
 test('static guard: secrets and runtime files are never served, including Windows-style paths',()=>{
  for(const lib of [path,path.win32]){const r=lib===path.win32?'C:\\proj':'/proj';
   for(const bad of ['/.runtime/worker-session.json','/src/../.runtime/x','/src/%2e%2e/.runtime/x','/src/x\\..\\..\\.runtime\\worker-session.json','/media/a\\..\\..\\.runtime\\workflow.json','/server/server.mjs','/.git/config','/src/.hidden','/src/%00']){assert.equal(safeStaticPath(r,bad,lib),null,lib===path.win32?'win32 '+bad:bad);}
@@ -46,7 +46,7 @@ test('briefs: each photo brief reports its committed photographs and no finished
  for(const b of d.briefs){const slides=raw[b.id].slides;slides.forEach((s,i)=>{if(s.layout!=='scene')assert.ok(b.bg[i],b.id+' slide '+(i+1)+' photo exists in media/')});assert.ok(b.finals.every(x=>x===false),b.id+' no slides built yet');}});
 const PNG='data:image/png;base64,'+Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.alloc(32)]).toString('base64');
 test('slides: only same-origin, known brief, real PNG',async()=>{
- const o={Origin:base},id='label-prints-v1';
+ const o={Origin:base},id='molly-tea-like-v1';
  assert.equal((await post('/api/slides',{id,n:1,png:PNG})).status,403,'no origin');
  assert.equal((await post('/api/slides',{id:'nope',n:1,png:PNG},o)).status,400,'unknown brief');
  assert.equal((await post('/api/slides',{id,n:9,png:PNG},o)).status,400,'bad slide number');
@@ -55,12 +55,12 @@ test('slides: only same-origin, known brief, real PNG',async()=>{
  assert.equal((await post('/api/slides',{id,n:1,png:PNG},o)).status,200);
  const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.find(b=>b.id===id).finals[0],true);});
 test('agency: the engine answers who holds each post, and submit puts a photo post on the owner desk (never approved)',async()=>{
- const o={Origin:base},id='no04-product-card-v2';let a=await (await fetch(base+'/api/agency')).json();
+ const o={Origin:base},id='green-tea-like-v1';let a=await (await fetch(base+'/api/agency')).json();
  assert.equal(a.posts.find(p=>p.id===id).holder,'james');assert.ok(a.handoffs.length===8);assert.match(a.workerPrompt,/never approve/);assert.ok(!JSON.stringify(a).includes(token),'token never in agency state');
  assert.equal((await post('/api/briefs/submit',{id})).status,403,'no origin');
  const early=await post('/api/briefs/submit',{id},o);assert.equal(early.status,400);assert.match((await early.json()).error,/missing/);
  for(let n=1;n<=3;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
- const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,true,'posts with AI studio images must carry the AI label');assert.equal(r.campaign.images.length,3);
+ const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,true,'posts with AI studio images must carry the AI label');assert.equal(r.campaign.images.length,3);assert.equal(r.campaign.textInApp,true,'creator posts are posted by the owner');assert.equal(r.campaign.tiktokText.length,3);
  a=await (await fetch(base+'/api/agency')).json();const p=a.posts.find(p=>p.id===id);assert.equal(p.holder,'owner');assert.equal(p.campaignStatus,'review');
  assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,2,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
 
@@ -106,11 +106,11 @@ test('listening: audience and reply imports are worker-only, refuse usernames, b
  assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'})).status,403,'same-origin only');assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'},o)).status,200);
  const a=await (await fetch(base+'/api/agency')).json();assert.equal(a.repliesPending,1);assert.ok(a.you.some(t=>t.id==='kaylee:post-replies'));assert.equal(a.morning.topQuestions[0].q,'What does No. 04 smell like?');});
 test('remove from the desk: a production brief moves to the archive, a hook test drops from its parent, same-origin only',async()=>{const o={Origin:base},{readFile:rf,rename:mv}=await import('node:fs/promises');
- const parent=path.join(root,'briefs','label-prints-v1.json'),before=await rf(parent,'utf8');
- assert.equal((await post('/api/briefs/remove',{id:'label-prints-v1'})).status,403);
- const moved=path.join(root,'briefs','archive','label-prints-v1.json');
- try{const r=await post('/api/briefs/remove',{id:'label-prints-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
-  const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('label-prints-v1'));}
+ const parent=path.join(root,'briefs','jasmine-gift-v1.json'),before=await rf(parent,'utf8');
+ assert.equal((await post('/api/briefs/remove',{id:'jasmine-gift-v1'})).status,403);
+ const moved=path.join(root,'briefs','archive','jasmine-gift-v1.json');
+ try{const r=await post('/api/briefs/remove',{id:'jasmine-gift-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
+  const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('jasmine-gift-v1'));}
  finally{try{await mv(moved,parent);}catch{}}assert.equal(await rf(parent,'utf8'),before,'restored for other tests');});
 test('version: the server reports what it is running; the updater refuses while the app is open',async()=>{
  const v=await (await fetch(base+'/api/version')).json();assert.ok('running' in v&&'stale' in v&&v.note);if(v.running)assert.equal(v.runningShort,v.running.slice(0,7));assert.equal(v.stale,false);

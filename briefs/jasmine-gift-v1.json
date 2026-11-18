@@ -1,16 +1,8 @@
 {
- "id": "jasmine-gift-v1",
  "kind": "photo",
- "title": "gift idea for your Molly Tea friend",
  "account": "@matchastudy56",
- "format": "gift-for",
- "pillar": "Holiday gifts / tea",
- "hookType": "gift-for",
- "day": 5,
+ "pillar": "Holiday gifts",
  "submittedBy": "Bilal",
- "products": [
-  "02"
- ],
  "stages": {
   "facts": "Liam",
   "research": "Kian",
@@ -18,64 +10,70 @@
   "brand": "Stony",
   "creative": "James"
  },
- "thinking": {
-  "audience": "People on @matchastudy56 buying a holiday gift for a friend who loves Molly Tea or jasmine tea.",
-  "insight": "A gift that matches someone’s favourite drink feels personal without being risky; No. 02 smells like Molly Tea (owner confirmed).",
-  "whyStop": "It names a real person they need to buy for, and Molly Tea is a drink their friend actually orders.",
-  "whyBuy": "A specific, personal gift under $25 that smells like their friend’s favourite drink, with the link right there."
- },
- "note": "A gift that matches someone’s favourite drink feels personal without being risky; No. 02 smells like Molly Tea (owner confirmed).",
- "hypothesis": "A Molly Tea gift hook may beat the plain comparison during the holidays. Untested.",
- "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views; test hooks one at a time.",
- "research": [
-  {
-   "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
-   "observed": "Live product page: No. 02 Jasmine & White Tea, $24.99, notes Jasmine · White Tea · Soft Sandalwood. Owner confirmed (2026-11-18) it is Molly Tea inspired and smells like it.",
-   "decision": "Lead No.02 posts with jasmine tea and Molly Tea, the comparisons the owner confirmed."
-  },
-  {
-   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
-   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
-   "decision": "Name the drink the viewer already loves; that does the smelling for them."
-  },
-  {
-   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
-   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a simple personal post on @matchastudy56.",
-   "decision": "Keep creator posts plain and personal; the owner adds the words in TikTok."
-  }
- ],
  "facts": {
   "checkedOn": "2026-11-17",
   "source": "https://meiyacandlestudio.com/products.json",
   "by": "Liam"
  },
- "caption": "gift idea for your friend who loves Molly Tea: No. 02 Jasmine & White Tea smells just like it. meiyacandlestudio.com #mollytea #giftideas",
- "style": "Simple creator slideshow: clean photos, the owner types the words in TikTok with its own text tool.",
  "references": [],
- "checks": [
-  "Plain words, nothing clever.",
-  "Only confirmed facts and comparisons (Molly Tea for No.02 only)."
- ],
  "aiDisclosure": true,
- "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and the No. 02 studio image (asset 09, provenance unconfirmed so treated as AI-generated, label checked against asset 06).",
- "brief": "A gift that matches someone’s favourite drink feels personal without being risky; No. 02 smells like Molly Tea (owner confirmed).",
+ "style": "Two slides: Molly Tea, then our candle as the gift. The owner types the words in TikTok.",
+ "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views.",
+ "id": "jasmine-gift-v1",
+ "title": "gift idea for your Molly Tea friend",
+ "format": "gift-for",
+ "day": 2,
+ "products": [
+  "02"
+ ],
+ "thinking": {
+  "audience": "People on @matchastudy56 buying a holiday gift for a friend who always orders Molly Tea.",
+  "insight": "A gift that matches someone’s favourite drink feels personal without being risky; No. 02 smells like Molly Tea (owner confirmed).",
+  "whyStop": "A grid of pink Molly Tea cups is instantly recognisable, and the line names a real person they need a gift for.",
+  "whyBuy": "A specific gift under $25 that smells like their friend’s favourite drink, with the link right there."
+ },
+ "note": "Molly Tea grid, then the candle that smells like it, as a holiday gift.",
+ "brief": "Molly Tea grid, then the candle that smells like it, as a holiday gift.",
+ "hypothesis": "A gift hook with a recognisable Molly Tea grid may convert better in December than the plain comparison. Untested.",
+ "caption": "gift idea for your friend who loves Molly Tea: No. 02 Jasmine & White Tea smells just like it. meiyacandlestudio.com #mollytea #giftideas",
+ "checks": [
+  "Real photos only.",
+  "Molly Tea comparison is owner-confirmed for No. 02 only."
+ ],
+ "provenance": "Slide 1 is a grid of the owner’s photos of Molly Tea drinks (not our product, not AI). Slide 2 is the No. 02 studio image (asset 09), provenance unconfirmed so treated as AI-generated; the post carries the AI label. Label checked against asset 06.",
+ "research": [
+  {
+   "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
+   "observed": "Live product page: No. 02 Jasmine & White Tea, $24.99, notes Jasmine · White Tea · Soft Sandalwood. Owner confirmed (2026-11-18) it is Molly Tea inspired and smells like it in real life.",
+   "decision": "Lead with real Molly Tea photos, then the candle."
+  },
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by comparing it to familiar things.",
+   "decision": "Show the drink people already love, then the candle that smells like it."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,496 views) was a plain personal post on @matchastudy56.",
+   "decision": "Keep it plain; the owner types the words in TikTok."
+  }
+ ],
  "hookVariants": [
-  "gift idea for your jasmine tea friend"
+  "gift idea for your jasmine milk tea friend"
  ],
  "slides": [
   {
    "n": 1,
    "pos": "top",
    "t": "gift idea for your Molly Tea friend",
-   "layout": "scene",
-   "ai": true,
-   "scene": "Two iced jasmine milk teas in clear cups side by side on a café table, creamy white and pale tea layers, warm holiday lights blurred behind, no logos or text."
+   "photo": "photo-35-molly-grid.jpg",
+   "asset": 35
   },
   {
    "n": 2,
    "pos": "top",
-   "t": "Jasmine & White Tea",
-   "s": "$24.99",
+   "t": "Jasmine & White Tea · $24.99",
+   "s": "link in bio · meiyacandlestudio.com",
    "photo": "photo-09-studio-no02-hero.jpg",
    "asset": 9,
    "ai": true,
@@ -83,16 +81,9 @@
     0.5,
     0.5
    ],
-   "zoom": 1.5
-  },
-  {
-   "n": 3,
-   "pos": "top",
-   "t": "link in bio · meiyacandlestudio.com",
-   "layout": "scene",
-   "ai": true,
-   "scene": "A small gift box wrapped in cream paper with a thin red ribbon, a few white jasmine flowers beside it, soft daylight, calm and simple.",
+   "zoom": 1.5,
    "cta": true
   }
- ]
+ ],
+ "hookType": "gift-for"
 }

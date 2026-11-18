@@ -27,7 +27,7 @@ Voluspa's "5.7M views" claims ([Osmoz](https://www.osmoz.fr/en/?p=14158)) contra
 - Formats: **scent-scene** and **label-art**.
 - It only posts automatically once Metricool is connected to @meiyacandlestudio. Until then the worker skips it and the desk tells you to post it yourself.
 
-**@matchastudy56: creator slideshows** (3–8 slides)
+**@matchastudy56: creator slideshows** (2–8 slides)
 - Plain and simple (owner, 2026-11-18): "if you like green tea" → "you'll probably like this candle" → "link in bio · meiyacandlestudio.com". A few words per slide (8 or fewer), nothing clever, no hard sell.
 - The pictures are clean. The owner types the words in the TikTok app with its own text tool (it looks native and TikTok indexes it), posts it, and presses **Mark as posted** with the link.
 - Holiday season: lead with gifts ("gift idea for your matcha friend"). No.02 Jasmine & White Tea is Molly Tea inspired and smells like it: "if you like jasmine tea / Molly Tea" (allowed for No.02 only).
@@ -46,9 +46,12 @@ When real photos aren't good enough, ChatGPT generates clean studio shots, like 
 
 Each brief has `thinking.audience`, `thinking.insight`, `thinking.whyStop` and `thinking.whyBuy` (40+ characters each), so a weak idea is visible before anything is made. Stony's check rejects a brief without them.
 
-## Scene slides
+## Pictures: real photos, AI only for product shots (owner rule, 2026-11-18)
 
-`layout: scene` with a `scene` description: ChatGPT generates a lifestyle picture of the moment (a desk with matcha, a tea tin, a gift card). Scenes **never show the candle**, and the check rejects a scene description that asks for it. The real candle appears only in real or label-checked photos. Scenes are marked `ai: true`, so the post carries the AI label. Hook variants reuse the original's scenes. Reviews of each round go in `docs/post-reviews/`.
+- **AI is only for stylised close-up product photos of our candles** (the kind a studio shoot would cost a lot to get), and each one waits for the owner's label check.
+- **Everything else is a real photo**: the owner's own photos (best), or photos whose owner gave permission. No AI scene pictures; Stony's check rejects `layout: scene`.
+- Never take other people's photos off the internet for posts. Other brands' product photos (for example Molly Tea's) are theirs; prefer the owner's own photo of the drink.
+- Keep it simple: the comparison picture appears once (slide 1). Every other slide sells our candle.
 
 ## The formats
 

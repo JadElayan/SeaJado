@@ -11,7 +11,8 @@ GitHub `main` is the single source of truth for code and docs. Live records (app
 3. Working on a feature branch? Fetch first and check which `main` commit it is based on (`git merge-base HEAD origin/main`). Rebase or merge `origin/main` before adding work.
 4. Need work from an open pull request? Ask the owner for the PR link and read that branch; don't assume it is merged.
 5. **Office PC / daily worker:** after updating, make sure the RUNNING app uses the new files. `node tools/worker-job.mjs tasks` refuses to give jobs while the app is older than the files on disk; the owner then closes and restarts the app. The app's top-left corner shows its version.
-6. Finish with a branch and pull request, a CHANGELOG entry, and an inbox note if another assistant must act. Once the owner merges, everyone picks it up through step 1.
+6. Finish with a branch and pull request, a CHANGELOG entry, and an inbox note if another assistant must act.
+7. **Merge your own pull request (owner's standing instruction, 2026-11-18).** The owner does not want to be asked to merge. When every test passes (`node --test tests/*.test.mjs` and `node tests/office.test.cjs`), squash-merge your own PR into `main`, then confirm `main` still passes. Don't merge if any test fails, if the PR changes someone else's open work, or if it would approve, publish, send, spend or change prices (those still need `OWNER APPROVED:`). Never merge PR #4. Everyone picks the change up through step 1.
 
 The launchers run `node tools/update.mjs` before starting. It only fast-forwards a clean `main` to `origin/main`, and says plainly when it skips (local changes, another branch, extra commits, offline, or the app already running).
 

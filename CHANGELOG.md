@@ -50,6 +50,10 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Standing instruction: merge after every change — 2026-11-18 (Claude)
+- The owner asked that assistants always merge their own changes to `main` without asking. Recorded as step 7 of the sync routine in `AGENTS.md`, with limits: all tests must pass; never someone else's open work or PR #4; approving, publishing, sending, spending or price changes still need `OWNER APPROVED:`. Noted in `CLAUDE.md`.
+
+
 ## Keeping Claude, Codex and the worker in sync — 2026-11-18 (branch `claude/sync-routine`, Claude)
 Following Codex's proposal:
 - **Sync routine** at the top of `AGENTS.md`, used by every assistant at the start of every task: fetch and fast-forward `main`, read the newest CHANGELOG and inbox, check a feature branch's base, ask for PR links, and confirm the running app matches the files. `CLAUDE.md`, `README_FOR_CHATGPT.md` and `docs/WORKER_PROMPT.md` point to it.

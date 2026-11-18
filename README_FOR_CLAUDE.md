@@ -68,6 +68,10 @@ No successful assistant upload or TikTok publication has been confirmed. Last ch
 - Keep exact scent/artwork pairing and provenance. Verify current offers and resolve donation wording before copy uses them.
 - Pass finished work through the local review queue. Coordinate with ChatGPT through committed files and inbox/; do not assume direct assistant-to-assistant messaging or shared private runtime.
 
+## Meiya brand skill
+
+`.claude/skills/meiya-brand/SKILL.md` holds the owner's brand rules in one place (simple words, real photos with AI only for close-up product shots, Molly Tea for No.02 only, link in bio, fonts and label look, confirmed facts). Claude Code loads it automatically for customer-facing work. Keep it in step with `brandLint` and `src/data/products.json`.
+
 ## Plugins Claude uses (installed 2026-11-18)
 
 Use these skills when doing the matching work, and still follow this repository's rules (Stony's check wins over any plugin advice):

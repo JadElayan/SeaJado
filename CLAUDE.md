@@ -6,3 +6,4 @@ Follow `AGENTS.md`: start every task with its **sync routine**. Then read `READM
 - Test: `node --test tests/agency.test.mjs tests/workflow.test.mjs tests/server.test.mjs tests/image-jobs.test.mjs tests/update.test.mjs`, then in a real browser `node tests/office.test.cjs` (pre-installed Playwright/Chromium).
 - Research files are in `research/`; model tiers and the multi-chat plan are in `docs/models-and-chats.md`.
 - Record every change in `CHANGELOG.md`.
+- **Always merge your change to main** (owner's standing instruction, 2026-11-18): open the PR, run all tests, squash-merge it yourself, and re-test `main`. Don't ask the owner first. The limits are in `AGENTS.md`, sync routine step 7.

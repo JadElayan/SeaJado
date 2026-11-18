@@ -105,6 +105,16 @@ const BG=new Map();
 const BRAND_SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif';
 const brandFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('Cormorant Garamond','url('+base+'CormorantGaramond.woff2)',{weight:'300 700'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
 /* A real product photograph with quiet editorial text: small spaced label, a thin rule, one serif line. Text stays inside TikTok's safe area. */
+/* Creator-account text: the look of TikTok's own text tool (bold, centred, outlined), so the post reads as a person's post. */
+const NATIVE_SANS='"Proxima Nova","Helvetica Neue",Arial,sans-serif';
+function nativeText(g,s,y0){g.textAlign='center';g.lineJoin='round';const t=String(s.t||''),size=t.length>48?62:t.length>28?72:84;g.font='700 '+size+'px '+NATIVE_SANS;let y=y0;
+  wrapLines(g,t,900).forEach(l=>{y+=size*1.18;g.lineWidth=10;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(l,540,y);g.fillStyle='#fff';g.fillText(l,540,y)});
+  if(s.s){g.font='600 46px '+NATIVE_SANS;y+=20;wrapLines(g,s.s,860).forEach(l=>{y+=58;g.lineWidth=8;g.strokeText(l,540,y);g.fillStyle='#fff';g.fillText(l,540,y)})}}
+/* A plain notes-style slide for list items without a photo: warm paper, dark text, nothing else. */
+function renderNoteSlide(g,s){g.fillStyle='#FBF8F1';g.fillRect(0,0,1080,1920);
+  g.textAlign='left';g.fillStyle='#1d1d1f';const t=String(s.t||''),size=t.length>48?66:t.length>26?78:92;g.font='600 '+size+'px '+NATIVE_SANS;let y=600;
+  wrapLines(g,t,860).forEach(l=>{y+=size*1.2;g.fillText(l,110,y)});
+  if(s.s){g.font='400 48px '+NATIVE_SANS;g.fillStyle='#6e6e73';y+=30;wrapLines(g,s.s,840).forEach(l=>{y+=62;g.fillText(l,112,y)})}}
 function renderPhotoSlide(g,s,img){
   if(img&&s.layout==='detail'){ /* close-up of the label; words stay at the top, away from the label's own print */
     const z=Math.min(3,Math.max(1.2,s.zoom||1.8)),[fx,fy]=s.focus||[.5,.62],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
@@ -114,6 +124,7 @@ function renderPhotoSlide(g,s,img){
     const gr=g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(8,10,9,.62)');gr.addColorStop(.55,'rgba(8,10,9,.34)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1000);
     if(s.cta){const b=g.createLinearGradient(0,1920,0,1250);b.addColorStop(0,'rgba(8,10,9,.5)');b.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=b;g.fillRect(0,1250,1080,670)}}
   else if(!s._drawn){g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);spaced(g,0)}
+  if(s.voice==='creator'&&(img||s._drawn)){nativeText(g,s,330);return}
   const lit=img||s._drawn,ink=lit?'#fff':'#111';g.textAlign='left';g.fillStyle=ink;if(lit){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18}
   let y=268;
   if(s.k){g.font='600 30px '+BRAND_SERIF;spaced(g,1,9);g.globalAlpha=.92;g.fillText(String(s.k).toUpperCase(),96,y);spaced(g,0);g.globalAlpha=1;y+=34;g.shadowBlur=0;g.fillRect(98,y,72,2);if(lit)g.shadowBlur=18;y+=26}
@@ -139,7 +150,8 @@ function renderBgSlide(g,s,img){const low=s.pos==='low';
   if(s.cta){rr(g,100,1388,560,92,46,'rgba(255,255,255,.94)');g.fillStyle='#1d201e';g.font='700 38px '+SANS;g.fillText(SITE,140,1448)}}
 function renderSlide(g,s,cw,ch){
   g.save();g.scale(cw/1080,ch/1920);g.clearRect(0,0,1080,1920);
-  if(s.photo){const e=bgImage(s.bgUrl);renderPhotoSlide(g,s,e.state==='ok'?e.img:null)}
+  if(s.layout==='note')renderNoteSlide(g,s);
+  else if(s.photo){const e=bgImage(s.bgUrl);renderPhotoSlide(g,s,e.state==='ok'?e.img:null)}
   else if(s.bgUrl!==undefined){const e=bgImage(s.bgUrl);renderBgSlide(g,s,e.state==='ok'?e.img:null)}
   else if(s.crop){ /* reference photo slide (AI-generated image: label posts as AI-generated) */
     const [sx,sy,sw,sh]=CROPS[s.crop]||CROPS.full;

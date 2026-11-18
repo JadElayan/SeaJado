@@ -50,6 +50,17 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Content system: two accounts, proven formats, creator-style posts — 2026-11-18 (Claude)
+- **Research pass** on how Le Labo, Salt & Stone, Pura, Vitruvi and slideshow guides market on TikTok (Voluspa claims discarded as unreliable), written up with sources in `docs/CONTENT_PLAYBOOK.md`.
+- **Two accounts with two jobs:** `@meiyacandlestudio` is the quiet brand catalogue (3–5 frames, serif, label art); `@matchastudy56` runs creator slideshows (5–8 slides, TikTok-native bold text, the candle as one natural part, a save prompt last). Briefs must name an `account` and a `format`.
+- **Format library** (`scent-scene`, `label-art`, `room-list`, `pov-moment`, `scent-compare`) enforced by Stony's gate: creator hooks must sound like a person and not name the brand or candle; a save prompt last; at least one real candle photo; numbered lists don't lead with the candle; scent-scene needs the exact notes.
+- **New looks:** TikTok-style outlined text for creator posts and a plain notes slide (`layout: note`) for list items without photos.
+- **Posts:** the No. 04 and label posts move to the brand account; two new creator slideshows: "things that make my desk feel like a tea house" (room-list) and "pov: your sunday reset finally has a smell" (pov-moment), each with 2 hook variants.
+- **Safety:** the worker never posts to an account Metricool isn't connected to (`connectedAccounts` in `src/data/tool-status.json`, currently only @matchastudy56). The server refuses the claim, and the desk tells the owner to connect the account or post it by hand.
+- **Photo shot list** of 10 everyday photos in the playbook, which unlocks better creator posts.
+- Tests: 72 backend (new format, account and connection tests) and 67 browser checks pass.
+
+
 ## Approve in the app = approval to publish — 2026-11-18 (Claude, owner decision)
 - A post approved in the app (confirmed in a dialog, undoable until the worker claims it, tied to its exact revision and media fingerprints) is now authorization to publish it. No separate `OWNER APPROVED:` line is needed. Updated `AGENTS.md` rule 12, `inbox/README.md`, `README_FOR_CHATGPT.md`, `docs/WORKER_PROMPT.md`, the generated ChatGPT message and the publish job text.
 - Unchanged: spending money, price changes, new accounts, and sending emails or messages still need `OWNER APPROVED:`. Unqueued or uncertain posts are never published.

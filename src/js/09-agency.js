@@ -51,14 +51,32 @@ function replyCheck(text,products){const issues=[],t=String(text||'');
   for(const m of t.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Price “'+m[0]+'” is not current.');
   if(/donat|charit|\bprofits?\b/i.test(t)&&!/10% of profits/i.test(t))issues.push('Donation wording must be “10% of profits”.');
   return{pass:!issues.length,issues}}
+/* ---------- ACCOUNTS AND FORMATS (docs/CONTENT_PLAYBOOK.md) ----------
+   Two accounts with two jobs. Research basis: brand accounts that win stay quiet and recognisable (Le Labo's restrained voice and
+   iconic codes); sales on TikTok come from creator-style posts that do not look like ads (Salt & Stone's small-creator posts,
+   Vitruvi's "POV" and Sunday-reset hooks, Pura's creators comparing scents to familiar things). Scent cannot be shown, so every
+   format sells a moment, a comparison or the label art, never "buy our candle". */
+const ACCOUNTS={
+  '@meiyacandlestudio':{voice:'brand',label:'Brand catalogue',frames:[3,5],about:'Quiet, editorial: the real product, one scent per post, label art as the signature.'},
+  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[5,8],about:'Feels like a person’s post, not an ad: a relatable moment or list where the candle is one natural part, ending with a reason to save.'}};
+const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,PERSONAL=/\b(you|your|you're|i|i'm|my|me|pov)\b/i;
+const FORMATS={
+  'scent-scene':{account:'@meiyacandlestudio',name:'Scent as a scene',structure:'Hero photo with the store’s scene line → the candle name → the exact fragrance notes → a quiet close to the website.',why:'Scent is invisible on screen; a named moment (Margiela-style) and exact notes do the work.',needsNotes:true},
+  'label-art':{account:'@meiyacandlestudio',name:'The label is the art',structure:'The jar or label close-up → what the artwork shows → which scent it belongs to → close.',why:'A recognisable visual code (Le Labo’s labels) is what makes a quiet brand account memorable.'},
+  'room-list':{account:'@matchastudy56',name:'Things that make my space feel like…',structure:'Personal hook on slide 1 (no brand name) → 3–6 numbered items, the candle is one of them and not the first → a save prompt last.',why:'Curated lists are the strongest slideshow format for saves; our own best post (2,505 views) was a room-decor list.',numbered:true},
+  'pov-moment':{account:'@matchastudy56',name:'POV: a small moment',structure:'“pov: …” hook on slide 1 → 3–5 beats of the moment, the candle appears naturally mid-way → a save prompt last.',why:'POV and routine hooks (Vitruvi’s “POV…”, Sunday reset) read as native creator content, not ads.'},
+  'scent-compare':{account:'@matchastudy56',name:'If you like ___, you’d like this',structure:'Hook names a familiar, non-brand experience (jasmine tea at night, rain on a garden) → which candle → its real notes → save prompt.',why:'Creators sell scent by comparing it to familiar things (Pura). Never compare with another brand’s product.'}};
 /* Stony's checklist. Automatic rules taken from docs/brand/BRAND_GUIDE_V1.md. Passing it is not a human sign-off. */
 function brandLint(brief,products,decisions){
   const issues=[],notes=[],slides=Array.isArray(brief.slides)?brief.slides:[],prods=(products&&products.products)||[];
   const text=[brief.title,brief.caption,...slides.map(s=>[s.k,s.t,s.s].filter(Boolean).join(' '))].filter(Boolean).join(' \n ');
   if(brief.kind!=='photo'){issues.push('Old AI-picture concept. The brand guide asks for real product photographs first; rewrite it as a photo brief.');return{pass:false,issues,notes}}
-  if(slides.length<3||slides.length>4)issues.push('Use three or four frames (this has '+slides.length+').');
+  const acc=ACCOUNTS[brief.account],fmt=FORMATS[brief.format];
+  if(!acc)issues.push('Unknown account '+brief.account+'. Use '+Object.keys(ACCOUNTS).join(' or ')+'.');
+  if(!fmt)issues.push('Choose a format from the playbook: '+Object.keys(FORMATS).join(', ')+'.');else if(acc&&fmt.account!==brief.account)issues.push('Format “'+fmt.name+'” belongs on '+fmt.account+', not '+brief.account+'.');
+  if(acc){const [lo,hi]=acc.frames;if(slides.length<lo||slides.length>hi)issues.push(acc.label+' posts use '+lo+' to '+hi+' frames (this has '+slides.length+').')}
   slides.forEach(s=>{
-    if(!/^photo-\d+-[a-z0-9-]+\.jpg$/.test(s.photo||''))issues.push('Slide '+s.n+' has no staged product photograph.');
+    if(s.layout!=='note'&&!/^photo-\d+-[a-z0-9-]+\.jpg$/.test(s.photo||''))issues.push('Slide '+s.n+' has no staged product photograph.');
     if(AGENCY_BANNED_ASSETS[s.asset])issues.push('Slide '+s.n+' uses asset '+s.asset+': '+AGENCY_BANNED_ASSETS[s.asset]+'.');
     const words=String(s.t||'').trim().split(/\s+/).filter(Boolean).length;
     if(words>12)issues.push('Slide '+s.n+' has '+words+' words. Keep one short thought per slide (12 words or fewer).');
@@ -70,14 +88,21 @@ function brandLint(brief,products,decisions){
   const hook=String((slides[0]||{}).t||'').trim(),hw=hook.split(/\s+/).filter(Boolean).length;
   if(!hook)issues.push('Slide 1 has no line. The first frame needs one short, specific line.');else if(hw>10)issues.push('The slide 1 line has '+hw+' words. Keep the hook to 10 words or fewer.');
   const slop=AGENCY_SLOP.exec(text);if(slop)issues.push('Filler phrase “'+slop[0]+'”. Say something specific to this candle instead.');
-  const photos=slides.map(s=>s.photo).filter(Boolean);if(new Set(photos).size!==photos.length)issues.push('The same photograph is used on two slides. Every frame needs its own picture.');
-  const shots=slides.map(s=>AGENCY_DUPLICATES[s.asset]||s.asset);if(new Set(shots).size!==shots.length)issues.push('Two slides use near-identical shots (asset manifest). Viewers see a repeated frame; pick a different angle.');
+  const photos=slides.filter(s=>s.layout!=='note').map(s=>s.photo).filter(Boolean);if(new Set(photos).size!==photos.length)issues.push('The same photograph is used on two slides. Every frame needs its own picture.');
+  const shots=slides.filter(s=>s.layout!=='note').map(s=>AGENCY_DUPLICATES[s.asset]||s.asset);if(new Set(shots).size!==shots.length)issues.push('Two slides use near-identical shots (asset manifest). Viewers see a repeated frame; pick a different angle.');
   const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(named.length&&!named.some(p=>text.toLowerCase().includes(p.name.toLowerCase())||p.name.split(' & ').every(w=>text.toLowerCase().includes(w.toLowerCase()))))issues.push('The post never names the candle it shows.');
   const cap=String(brief.caption||''),tags=(cap.match(/#[A-Za-z0-9_]+/g)||[]).length;
   if(cap.length<40)issues.push('The caption is too short to say what this is.');if(cap.length>400)issues.push('The caption is over 400 characters. Cut it.');
   if(tags<3||tags>5)issues.push('Use three to five hashtags (this has '+tags+').');
   if(!/meiyacandlestudio\.com/i.test(cap))issues.push('The caption does not give the website.');
-  if(!slides.some(s=>s.cta))issues.push('No frame points to the website.');
+  if(acc&&acc.voice==='brand'&&!slides.some(s=>s.cta))issues.push('No frame points to the website.');
+  if(acc&&acc.voice==='creator'){
+    if(!PERSONAL.test(hook))issues.push('Slide 1 should sound like a person (you, my, I, pov), not a brand.');
+    const named=prods.filter(p=>(brief.products||[]).includes(p.no));if(/meiya/i.test(hook)||named.some(p=>hook.toLowerCase().includes(p.name.toLowerCase())))issues.push('Slide 1 names the brand or candle, which reads as an ad. Lead with the moment; bring the candle in later.');
+    const last=slides[slides.length-1]||{};if(!SAVE_PROMPT.test([last.t,last.s].join(' ')))issues.push('The last slide should give a reason to save the post (for example “save this for…”).');
+    if(!slides.some(s=>s.layout!=='note'))issues.push('At least one slide needs a real photo of the candle.')}
+  if(fmt&&fmt.needsNotes&&!slides.some(s=>/·/.test(String(s.t||''))))issues.push('“'+fmt.name+'” needs a slide with the exact fragrance notes (Note · Note · Note).');
+  if(fmt&&fmt.numbered){const items=slides.filter(s=>/^\s*\d+[.)]/.test(String(s.t||'')));if(items.length<3)issues.push('“'+fmt.name+'” needs at least 3 numbered items.');const firstItem=items[0];if(firstItem&&prods.some(p=>(brief.products||[]).includes(p.no)&&(String(firstItem.t)+' '+String(firstItem.s||'')).toLowerCase().includes(p.name.toLowerCase())))issues.push('The candle is item 1; make it one of the later items so the list feels genuine.')}
   if(String(brief.hypothesis||'').length<30)issues.push('No test idea. Say what this post is trying to learn.');
   if(String(brief.measurement||'').length<30)issues.push('No measurement plan. Say which numbers decide whether it worked.');
   if(!(brief.research||[]).length||!(brief.research||[]).every(r=>/^https:\/\//.test(r.url||'')&&r.observed&&r.decision))issues.push('Every research source needs a link, what was seen and what was decided from it.');
@@ -95,7 +120,7 @@ function brandLint(brief,products,decisions){
   if(brief.aiDisclosure!==false)issues.push('Photo briefs must be marked as not AI-generated (aiDisclosure: false).');
   if(!brief.facts||!brief.facts.checkedOn)issues.push('Liam has not recorded when the product facts were checked.');
   (brief.hookVariants||[]).forEach((h,k)=>{const w=String(h).trim().split(/\s+/).filter(Boolean).length;if(w>10)issues.push('Hook '+HOOK_LETTERS[k]+' has '+w+' words (10 or fewer).');if(AGENCY_SLOP.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' uses filler.');if(String(h).trim().toLowerCase()===hook.toLowerCase())issues.push('Hook '+HOOK_LETTERS[k]+' is the same as slide 1.');for(const [re,what] of AGENCY_CLAIMS)if(re.test(h))issues.push('Hook '+HOOK_LETTERS[k]+' mentions '+what+'.')});
-  slides.forEach(s=>{if(s.layout&&!['full','detail'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
+  slides.forEach(s=>{if(s.layout&&!['full','detail','note'].includes(s.layout))issues.push('Slide '+s.n+' has an unknown layout.');if(s.layout==='detail'&&s.focus&&!(Array.isArray(s.focus)&&s.focus.length===2&&s.focus.every(v=>v>=0&&v<=1)))issues.push('Slide '+s.n+' focus must be two numbers between 0 and 1.')});
   if(!issues.length)notes.push('Real photographs only, '+slides.length+' frames, no unverified claims.');
   return{pass:!issues.length,issues,notes}}
 
@@ -154,7 +179,8 @@ function agencyState(input){
     if(c.status==='review')st.push(stageOf('approval','active','Waiting for you to approve or send back (revision '+c.revision+').','you'));
     else if(c.status==='rework')st.push(stageOf('approval','done','You sent it back.'));
     else st.push(stageOf('approval','done','You approved revision '+c.revision+'.'));
-    if(c.status==='queued')st.push(stageOf('publish','active','You approved it in the app, which authorizes publishing this exact version. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
+    if(c.status==='queued'&&c.account&&!(tools.connectedAccounts||['@matchastudy56']).includes(c.account))st.push(stageOf('publish','blocked','Metricool is not connected to '+c.account+' yet, so the worker cannot post it. Connect that account in Metricool, or post it yourself with the post package.','you'));
+    else if(c.status==='queued')st.push(stageOf('publish','active','You approved it in the app, which authorizes publishing this exact version. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
     else if(c.status==='publishing')st.push(stageOf('publish','active','The worker has claimed it. No confirmation yet.','worker'));
     else if(c.status==='scheduled')st.push(stageOf('publish','active','Scheduled in Metricool. Not published until a TikTok link is recorded.','worker'));
     else if(c.status==='uncertain')st.push(stageOf('publish','blocked','The result is unknown. Check Metricool before anything is retried.','you'));
@@ -309,7 +335,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={ACCOUNTS,FORMATS,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

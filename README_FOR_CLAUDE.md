@@ -4,7 +4,7 @@ Current handoff: 2026-11-16. Project: San Fran Jado, the local marketing office 
 
 ## Read in this order
 
-0. docs/AGENCY.md: the engine that drives every desk (added 2026-11-17).
+0. docs/AGENCY.md: the engine that drives every desk (added 2026-11-17). docs/CONTENT_PLAYBOOK.md: the two accounts, the formats, the research behind them and the photo shot list (added 2026-11-18).
 
 1. This file, then AGENTS.md and the newest CHANGELOG.md entries.
 2. docs/brand/BRAND_GUIDE_V1.md and docs/brand/asset-manifest.json.

@@ -45,7 +45,7 @@ async function downloadCampaignPackage(p,statEl){if(statEl)statEl.textContent='B
 /* ---- compose: put the Meiya text on the generated pictures and save the finished slides on the server ---- */
 const bgReady=url=>new Promise(res=>{const e=bgImage(url);if(e.state!=='loading')return res(e.state==='ok');const t=setInterval(()=>{if(e.state!=='loading'){clearInterval(t);res(e.state==='ok')}},80);setTimeout(()=>{clearInterval(t);res(e.state==='ok')},15000)});
 async function buildFinalSlides(show,statEl){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');
-  try{await brandFont;for(const s of show.slides){if(!await bgReady(s.bgUrl))throw Error('the picture for slide '+s.n+' could not be loaded')}
+  try{await brandFont;for(const s of show.slides){if(s.layout!=='note'&&!await bgReady(s.bgUrl))throw Error('the picture for slide '+s.n+' could not be loaded')}
     for(let i=0;i<show.slides.length;i++){if(statEl)statEl.textContent='Saving slide '+(i+1)+' of '+show.slides.length+'…';renderSlide(g,show.slides[i],1080,1920);
       const blob=await canvasBlob(cv),dataUrl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
       const r=await fetch('/api/slides',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:show.id,n:show.slides[i].n,png:dataUrl})});const d=await r.json();if(!r.ok)throw Error(d.error)}

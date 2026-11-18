@@ -34,7 +34,7 @@ Passing the gate is not a human sign-off. Your approval is the human check.
 
 ## Writing a new post (for Claude)
 
-Add `briefs/<id>.json` with `"kind":"photo"`. Use only photographs staged in `media/` as `photo-<asset>-<name>.jpg` (crop to 9:16 from `assets/product-shoot/`, and record the crop in `docs/brand/derivatives.json`), and only names and notes from `src/data/products.json`. Run `node --test tests/agency.test.mjs`: every live brief must pass. The server picks it up within seconds, and it appears on the owner's Today tab with a one-click button.
+Read `docs/CONTENT_PLAYBOOK.md` first: every brief names an `account` (`@meiyacandlestudio` brand catalogue or `@matchastudy56` creator slideshows) and a `format` from the playbook, and the gate enforces that format's rules. Add `briefs/<id>.json` with `"kind":"photo"`. Use only photographs staged in `media/` as `photo-<asset>-<name>.jpg` (crop to 9:16 from `assets/product-shoot/`, and record the crop in `docs/brand/derivatives.json`), and only names and notes from `src/data/products.json`. Run `node --test tests/agency.test.mjs`: every live brief must pass. The server picks it up within seconds, and it appears on the owner's Today tab with a one-click button.
 
 ## Sales by post (Marcus)
 

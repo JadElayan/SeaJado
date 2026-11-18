@@ -50,6 +50,12 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Daily restart on the newest version — 2026-11-18 (Claude)
+- `tools/restart.mjs` stops the running app (via its lock file, checking it actually stopped). `Restart San Fran Jado.bat` stops it, updates (only fast-forwarding a clean main) and starts it again.
+- README: start with Windows (Startup folder) and a daily 5:45 p.m. scheduled restart (`schtasks`), so the 6 p.m. worker always runs on the newest version.
+- Tested on Linux: not running, stopping a running app (clean exit, lock removed), restarting.
+
+
 ## Remade every post; thinking and scene slides — 2026-11-18 (Claude)
 - All earlier posts archived. Five new posts built on the research and the holiday window: three creator posts for @matchastudy56 (study ritual POV, green tea latte comparison, gift list for a tea friend) and two brand posts for @meiyacandlestudio (No. 04 product card with price, label prints).
 - **Thinking is required:** every brief states audience, insight, why someone stops and why they'd buy; the check rejects briefs without them.

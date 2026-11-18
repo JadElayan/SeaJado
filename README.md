@@ -28,6 +28,21 @@ Double-clicking again while it is already running just opens the browser again. 
 
 **ZIP copy:** it cannot update itself. Download the ZIP again, or better, switch to a git copy (`git clone https://github.com/JadElayan/SeaJado.git`) and copy your hidden `.runtime` folder into it.
 
+## Keep it running and up to date by itself (Windows)
+
+Two one-time steps on the office PC:
+
+1. **Start with Windows:** press `Win + R`, type `shell:startup`, press Enter, and put a shortcut to `Start San Fran Jado.bat` in that folder.
+2. **Restart every day at 5:45 p.m.** (just before ChatGPT's 6 p.m. run, so the worker always uses the newest version). Open PowerShell and run, as one line:
+
+   ```
+   schtasks /Create /SC DAILY /ST 17:45 /TN "San Fran Jado restart" /TR "\"C:\Users\Jad\Documents\Codex\seajado-system\Restart San Fran Jado.bat\"" /F
+   ```
+
+   Each day this stops the running app, pulls the newest version from GitHub (only when that is safe), and starts it again in a new window. To remove it: `schtasks /Delete /TN "San Fran Jado restart" /F`.
+
+Both steps need Git installed (`winget install --id Git.Git -e`) and the project folder to be a git copy.
+
 ## Using more than one computer
 
 The project (briefs, photos, code) comes from GitHub, so every computer gets the same office. Your **private records** are kept only on the computer where you used the app: the approval queue, Marcus's tracker, sales totals and the worker's key, all in `.runtime/`. Pick one computer as the "office computer" for approving and for ChatGPT's daily 6 p.m. run, and keep it awake at that time. Other computers can open the app to look and plan.

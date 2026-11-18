@@ -1,0 +1,242 @@
+{
+ "date": "2026-11-18",
+ "salesRead": {
+  "checkedOn": "2026-11-18",
+  "period": {
+   "from": "2026-11-05",
+   "to": "2026-11-18"
+  },
+  "method": "ShopifyQL session and sales daily series filtered by TikTok referrer name, USD total sales. Session UTM campaign report returned only untagged sessions; campaign order and revenue breakdown unavailable because sales did not expose utm_campaign. Metricool @matchastudy56 TikTok Posts returned no rows in this date range. No post metrics attributed."
+ },
+ "unattributed": {
+  "orders": 0,
+  "revenue": 0,
+  "sessions": 0
+ },
+ "posts": [
+  {
+   "post": "matchastudy56-2026-10-20",
+   "url": "https://www.tiktok.com/@matchastudy56/video/7698885836313595167",
+   "date": "2026-10-20",
+   "pillar": "Unknown",
+   "hookType": "unknown",
+   "hook": "(verified TikTok post, hook not recorded)",
+   "views": 680,
+   "likes": 34,
+   "saves": 0,
+   "shares": 3,
+   "comments": 0,
+   "ordersExact": null,
+   "ordersEstimated": 0,
+   "revenueExact": null,
+   "revenueEstimated": 0,
+   "savesPer1k": 0,
+   "likesPer1k": 50,
+   "ordersPer1k": 0
+  },
+  {
+   "post": "matchastudy56-2026-10-17",
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697706596230565150",
+   "date": "2026-10-17",
+   "pillar": "Unknown",
+   "hookType": "unknown",
+   "hook": "(verified TikTok post, hook not recorded)",
+   "views": 724,
+   "likes": 18,
+   "saves": 0,
+   "shares": 0,
+   "comments": 0,
+   "ordersExact": null,
+   "ordersEstimated": 0,
+   "revenueExact": null,
+   "revenueEstimated": 0,
+   "savesPer1k": 0,
+   "likesPer1k": 24.86,
+   "ordersPer1k": 0
+  },
+  {
+   "post": "matchastudy56-2026-10-17",
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "date": "2026-10-17",
+   "pillar": "Unknown",
+   "hookType": "unknown",
+   "hook": "(verified TikTok post, hook not recorded)",
+   "views": 2505,
+   "likes": 202,
+   "saves": 0,
+   "shares": 7,
+   "comments": 4,
+   "ordersExact": null,
+   "ordersEstimated": 0,
+   "revenueExact": null,
+   "revenueEstimated": 0,
+   "savesPer1k": 0,
+   "likesPer1k": 80.64,
+   "ordersPer1k": 0
+  },
+  {
+   "post": "external-room-decor-matchastudy56",
+   "url": null,
+   "date": "2026-10-16",
+   "pillar": "Spaces",
+   "hookType": "list",
+   "hook": "Room Decor Ideas →",
+   "views": 2496,
+   "likes": 202,
+   "saves": 50,
+   "shares": 0,
+   "comments": 4,
+   "ordersExact": null,
+   "ordersEstimated": null,
+   "revenueExact": null,
+   "revenueEstimated": null,
+   "savesPer1k": 20.03,
+   "likesPer1k": 80.93,
+   "ordersPer1k": 0
+  }
+ ],
+ "hookTests": [],
+ "pipeline": [
+  {
+   "id": "plum-green-tea-garden-v1",
+   "title": "No. 04 · An early spring garden in morning mist",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "plum-green-tea-garden-v1-hb",
+   "title": "No. 04 · An early spring garden in morning mist · hook B",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "plum-green-tea-garden-v1-hc",
+   "title": "No. 04 · An early spring garden in morning mist · hook C",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "tea-corner-v1",
+   "title": "For the corner you keep coming back to.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "three-scents-window-v1",
+   "title": "Each label is a painting",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "green-tea-like-v1",
+   "title": "if you like green tea",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "no04-product-card-v2",
+   "title": "No. 04 · Asian Plum & Green Tea · $24.99",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-tea-like-v1",
+   "title": "if you like jasmine tea",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "label-prints-v1",
+   "title": "Each scent has its own print",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "molly-tea-like-v1",
+   "title": "if you like Molly Tea",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "green-tea-like-v1-hb",
+   "title": "if you like green tea · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "matcha-gift-v1",
+   "title": "gift idea for your matcha friend",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "no04-product-card-v2-hb",
+   "title": "No. 04 · Asian Plum & Green Tea · $24.99 · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1",
+   "title": "gift idea for your Molly Tea friend",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-tea-like-v1-hb",
+   "title": "if you like jasmine tea · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "label-prints-v1-hb",
+   "title": "Each scent has its own print · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "molly-tea-like-v1-hb",
+   "title": "if you like Molly Tea · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "matcha-gift-v1-hb",
+   "title": "gift idea for your matcha friend · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1-hb",
+   "title": "gift idea for your Molly Tea friend · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  }
+ ],
+ "forClaude": [
+  "“Room Decor Ideas →” is the best post so far (20 saves and 0 orders on 2,496 views). Write 2 follow-up briefs that keep what worked (same kind of hook, pillar or candle) and change one thing each. Set \"basedOn\": \"external-room-decor-matchastudy56\" in each."
+ ],
+ "openDecisions": [
+  "Approve one post so the ChatGPT worker can attempt the first real Metricool upload. It has never been run.",
+  "Your website heading still says “10% of every sale” while you confirmed profits. Fix that heading in Shopify (Online Store → Themes → Customize) so the site and the posts say the same thing.",
+  "Add one optional question at checkout: “How did you hear about us?” with TikTok as a choice (Shopify: a free post-purchase survey app). It is the most reliable way to know which sales TikTok brings."
+ ]
+}

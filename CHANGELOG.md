@@ -50,6 +50,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## No.04 window photo, centred — 2026-11-18 (Claude, owner photo)
+- The owner's window photo of No.04 (asset 24) re-cropped so the candle is centred and large, with the window light above for TikTok text: `media/photo-24-window-no04-centred.jpg` (crop and slight brightening only, no AI). Used in "if you like green tea" and "gift idea for your matcha friend".
+
 ## Your desk, redesigned — 2026-11-18 (Claude, owner approved items 1–9)
 - Three tabs instead of five: **To do**, **Posts**, **Results**. The agency map, campaign records, the full status board and the old desk moved under a small **How it works** link.
 - **To do** is a plain checklist ("Review “…”", "Send “…” to your review", "Post “…” in TikTok, then paste the link"), each with one big button, plus a short "Happening without you" note and the ChatGPT/Claude message buttons.

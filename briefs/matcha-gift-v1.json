@@ -89,15 +89,10 @@
    "n": 3,
    "pos": "top",
    "t": "link in bio · meiyacandlestudio.com",
-   "photo": "photo-24-window-no04.jpg",
+   "photo": "photo-24-window-no04-centred.jpg",
    "asset": 24,
    "ai": true,
-   "cta": true,
-   "focus": [
-    0.62,
-    0.72
-   ],
-   "zoom": 1.3
+   "cta": true
   }
  ]
 }

@@ -22,6 +22,8 @@ You are the **shared worker** for San Fran Jado, the marketing office of Meiya C
 | `marcus:report` | Weekly, after a sales read. | `node tools/weekly-report.mjs`, then commit `reports/` on branch `chatgpt/reports` and push. Claude plans next week's posts from it. |
 | `augustine:thanks` | Daily. New Shopify orders get a thank-you **draft** in the owner's Gmail. | Use "Augustine 1" in `docs/email-drafts.md`. Create drafts, never send. Then `node tools/worker-job.mjs emails <count>`. |
 | `stony:photos` | The owner added photos on Stony's desk. | Look at each one: which candle, is the label sharp and correct. Write a one-line description in `docs/brand/asset-manifest.json` and set `needsReview` to false (or note why not to use it). Commit on a `chatgpt/` branch and open a pull request. |
+| `kian:audience` | Weekly. Read comments from the last 30 days and group the questions people ask, with counts. Text only, no usernames. | Write the JSON shown in `docs/reply-guide.md`, then `node tools/worker-job.mjs audience <file>`. |
+| `kaylee:replies` | Daily. Draft a reply to each new comment worth answering, in the voice of `docs/reply-guide.md`. **Never post them.** | `node tools/worker-job.mjs replies <file>`. The owner pastes them into TikTok. |
 | `liam:recheck` | The product catalog is over 14 days old. | Check Shopify and update `src/data/products.json` (names, prices, notes, `checkedOn`). Flag any change to the owner; never change prices in the store. |
 
 Receipts and records go in `.runtime/` (private, git-ignored). The worker key is in `.runtime/worker-session.json`; the commands read it for you. Never print it, paste it or commit it.

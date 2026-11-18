@@ -50,6 +50,16 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Ideas from other AI marketing teams — 2026-11-18 (branch `claude/agency-loop`, Claude)
+Compared with a "0 employees, 36 AI agents" marketing team the owner shared. Kept only what helps sell candles:
+- **Morning page** at the top of Today: what worked, customer questions, what needs you, tonight's worker jobs and model.
+- **Audience listener** (Kian, weekly worker job, `worker-job audience`): customer questions with counts, no usernames. The top questions become a Claude brief job.
+- **Comment replier** (Kaylee, daily worker job, `worker-job replies`): reply drafts in `docs/reply-guide.md`'s voice, checked by `replyCheck()`. You copy, paste and mark done on Kaylee's desk; nothing is auto-posted. @handles are blanked.
+- **Loop feeder:** once 2+ posts have 1,000 views, the best one becomes a Claude job for 2 follow-ups (`basedOn`).
+- **Agency map** tab: jobs by department with honest status, plus what was left out and why (voiceover: paid; sales-call department, DM/FAQ/review/X/newsletter: not useful for a candle shop now).
+- Tests: 63 backend (5 new engine, reply-check and server tests) and 67 browser checks pass. Screens were checked with sample data, not real comments.
+
+
 ## Model routing — 2026-11-17 (branch `claude/model-routing`, Claude)
 - **Every job now carries the model it should run on** (`routeModel()` in `src/js/09-agency.js`). Owner-approved rules: public writing → Sonnet 5.5 or better, never Haiku; decisions, photo review, the first real upload and anything blocked → Opus 5.5 at high effort (ChatGPT: strongest reasoning model); code does the rest with no model; Fable 5.2 only for big app redesigns.
 - A ChatGPT run uses the highest tier any of its jobs needs. It is shown on Today ("Run on"), as a chip on each job, in "Copy message for ChatGPT" and in `worker-job tasks` (`runOn`). Claude's message names Opus 5.5 at high effort.

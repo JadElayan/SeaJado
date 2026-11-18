@@ -70,3 +70,22 @@ test('every job in the live state carries a model, and a run uses the highest ti
  assert.ok(a.tasks.every(t=>t.model&&MODEL_TIERS[t.model.tier]));assert.equal(a.models.worker.tier,'decide');assert.match(workerPrompt(a),/Run this on: ChatGPT’s strongest reasoning model/);assert.match(workerPrompt(a),/Model: ChatGPT default model\./);
  const j=base();j.campaigns=[{id:'old',revision:1,status:'published',url:'https://www.tiktok.com/@m/video/2',publishedAt:'2026-11-01T00:00:00Z'}];j.sales={checkedOn:'2026-11-01'};j.lastReport='2026-11-01';j.emails={date:'2026-11-17',drafted:0};j.products={...products,checkedOn:'2026-11-17'};
  const b=agencyState(j);assert.ok(b.worker.length>0);assert.notEqual(b.models.worker.tier,'decide','a routine week does not burn the strongest model');});
+/* ---- ideas from other AI marketing teams ---- */
+const {replyCheck}=require('../src/js/09-agency.js');
+test('audience listener and comment replier are weekly/daily worker jobs; top questions become a Claude brief job',()=>{const i=base();i.tools={posts:[{url:'https://www.tiktok.com/@m/video/1',date:'2026-10-17',views:2505}]};
+ let a=agencyState(i);assert.ok(a.worker.some(t=>t.id==='kian:audience'));assert.ok(a.worker.some(t=>t.id==='kaylee:replies'&&t.model.tier==='write'&&t.model.audience==='public'));
+ i.audience={checkedOn:'2026-11-16',questions:[{q:'What does No. 04 smell like?',count:12}]};i.replies={lastRun:'2026-11-17',drafts:[{id:'a',status:'pending'},{id:'b',status:'done'}]};a=agencyState(i);
+ assert.ok(!a.worker.some(t=>t.id==='kian:audience'));assert.ok(a.claude.some(t=>t.id==='bilal:questions'&&/No\. 04 smell/.test(t.text)));assert.ok(a.you.some(t=>t.id==='kaylee:post-replies'&&/1 reply draft/.test(t.text)));assert.equal(a.morning.repliesWaiting,1);});
+test('loop feeder: only with 2+ posts over 1,000 views; the winner is chosen by orders, then saves, per view; it clears once a brief builds on it',()=>{const i=base();
+ i.results=[{post:'a',title:'A',views:5000,saves:50,orders:0},{post:'b',title:'B',views:2000,saves:10,orders:2},{post:'c',title:'C',views:400,saves:40,orders:5}];let a=agencyState(i);
+ const t=a.claude.find(t=>t.id==='bilal:loop');assert.ok(t);assert.match(t.text,/“B”/);assert.equal(a.morning.worked.post,'b');
+ i.results=[i.results[0]];a=agencyState(i);assert.ok(!a.claude.some(t=>t.id==='bilal:loop'));assert.equal(a.morning.worked,null);assert.match(a.morning.workedNote,/nothing can be compared/);
+ i.results=[{post:'a',views:5000,saves:50},{post:'b',views:2000,saves:10,orders:2}];i.briefs=[...i.briefs,{...structuredClone(i.briefs[0]),id:'b-follow',basedOn:'b'}];assert.ok(!agencyState(i).claude.some(t=>t.id==='bilal:loop'));});
+test('agency map keeps only what sells candles: no sales-call department, scrapped items say why',()=>{const a=agencyState(base());
+ assert.deepEqual(a.departments.map(d=>d.name),['Research','Content','Publish','Community','The loop']);
+ const all=a.departments.flatMap(d=>d.jobs.map(j=>j[0]));for(const no of ['Lead scorer','Call booker','CRM sync','Voiceover'])assert.ok(!all.some(j=>j.includes(no)),no);
+ assert.ok(a.scrapped.some(([w])=>/Voiceover/.test(w)));assert.ok(a.scrapped.every(([,why])=>why.length>10));
+ assert.ok(['Good morning.','Good afternoon.','Good evening.'].includes(a.morning.greeting));});
+test('reply drafts get the same honesty checks as posts',()=>{assert.ok(replyCheck('No. 04 is plum and green tea with a soft vetiver base.',products).pass);
+ for(const [bad,re] of [['Use code SAVE10 for 20% off!',/discount/],['It helps you sleep better',/health/],['10% of every sale is donated',/10% of profits/],['Only $15 today',/Price/],['See https://x.com',/links/],['Elevate your cozy vibes',/Filler/],['x'.repeat(160),/150/]]){const r=replyCheck(bad,products);assert.equal(r.pass,false,bad);assert.ok(r.issues.some(i=>re.test(i)),bad+' → '+r.issues.join(' | '))}
+ assert.ok(replyCheck('Free shipping over $40, or all four for $80.',products).pass);});

@@ -11,7 +11,9 @@ before(async()=>{dir=await mkdtemp(path.join(os.tmpdir(),'seajado-srv-'));port=a
  token=JSON.parse(await readFile(path.join(dir,'worker-session.json'),'utf8')).token;});
 after(()=>{proc?.kill();});
 const post=(p,body,h={})=>fetch(base+p,{method:'POST',headers:{...J,...h},body:JSON.stringify(body)});
-test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'plum-green-tea-garden-v1'})).status,403);const r=await post('/api/images/request',{id:'plum-green-tea-garden-v1'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);assert.equal((await (await fetch(base+'/api/images')).json()).jobs.length,0,'no image jobs are queued for photo briefs');});
+test('image requests require owner-origin POST; photo briefs never request generated images',async()=>{assert.equal((await post('/api/images/request',{id:'no04-product-card-v2'})).status,403);const r=await post('/api/images/request',{id:'no04-product-card-v2'},{Origin:base});assert.equal(r.status,400);assert.match((await r.json()).error,/real photographs/);const jobs=(await (await fetch(base+'/api/images')).json()).jobs;assert.ok(!jobs.some(j=>j.briefId==='no04-product-card-v2'),'no image job for a post made only of photos');
+ const scene=jobs.find(j=>j.briefId==='study-ritual-pov-v1');assert.ok(scene,'a post with scene slides gets an image request');assert.deepEqual(scene.missing,[1,2,3]);
+ assert.ok(!jobs.some(j=>/-h[bcd]$/.test(j.briefId)),'hook variants reuse the original scene pictures, never a second generation');});
 test('static guard: secrets and runtime files are never served, including Windows-style paths',()=>{
  for(const lib of [path,path.win32]){const r=lib===path.win32?'C:\\proj':'/proj';
   for(const bad of ['/.runtime/worker-session.json','/src/../.runtime/x','/src/%2e%2e/.runtime/x','/src/x\\..\\..\\.runtime\\worker-session.json','/media/a\\..\\..\\.runtime\\workflow.json','/server/server.mjs','/.git/config','/src/.hidden','/src/%00']){assert.equal(safeStaticPath(r,bad,lib),null,lib===path.win32?'win32 '+bad:bad);}
@@ -40,10 +42,11 @@ test('approve → claim → receipt over HTTP, with AI-label confirmation',async
  const good=await (await post('/api/worker/receipt',{id:'tea-corner-v1',claimId:c.campaign.claimId,result:{status:'scheduled',providerId:'fx-1',evidence:'fx-1 test fixture',disclosures:{aiGenerated:true}}},W)).json();assert.equal(good.campaign.status,'scheduled');assert.equal(good.campaign.url,null,'scheduled is not published');});
 test('briefs: each photo brief reports its committed photographs and no finished slides yet',async()=>{
  const d=await (await fetch(base+'/api/briefs')).json();assert.ok(d.briefs.length>=2);
- for(const b of d.briefs){assert.ok(b.bg.every(Boolean),b.id+' photographs exist in media/');assert.ok(b.finals.every(x=>x===false),b.id+' no slides built yet');}});
+ const raw=Object.fromEntries((await Promise.all(d.briefs.map(async b=>[b.id,JSON.parse(await readFile(path.join(root,'briefs',b.id.replace(/-h[bcd]$/,'')+'.json'),'utf8'))]))));
+ for(const b of d.briefs){const slides=raw[b.id].slides;slides.forEach((s,i)=>{if(s.layout!=='scene')assert.ok(b.bg[i],b.id+' slide '+(i+1)+' photo exists in media/')});assert.ok(b.finals.every(x=>x===false),b.id+' no slides built yet');}});
 const PNG='data:image/png;base64,'+Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.alloc(32)]).toString('base64');
 test('slides: only same-origin, known brief, real PNG',async()=>{
- const o={Origin:base},id='three-scents-window-v1';
+ const o={Origin:base},id='label-prints-v1';
  assert.equal((await post('/api/slides',{id,n:1,png:PNG})).status,403,'no origin');
  assert.equal((await post('/api/slides',{id:'nope',n:1,png:PNG},o)).status,400,'unknown brief');
  assert.equal((await post('/api/slides',{id,n:9,png:PNG},o)).status,400,'bad slide number');
@@ -52,12 +55,12 @@ test('slides: only same-origin, known brief, real PNG',async()=>{
  assert.equal((await post('/api/slides',{id,n:1,png:PNG},o)).status,200);
  const d=await (await fetch(base+'/api/briefs')).json();assert.equal(d.briefs.find(b=>b.id===id).finals[0],true);});
 test('agency: the engine answers who holds each post, and submit puts a photo post on the owner desk (never approved)',async()=>{
- const o={Origin:base},id='plum-green-tea-garden-v1';let a=await (await fetch(base+'/api/agency')).json();
+ const o={Origin:base},id='no04-product-card-v2';let a=await (await fetch(base+'/api/agency')).json();
  assert.equal(a.posts.find(p=>p.id===id).holder,'james');assert.ok(a.handoffs.length===8);assert.match(a.workerPrompt,/never approve/);assert.ok(!JSON.stringify(a).includes(token),'token never in agency state');
  assert.equal((await post('/api/briefs/submit',{id})).status,403,'no origin');
  const early=await post('/api/briefs/submit',{id},o);assert.equal(early.status,400);assert.match((await early.json()).error,/missing/);
- for(let n=1;n<=4;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
- const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,false,'real photographs are not labelled AI');assert.equal(r.campaign.images.length,4);
+ for(let n=1;n<=3;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
+ const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,true,'posts with AI studio images must carry the AI label');assert.equal(r.campaign.images.length,3);
  a=await (await fetch(base+'/api/agency')).json();const p=a.posts.find(p=>p.id===id);assert.equal(p.holder,'owner');assert.equal(p.campaignStatus,'review');
  assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,2,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
 
@@ -84,14 +87,14 @@ test('photo intake: original kept, 9:16 crop saved, catalogued for Stony, duplic
 test('tracker lives on the computer: saved, read back, customer-shaped fields refused',async()=>{const o={Origin:base};
  assert.equal((await post('/api/tracker',{rows:[]})).status,403);
  assert.equal((await post('/api/tracker',{rows:[{id:'p1',views:10,email:'a@b.c'}]},o)).status,400);
- assert.equal((await post('/api/tracker',{rows:[{id:'p1',show:'plum-green-tea-garden-v1',views:1200,saves:30}]},o)).status,200);
+ assert.equal((await post('/api/tracker',{rows:[{id:'p1',show:'no04-product-card-v2',views:1200,saves:30}]},o)).status,200);
  assert.equal((await (await fetch(base+'/api/tracker')).json()).rows[0].views,1200);});
 test('email drafts are counted, never sent, and the weekly report is written from local records',async()=>{const W={'X-Seajado-Worker':token};
  assert.equal((await post('/api/worker/emails',{drafted:-1},W)).status,400);assert.equal((await post('/api/worker/emails',{drafted:2},W)).status,200);
  const a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.worker.some(t=>t.id==='augustine:thanks'),'drafted today, so no new job');assert.match(a.agents.augustine.now,/Drafted 2/);
  const {spawnSync}=await import('node:child_process'),out=spawnSync(process.execPath,['tools/weekly-report.mjs'],{cwd:root,env:{...process.env,SEAJADO_RUNTIME:dir,SEAJADO_REPORTS:path.join(dir,'reports')},encoding:'utf8'});
  assert.equal(out.status,0,out.stderr);const day=new Date().toISOString().slice(0,10);const md=await readFile(path.join(dir,'reports',day+'.md'),'utf8');
- assert.match(md,/# Weekly report/);assert.match(md,/plum-green-tea-garden-v1/);assert.ok(!md.includes(token));});
+ assert.match(md,/# Weekly report/);assert.match(md,/no04-product-card-v2/);assert.ok(!md.includes(token));});
 test('listening: audience and reply imports are worker-only, refuse usernames, blank @handles, flag bad replies; you mark them done',async()=>{const W={'X-Seajado-Worker':token},o={Origin:base},url='https://www.tiktok.com/@matchastudy56/video/7697471355226311966';
  assert.equal((await post('/api/worker/audience',{checkedOn:'2026-11-17',method:'Metricool comments, last 30 days',questions:[{q:'What does it smell like?',count:3}]})).status,403);
  const badA=await post('/api/worker/audience',{checkedOn:'2026-11-17',method:'Metricool comments, last 30 days',questions:[{q:'x?',count:1,username:'amy'}]},W);assert.equal(badA.status,400);assert.match((await badA.json()).error,/not allowed/);
@@ -103,11 +106,11 @@ test('listening: audience and reply imports are worker-only, refuse usernames, b
  assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'})).status,403,'same-origin only');assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'},o)).status,200);
  const a=await (await fetch(base+'/api/agency')).json();assert.equal(a.repliesPending,1);assert.ok(a.you.some(t=>t.id==='kaylee:post-replies'));assert.equal(a.morning.topQuestions[0].q,'What does No. 04 smell like?');});
 test('remove from the desk: a production brief moves to the archive, a hook test drops from its parent, same-origin only',async()=>{const o={Origin:base},{readFile:rf,rename:mv}=await import('node:fs/promises');
- const parent=path.join(root,'briefs','three-scents-window-v1.json'),before=await rf(parent,'utf8');
- assert.equal((await post('/api/briefs/remove',{id:'three-scents-window-v1'})).status,403);
- const moved=path.join(root,'briefs','archive','three-scents-window-v1.json');
- try{const r=await post('/api/briefs/remove',{id:'three-scents-window-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
-  const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('three-scents-window-v1'));}
+ const parent=path.join(root,'briefs','label-prints-v1.json'),before=await rf(parent,'utf8');
+ assert.equal((await post('/api/briefs/remove',{id:'label-prints-v1'})).status,403);
+ const moved=path.join(root,'briefs','archive','label-prints-v1.json');
+ try{const r=await post('/api/briefs/remove',{id:'label-prints-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
+  const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('label-prints-v1'));}
  finally{try{await mv(moved,parent);}catch{}}assert.equal(await rf(parent,'utf8'),before,'restored for other tests');});
 test('version: the server reports what it is running; the updater refuses while the app is open',async()=>{
  const v=await (await fetch(base+'/api/version')).json();assert.ok('running' in v&&'stale' in v&&v.note);if(v.running)assert.equal(v.runningShort,v.running.slice(0,7));assert.equal(v.stale,false);

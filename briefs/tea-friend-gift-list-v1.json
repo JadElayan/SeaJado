@@ -1,0 +1,117 @@
+{
+ "id": "tea-friend-gift-list-v1",
+ "kind": "photo",
+ "title": "gifts for your friend who lives on tea",
+ "account": "@matchastudy56",
+ "format": "room-list",
+ "pillar": "Gifting",
+ "hookType": "room-list",
+ "day": 3,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "People shopping for a tea-loving friend in the next four weeks (Black Friday is 27 November), who want a gift that looks considered, not generic.",
+  "insight": "Gift lists are what people save in November. A list built around one friend’s identity (‘lives on tea’) feels personal, and a candle that smells like tea is the item that ties it together.",
+  "whyStop": "Everyone has a tea friend and needs gift ideas right now; the hook names the friend, so the viewer thinks of a real person.",
+  "whyBuy": "The candle is the most giftable item on the list, it’s $24.99, and two ship free over $40, which is an easy add-to-cart for a present."
+ },
+ "note": "Gift lists are what people save in November. A list built around one friend’s identity (‘lives on tea’) feels personal, and a candle that smells like tea is the item that ties it together.",
+ "hypothesis": "A tea-friend gift list in mid-November may earn more saves and orders than any non-gift post. Untested.",
+ "measurement": "Saves and shares per 1,000 views, profile visits, and website visits from the tagged bio link. Judge after 1,000 views; compare hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://nestscale.com/blog/tiktok-photo-carousel-ideas.html",
+   "observed": "Slideshow guides (vendor) say curated lists and tips earn saves; slide 1 is the hook; end with a save prompt.",
+   "decision": "Numbered gift list, candle as item 3, save prompt last."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a personal room-decor list on @matchastudy56.",
+   "decision": "Creator posts on this account should feel personal, with the candle as one natural part."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver, scene line ‘An early spring garden in morning mist’.",
+   "decision": "Use the name, price, notes and scene line word for word."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "gifts for your friend who lives on tea. the candle is No. 04, Asian Plum & Green Tea, $24.99: meiyacandlestudio.com #giftideas #tealover #holidaygifts #candletok",
+ "style": "Creator slideshow: TikTok-style text on real photos, plain notes slides for beats.",
+ "references": [],
+ "checks": [
+  "Only live product facts and confirmed offers.",
+  "No health, comparison-with-brands, review or popularity claim.",
+  "Items 1, 2 and 4 are generated scene pictures of things we don’t sell, with no product; item 3 is the No. 04 studio image."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and studio images of No. 04 supplied by the owner (assets 29, 30, label checked). The candle itself is shown only in checked photos. Notes slides are plain text drawn by the app.",
+ "brief": "Gift lists are what people save in November. A list built around one friend’s identity (‘lives on tea’) feels personal, and a candle that smells like tea is the item that ties it together.",
+ "hookVariants": [
+  "what to get your friend who only drinks tea",
+  "gift ideas for the tea person in your life"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "gifts for your friend who lives on tea",
+   "pos": "top",
+   "photo": "photo-28-window-trio-close.jpg",
+   "asset": 28
+  },
+  {
+   "n": 2,
+   "t": "1. loose-leaf tea they haven’t tried yet",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A small tin of loose-leaf green tea with its lid off beside a little wooden scoop, on a linen cloth, soft daylight, close-up, calm."
+  },
+  {
+   "n": 3,
+   "t": "2. a small ceramic cup to drink it from",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A handmade speckled ceramic teacup with green tea in it on a wooden table, gentle steam, soft window light, minimal."
+  },
+  {
+   "n": 4,
+   "t": "3. a candle that smells like green tea",
+   "pos": "top",
+   "s": "No. 04, Asian Plum & Green Tea · $24.99",
+   "photo": "photo-30-studio-no04-hero.jpg",
+   "asset": 30,
+   "ai": true
+  },
+  {
+   "n": 5,
+   "t": "4. a note telling them which one to open first",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A handwritten gift card resting on gifts wrapped in plain kraft paper with twine, warm light, the handwriting not readable."
+  },
+  {
+   "n": 6,
+   "t": "save this for holiday shopping",
+   "pos": "top",
+   "s": "free shipping over $40 · link in bio",
+   "layout": "note",
+   "cta": true
+  }
+ ]
+}

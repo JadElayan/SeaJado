@@ -50,6 +50,14 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Remade every post; thinking and scene slides — 2026-11-18 (Claude)
+- All earlier posts archived. Five new posts built on the research and the holiday window: three creator posts for @matchastudy56 (study ritual POV, green tea latte comparison, gift list for a tea friend) and two brand posts for @meiyacandlestudio (No. 04 product card with price, label prints).
+- **Thinking is required:** every brief states audience, insight, why someone stops and why they'd buy; the check rejects briefs without them.
+- **Scene slides:** generated lifestyle pictures of the moment, never the candle (enforced). They run through the existing image queue (ChatGPT), and hook variants reuse the original's scenes.
+- "Link in bio" is allowed (the owner's call to action until TikTok Shop). Fragrance notes break only between notes.
+- Round-by-round review in `docs/post-reviews/2026-11-18.md`. Tests: 75 backend and 67 browser checks pass.
+
+
 ## AI studio photos and the product card — 2026-11-18 (Claude, owner decision)
 - Owner-supplied AI studio shots of No.04 added as assets 29 and 30, label checked against the real candle. Known scents tagged in the manifest.
 - **Generation back on** (`src/data/branding.json`) with safeguards: the worker gets a studio-shot job for any scent with fewer than 3 usable photos, built from that scent's real label references (`node tools/worker-job.mjs photo …`). Every generated photo waits for the owner's label check on Stony's desk (new "Photos to check" card: Label is right / Reject) and can't be used until it passes.

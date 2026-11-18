@@ -1,0 +1,109 @@
+{
+ "id": "study-ritual-pov-v1",
+ "kind": "photo",
+ "title": "pov: your study session starts with a ritual",
+ "account": "@matchastudy56",
+ "format": "pov-moment",
+ "pillar": "Spaces",
+ "hookType": "pov-moment",
+ "day": 1,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "Students and young professionals on studytok who romanticise study sessions, already drink matcha, and follow @matchastudy56 for that mood.",
+  "insight": "Studytok runs on rituals that mark the start of focus time (the matcha, the lamp, the playlist). A candle fits naturally as the last step of that ritual.",
+  "whyStop": "‘pov: your study session…’ is the native language of the feed and describes a moment they already have, so it reads as content, not an ad.",
+  "whyBuy": "It completes a ritual they already do and want to make prettier; the candle is a small, giftable, $24.99 upgrade with a tea scent matching their drink."
+ },
+ "note": "Studytok runs on rituals that mark the start of focus time (the matcha, the lamp, the playlist). A candle fits naturally as the last step of that ritual.",
+ "hypothesis": "A ritual POV aimed at studytok may bring more saves than product posts on this account. Untested.",
+ "measurement": "Saves and shares per 1,000 views, profile visits, and website visits from the tagged bio link. Judge after 1,000 views; compare hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://admanage.ai/ad-library/vitruvi",
+   "observed": "Vitruvi’s hooks are lowercase ‘POV…’ routine moments (Meta ad library via Admanage).",
+   "decision": "A routine POV in which the candle is one beat, not the headline."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a personal room-decor list on @matchastudy56.",
+   "decision": "Creator posts on this account should feel personal, with the candle as one natural part."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver, scene line ‘An early spring garden in morning mist’.",
+   "decision": "Use the name, price, notes and scene line word for word."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "pov: your study session starts with a ritual. the candle is No. 04, Asian Plum & Green Tea: meiyacandlestudio.com #studytok #studywithme #matcha #candletok",
+ "style": "Creator slideshow: TikTok-style text on real photos, plain notes slides for beats.",
+ "references": [],
+ "checks": [
+  "Only live product facts and confirmed offers.",
+  "No health, comparison-with-brands, review or popularity claim.",
+  "Scenes 1–3 are generated pictures of the ritual with no product; the real candle appears on slide 4."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and studio images of No. 04 supplied by the owner (assets 29, 30, label checked). The candle itself is shown only in checked photos. Notes slides are plain text drawn by the app.",
+ "brief": "Studytok runs on rituals that mark the start of focus time (the matcha, the lamp, the playlist). A candle fits naturally as the last step of that ritual.",
+ "hookVariants": [
+  "pov: you made studying feel like a ritual",
+  "my study session starts the same way every time"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "pov: your study session starts with a ritual",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A wooden desk by a window in late afternoon: an open notebook with handwriting, a glass of iced matcha, a warm desk lamp switched on, soft golden light, a little cosy and tidy."
+  },
+  {
+   "n": 2,
+   "t": "matcha first",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "Close-up of a bamboo whisk frothing bright green matcha in a ceramic bowl on a wooden table, overhead angle, morning light, steam."
+  },
+  {
+   "n": 3,
+   "t": "phone face down",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A smartphone lying face down on a wooden desk next to an open textbook and a pencil, shallow depth of field, warm light, nothing else on the desk."
+  },
+  {
+   "n": 4,
+   "t": "then the candle",
+   "s": "No. 04, Asian Plum & Green Tea",
+   "pos": "top",
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24
+  },
+  {
+   "n": 5,
+   "t": "save this for exam season",
+   "s": "No. 04 · $24.99 · link in bio",
+   "pos": "top",
+   "layout": "note",
+   "cta": true
+  }
+ ]
+}

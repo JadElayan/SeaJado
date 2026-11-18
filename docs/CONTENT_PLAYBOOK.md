@@ -40,6 +40,14 @@ When real photos aren't good enough, ChatGPT generates clean studio shots, like 
 - **Every generated photo waits for your label check** on Stony's desk (name, number, notes, small print). Until you press "Label is right", no post can use it. Rejected photos are never used.
 - A post using an AI photo must say so (`ai: true` on the slide, `aiDisclosure: true`, provenance naming the images). The worker must switch on TikTok's AI-generated label, and the receipt has to confirm it.
 
+## Every post states its thinking (enforced)
+
+Each brief has `thinking.audience`, `thinking.insight`, `thinking.whyStop` and `thinking.whyBuy` (40+ characters each), so a weak idea is visible before anything is made. Stony's check rejects a brief without them.
+
+## Scene slides
+
+`layout: scene` with a `scene` description: ChatGPT generates a lifestyle picture of the moment (a desk with matcha, a tea tin, a gift card). Scenes **never show the candle**, and the check rejects a scene description that asks for it. The real candle appears only in real or label-checked photos. Scenes are marked `ai: true`, so the post carries the AI label. Hook variants reuse the original's scenes. Reviews of each round go in `docs/post-reviews/`.
+
 ## The formats
 
 | Format | Account | Shape | Checks |

@@ -1,0 +1,109 @@
+{
+ "id": "green-tea-latte-compare-v1",
+ "kind": "photo",
+ "title": "if your go-to order is a green tea latte",
+ "account": "@matchastudy56",
+ "format": "scent-compare",
+ "pillar": "Scent / tea",
+ "hookType": "scent-compare",
+ "day": 2,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "Tea drinkers on @matchastudy56 who identify with their drink order and buy small things that match their taste.",
+  "insight": "People can’t smell a candle through a screen, but they know exactly what their favourite drink smells like. Naming the drink does the smelling for them.",
+  "whyStop": "A drink order is an identity on TikTok; ‘if your go-to order is…’ makes the viewer check whether they are the person being described.",
+  "whyBuy": "Slides 2–3 turn the drink into a real product with exact notes; the close adds the price and free shipping over $40, which makes two a natural gift."
+ },
+ "note": "People can’t smell a candle through a screen, but they know exactly what their favourite drink smells like. Naming the drink does the smelling for them.",
+ "hypothesis": "Comparing the scent to a familiar drink may convert better than describing the notes alone. Untested.",
+ "measurement": "Saves and shares per 1,000 views, profile visits, and website visits from the tagged bio link. Judge after 1,000 views; compare hook variants one at a time.",
+ "research": [
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
+   "decision": "Describe the candle through something the viewer already knows: their tea order."
+  },
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver, scene line ‘An early spring garden in morning mist’.",
+   "decision": "Use the name, price, notes and scene line word for word."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a personal room-decor list on @matchastudy56.",
+   "decision": "Creator posts on this account should feel personal, with the candle as one natural part."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "if your go-to order is a green tea latte, you’d probably like No. 04, Asian Plum & Green Tea. meiyacandlestudio.com #greentea #matchalatte #candletok #giftideas",
+ "style": "Creator slideshow: TikTok-style text on real photos, plain notes slides for beats.",
+ "references": [],
+ "checks": [
+  "Only live product facts and confirmed offers.",
+  "No health, comparison-with-brands, review or popularity claim.",
+  "Compares to a drink, never to another brand’s product."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and studio images of No. 04 supplied by the owner (assets 29, 30, label checked). The candle itself is shown only in checked photos. Notes slides are plain text drawn by the app.",
+ "brief": "People can’t smell a candle through a screen, but they know exactly what their favourite drink smells like. Naming the drink does the smelling for them.",
+ "hookVariants": [
+  "if you always order the green tea latte",
+  "your green tea order, but as a candle"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "t": "if your go-to order is a green tea latte",
+   "pos": "top",
+   "layout": "scene",
+   "ai": true,
+   "scene": "An iced green tea latte in a clear glass on a café counter, the green and milk layers swirling, soft daylight, shallow depth of field, a little condensation."
+  },
+  {
+   "n": 2,
+   "t": "you’d probably like this candle",
+   "pos": "top",
+   "s": "No. 04, Asian Plum & Green Tea",
+   "photo": "photo-30-studio-no04-hero.jpg",
+   "asset": 30,
+   "ai": true
+  },
+  {
+   "n": 3,
+   "t": "green tea and dark plum, with a quiet vetiver base",
+   "pos": "top",
+   "photo": "photo-29-studio-no04-close.jpg",
+   "asset": 29,
+   "ai": true
+  },
+  {
+   "n": 4,
+   "t": "made for slow mornings with the window open",
+   "pos": "top",
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24
+  },
+  {
+   "n": 5,
+   "t": "save this for your next gift list",
+   "pos": "top",
+   "s": "$24.99 · free shipping over $40 · link in bio",
+   "layout": "note",
+   "cta": true
+  }
+ ]
+}

@@ -36,6 +36,10 @@ Receipts and records go in `.runtime/` (private, git-ignored). The worker key is
 
 Four scents, each $24.99: No.01 Yuzu & Sweet Orange, No.02 Jasmine & White Tea, No.03 Mandarin & Osmanthus, No.04 Asian Plum & Green Tea. Free shipping on orders over $40. All four scents for $80. **10% of profits** are donated: never write "of every sale", and never name a recipient unless the owner confirms it. No.05 is archived. Recheck anything older than two weeks in Shopify.
 
+## Posts the owner posts by hand
+
+Creator posts made after 2026-11-18 have their words typed in the TikTok app, so the owner posts them. `claim` refuses them; never upload one through Metricool. The owner marks each as posted with its TikTok link, and from then on you read its numbers like any other post.
+
 ## Removed posts
 
 The owner can undo an approval or remove a post on the desk. A removed post is never queued, so `tasks` will not list it. If the owner says they removed a post that was already **scheduled** in Metricool, delete it in Metricool and report that you did.

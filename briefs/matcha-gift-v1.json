@@ -1,0 +1,103 @@
+{
+ "id": "matcha-gift-v1",
+ "kind": "photo",
+ "title": "gift idea for your matcha friend",
+ "account": "@matchastudy56",
+ "format": "gift-for",
+ "pillar": "Holiday gifts / tea",
+ "hookType": "gift-for",
+ "day": 4,
+ "submittedBy": "Bilal",
+ "products": [
+  "04"
+ ],
+ "stages": {
+  "facts": "Liam",
+  "research": "Kian",
+  "brief": "Bilal",
+  "brand": "Stony",
+  "creative": "James"
+ },
+ "thinking": {
+  "audience": "People on @matchastudy56 buying a holiday gift for a friend who is into matcha and green tea.",
+  "insight": "Holiday shoppers think about the person first (“my friend who loves matcha”), not the product. A candle that matches their drink is an easy, specific gift.",
+  "whyStop": "Everyone has a matcha friend; the line names the gift problem they are trying to solve right now.",
+  "whyBuy": "It solves the gift: a green tea candle, shown clearly, under $25, with the link to buy."
+ },
+ "note": "Holiday shoppers think about the person first (“my friend who loves matcha”), not the product. A candle that matches their drink is an easy, specific gift.",
+ "hypothesis": "A person-first gift hook may convert better in December than a scent comparison. Untested.",
+ "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views; test hooks one at a time.",
+ "research": [
+  {
+   "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
+   "observed": "Live product page: No. 04 Asian Plum & Green Tea, $24.99, notes Asian Plum · Green Tea · Vetiver.",
+   "decision": "Name the candle exactly; price only if shown, word for word."
+  },
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
+   "decision": "Name the drink the viewer already loves; that does the smelling for them."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a simple personal post on @matchastudy56.",
+   "decision": "Keep creator posts plain and personal; the owner adds the words in TikTok."
+  }
+ ],
+ "facts": {
+  "checkedOn": "2026-11-17",
+  "source": "https://meiyacandlestudio.com/products.json",
+  "by": "Liam"
+ },
+ "caption": "gift idea for your friend who loves matcha: No. 04 Asian Plum & Green Tea. meiyacandlestudio.com #matcha #giftideas",
+ "style": "Simple creator slideshow: clean photos, the owner types the words in TikTok with its own text tool.",
+ "references": [],
+ "checks": [
+  "Plain words, nothing clever.",
+  "Only confirmed facts and comparisons (Molly Tea for No.02 only)."
+ ],
+ "aiDisclosure": true,
+ "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and the No. 04 studio image supplied by the owner (asset 30, label checked). Asset 24 is a real photograph.",
+ "brief": "Holiday shoppers think about the person first (“my friend who loves matcha”), not the product. A candle that matches their drink is an easy, specific gift.",
+ "hookVariants": [
+  "for your friend who always orders matcha"
+ ],
+ "slides": [
+  {
+   "n": 1,
+   "pos": "top",
+   "t": "gift idea for your matcha friend",
+   "layout": "scene",
+   "ai": true,
+   "scene": "A matcha set on a wooden table: a bamboo whisk, a small bowl of bright green matcha and a tin of matcha powder, soft daylight, calm holiday feel with a sprig of pine."
+  },
+  {
+   "n": 2,
+   "pos": "top",
+   "t": "Asian Plum & Green Tea",
+   "s": "$24.99",
+   "photo": "photo-30-studio-no04-hero.jpg",
+   "asset": 30,
+   "ai": true,
+   "focus": [
+    0.5,
+    0.56
+   ],
+   "zoom": 1.35
+  },
+  {
+   "n": 3,
+   "pos": "top",
+   "t": "link in bio · meiyacandlestudio.com",
+   "photo": "photo-24-window-no04.jpg",
+   "asset": 24,
+   "ai": true,
+   "cta": true,
+   "focus": [
+    0.62,
+    0.72
+   ],
+   "zoom": 1.3
+  }
+ ]
+}

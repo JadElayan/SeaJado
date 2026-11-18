@@ -68,6 +68,13 @@ No successful assistant upload or TikTok publication has been confirmed. Last ch
 - Keep exact scent/artwork pairing and provenance. Verify current offers and resolve donation wording before copy uses them.
 - Pass finished work through the local review queue. Coordinate with ChatGPT through committed files and inbox/; do not assume direct assistant-to-assistant messaging or shared private runtime.
 
+## Plugins Claude uses (installed 2026-11-18)
+
+Use these skills when doing the matching work, and still follow this repository's rules (Stony's check wins over any plugin advice):
+- **Writing posts:** `social-media-skills:tiktok-photo-mode` (slide plan, completion), `hook-writer`, `caption-writer`, `seasonal-and-moment-marketing` (holiday gifting), `content-research-and-sourcing` (verify claims).
+- **Pictures:** `image-generation:image-generation` and `social-media-skills:image-prompt` for scene prompts ChatGPT generates; `social-media-skills:ai-image-editing` for crops and extensions (never invent label detail). Canva (`canva:*` skills and tools) for designs the owner wants to edit by hand.
+- **Planning and results:** `marketing:campaign-plan`, `marketing:performance-report`, `social-media-skills:analytics-and-reporting` (native numbers only, never invented).
+
 ## Run and validate
 
 Requires Node.js. From the repository root:

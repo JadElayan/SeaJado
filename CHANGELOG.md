@@ -50,6 +50,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Simple gifting posts; words typed in TikTok; photo framing — 2026-11-18 (Claude, owner feedback)
+- Owner: posts were "trying too hard". Creator posts are now plain: "if you like green tea" → "you'll probably like this candle" → "link in bio · meiyacandlestudio.com". 3–8 slides, 8 words or fewer per slide, 1–3 hashtags, last slide says where to buy.
+- Creator slides render as clean pictures (the fake TikTok-style text is gone). The words are typed in the TikTok app, so new creator posts carry `textInApp` and the owner posts them: the desk shows "Words to type in TikTok" (copy button, also `TIKTOK-TEXT.txt` in the package) and a **Mark as posted** button (`POST /api/posted` with the TikTok link). The worker refuses to claim them.
+- Holiday gifting: five new posts (green tea, jasmine tea, Molly Tea, matcha gift, Molly Tea gift); new `gift-for` format. Old creator posts archived.
+- Molly Tea is allowed for No.02 only (owner confirmed it is Molly Tea inspired and smells like it; `comparisons` in products.json).
+- Photo framing: `zoom` (1–3) and `focus` [x, y] on any photo slide centre and enlarge the candle. New No.02 photo `media/photo-09-studio-no02-hero.jpg`: the candle cut out of asset 09 (no "Shop Now" text) with the plain wall and table extended; treated as AI-generated because its provenance is unconfirmed.
+- Claude now uses the installed plugins (see README_FOR_CLAUDE.md).
+- Tests: 77 backend and 67 browser checks pass.
+
 ## Daily restart on the newest version — 2026-11-18 (Claude)
 - `tools/restart.mjs` stops the running app (via its lock file, checking it actually stopped). `Restart San Fran Jado.bat` stops it, updates (only fast-forwarding a clean main) and starts it again.
 - README: start with Windows (Startup folder) and a daily 5:45 p.m. scheduled restart (`schtasks`), so the 6 p.m. worker always runs on the newest version.

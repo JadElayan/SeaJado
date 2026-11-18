@@ -28,3 +28,8 @@ test('undo approval and remove: queued posts go back or away, slots are released
  await assert.rejects(w.approve(id,1),/removed/);await assert.rejects(w.feedback(id,'x'),/removed/);await assert.rejects(w.claim(id,1),/not queued/);
  const w2=await new Workflow(path.join(dir,'w2.json'),seed,null,{workerEnabled:true,fingerprint:async p=>p.id+p.revision}).init();await w2.approve(id,1);await w2.claim(id,1);
  await assert.rejects(w2.withdraw(id),/uploading this post right now/);await assert.rejects(w2.remove(id),/uploading this post right now/);});
+test('the owner marks a hand-posted post as posted with its TikTok link',async()=>{const w=await make(null,true);
+ await assert.rejects(w.markPosted('tea-corner-v1','https://www.tiktok.com/@matchastudy56/video/1'),/Approve it first/);
+ await w.approve('tea-corner-v1',1);await assert.rejects(w.markPosted('tea-corner-v1','https://example.com/x'),/TikTok link/);
+ const p=await w.markPosted('tea-corner-v1','https://www.tiktok.com/@matchastudy56/video/1');assert.equal(p.status,'published');assert.equal(p.postedBy,'owner');assert.ok(p.publishedAt);
+ await assert.rejects(w.claim('tea-corner-v1',1),/not queued/);});

@@ -10,6 +10,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+echo Checking for updates...
+node tools\update.mjs
 echo Starting San Fran Jado. Your browser will open by itself.
 echo Keep this window open while you use the app. Close it to stop.
 node server\server.mjs --open

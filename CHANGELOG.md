@@ -50,6 +50,14 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Keeping Claude, Codex and the worker in sync — 2026-11-18 (branch `claude/sync-routine`, Claude)
+Following Codex's proposal:
+- **Sync routine** at the top of `AGENTS.md`, used by every assistant at the start of every task: fetch and fast-forward `main`, read the newest CHANGELOG and inbox, check a feature branch's base, ask for PR links, and confirm the running app matches the files. `CLAUDE.md`, `README_FOR_CHATGPT.md` and `docs/WORKER_PROMPT.md` point to it.
+- **Safe launcher update** (`tools/update.mjs`, run by all three launchers): only fast-forwards a clean `main`. It skips with a plain reason for a ZIP copy, missing git, the app already running, another branch, local changes, extra local commits, or no network. It never touches `.runtime/` and never blocks startup.
+- **Running version:** `GET /api/version` (the running commit compared with the commit on disk), shown in the office's top-left corner, red with "Restart the app to update" when they differ. `worker-job tasks` stops with a message while the app is older than the files.
+- Tests: 69 backend, including 3 update tests with real temporary git repos (fast-forward, local changes, branch, diverged, ZIP), plus a version test.
+
+
 ## Undo approval and remove posts — 2026-11-18 (branch `claude/agency-loop`, Claude)
 - Approve now asks for confirmation (desk cards and Campaign records).
 - **Undo approval:** a queued post goes back to "waiting for you" and its monthly slot is released (`POST /api/withdraw`).

@@ -22,8 +22,9 @@ Double-clicking again while it is already running just opens the browser again. 
 
 ## Updating to the newest version
 
-- **ZIP:** download the ZIP again and unzip it over the old folder (or into a new folder). Your private records live in the hidden `.runtime` folder; copy it across if you start a new folder.
-- **git:** run `git pull` in the project folder.
+**git copy (recommended):** nothing to do. Each time you start the app with the launcher, it checks GitHub and updates itself, but only when that is safe: a clean copy on `main` with nothing of yours that could be overwritten. If it skips, the black window says why in plain words. Close the app and start it again to pick up an update. The top-left corner of the office shows the running version, and turns red with "Restart the app to update" when the files changed after it started.
+
+**ZIP copy:** it cannot update itself. Download the ZIP again, or better, switch to a git copy (`git clone https://github.com/JadElayan/SeaJado.git`) and copy your hidden `.runtime` folder into it.
 
 ## Using more than one computer
 
@@ -36,7 +37,8 @@ The single file `meiya-office.html` is only a preview that opens without Node.js
 ```
 node server/server.mjs --open          # start (PORT=4176 to change the port)
 node tools/bundle.mjs                  # rebuild meiya-office.html after editing src/
-node --test tests/agency.test.mjs tests/workflow.test.mjs tests/server.test.mjs tests/image-jobs.test.mjs
+node --test tests/agency.test.mjs tests/workflow.test.mjs tests/server.test.mjs tests/image-jobs.test.mjs tests/update.test.mjs
+node tools/update.mjs                  # safe fast-forward of a clean main (the launchers run this)
 node tests/office.test.cjs             # browser checks (needs Playwright + Chromium)
 ```
 

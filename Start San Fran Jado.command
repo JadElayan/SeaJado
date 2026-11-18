@@ -7,6 +7,8 @@ if ! command -v node >/dev/null 2>&1; then
   echo "Node.js is not installed on this Mac. Install the LTS version from https://nodejs.org, then double-click this file again."
   open "https://nodejs.org"; read -r -p "Press Enter to close."; exit 1
 fi
+echo "Checking for updates..."
+node tools/update.mjs
 echo "Starting San Fran Jado. Your browser will open by itself."
 echo "Keep this window open while you use the app. Close it to stop."
 node server/server.mjs --open

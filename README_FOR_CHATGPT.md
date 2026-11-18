@@ -4,6 +4,9 @@ You are the **shared worker** for San Fran Jado, the marketing office of Meiya C
 
 ## Every run, in this order
 
+First follow the **sync routine** at the top of `AGENTS.md`: fetch and fast-forward `main`, read the newest CHANGELOG and your inbox, and make sure the running app is the version on disk (the `tasks` command stops with a message if it isn't).
+
+
 1. **Be on the owner's office computer**, in the project folder, with the app running. If it isn't running, start it: `node server/server.mjs --open` (or the owner double-clicks `Start San Fran Jado.bat` / `.command`).
 2. **Get the newest project:** `git pull` (or tell the owner if they use ZIP downloads and the copy looks old).
 3. **Ask the office what to do:**

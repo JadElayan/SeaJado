@@ -50,6 +50,13 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Fix: Undo approval / Remove post "did nothing" — 2026-11-18 (Claude)
+- Cause: the owner's PC was running an app started before the update, so the newer screens called actions the older server didn't have. The desk card then re-drew itself and wiped the error, so nothing seemed to happen.
+- Errors from Undo approval and Remove post now stay on the card. An outdated server gets a plain message: "This button needs the newer app. Close the black San Fran Jado window and start it again."
+- The corner version label turns red ("Restart the app to update") whenever the running server is older than the screens, including servers too old to report a version.
+- Reproduced in a browser with an old server behind new screens, before and after the fix. With an up-to-date server both buttons work. 69 backend tests and 67 browser checks pass.
+
+
 ## City desktop icon — 2026-11-18 (Claude)
 - `assets/san-fran-jado.ico` / `.png` redrawn as a 64×64 pixel preview of the city (Meiya tower, bridge, blue and purple towers, sun, street), using the app's own colours, with a red MEIYA badge in the bottom-left.
 

@@ -179,5 +179,25 @@
   "brightness": 1,
   "bytes": 155327,
   "sha256": "0728e0a8052836b617d8754545d5710d6e1e796206dfc23dc698ad8fee4f92e4"
+ },
+ {
+  "file": "media/photo-24-window-no04-centred.jpg",
+  "sourceAssetId": 24,
+  "source": "assets/product-shoot/2026-11-16/24-codex-clipboard-56f8b754-4a60-471a-a92d-9c35eea6ddb1.png",
+  "cropBox": [
+   835,
+   525,
+   2160,
+   2880
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1.08,
+  "contrast": 1.05,
+  "note": "Owner asked for the candle centred and larger (2026-11-18). Crop only, no AI.",
+  "bytes": 318253,
+  "sha256": "f8e4a64fec4e01f63cea09400b3af6804b12a0b277e8f4d5096a27e1baea430b"
  }
 ]

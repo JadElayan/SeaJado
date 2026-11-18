@@ -102,3 +102,10 @@ test('listening: audience and reply imports are worker-only, refuse usernames, b
  const flagged=list.drafts.find(d=>/SAVE10/.test(d.reply));assert.ok(flagged.issues.some(i=>/discount/.test(i)));
  assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'})).status,403,'same-origin only');assert.equal((await post('/api/replies',{id:list.drafts[0].id,status:'done'},o)).status,200);
  const a=await (await fetch(base+'/api/agency')).json();assert.equal(a.repliesPending,1);assert.ok(a.you.some(t=>t.id==='kaylee:post-replies'));assert.equal(a.morning.topQuestions[0].q,'What does No. 04 smell like?');});
+test('remove from the desk: a production brief moves to the archive, a hook test drops from its parent, same-origin only',async()=>{const o={Origin:base},{readFile:rf,rename:mv}=await import('node:fs/promises');
+ const parent=path.join(root,'briefs','three-scents-window-v1.json'),before=await rf(parent,'utf8');
+ assert.equal((await post('/api/briefs/remove',{id:'three-scents-window-v1'})).status,403);
+ const moved=path.join(root,'briefs','archive','three-scents-window-v1.json');
+ try{const r=await post('/api/briefs/remove',{id:'three-scents-window-v1',note:'test'},o);assert.equal(r.status,200,JSON.stringify(await r.clone().json()));
+  const ids=(await (await fetch(base+'/api/agency')).json()).posts.map(p=>p.id);assert.ok(!ids.includes('three-scents-window-v1'));}
+ finally{try{await mv(moved,parent);}catch{}}assert.equal(await rf(parent,'utf8'),before,'restored for other tests');});

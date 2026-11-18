@@ -50,6 +50,14 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Undo approval and remove posts — 2026-11-18 (branch `claude/agency-loop`, Claude)
+- Approve now asks for confirmation (desk cards and Campaign records).
+- **Undo approval:** a queued post goes back to "waiting for you" and its monthly slot is released (`POST /api/withdraw`).
+- **Remove post:** review, sent-back or queued posts become "removed", are never posted, and leave the desk, the counts and the pipeline. The brief is archived (`POST /api/remove`, `POST /api/briefs/remove` for briefs still in production; a hook test is dropped from its parent).
+- Once the worker has claimed a post, or it is scheduled or published, the app refuses and says where to delete it (Metricool or TikTok). Approve and send back reject removed posts.
+- Tests: 65 backend (new workflow and server tests) and 67 browser checks pass; approve → undo → remove clicked through in a browser.
+
+
 ## Ideas from other AI marketing teams — 2026-11-18 (branch `claude/agency-loop`, Claude)
 Compared with a "0 employees, 36 AI agents" marketing team the owner shared. Kept only what helps sell candles:
 - **Morning page** at the top of Today: what worked, customer questions, what needs you, tonight's worker jobs and model.

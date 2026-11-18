@@ -144,7 +144,7 @@ function routeModel(t,ctx){let kind='checklist',audience='internal',why='';const
   if(audience==='public'&&kind!=='none')kind=tierMax(kind,'write');
   const m=MODEL_TIERS[kind];return{model:{tier:kind,claude:m.claude,chatgpt:m.chatgpt,effort:m.effort,audience,why:why.trim()}}}
 function agencyState(input){
-  const briefs=input.briefs||[],files=input.files||null,campaigns=input.campaigns||[],jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
+  const briefs=input.briefs||[],files=input.files||null,campaigns=(input.campaigns||[]).filter(c=>c.status!=='removed'),jobs=input.imageJobs||[],branding=input.branding||{},tools=input.tools||{},products=input.products||{},
     decisions=((input.decisions||{}).decisions||[]).filter(d=>d.status==='open'),tracked=input.tracked||null,now=input.now?new Date(input.now):new Date();
   const days=d=>d?Math.floor((now-new Date(d+'T00:00:00Z'))/864e5):null;
   const posts=[],tasks=[];

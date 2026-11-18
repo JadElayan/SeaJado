@@ -96,6 +96,13 @@ Compared with a viral "0 employees, 36 AI agents" marketing team. We kept only w
 
 Left out: AI voiceover (paid API), the whole sales-call department (lead scoring, call booking, CRM, payment links), a DM agent, FAQ builder, review asker, X poster and newsletter.
 
+## Undo approval and removing posts
+
+- **Approve asks you to confirm** before a post is queued.
+- **Undo approval** (on an approved card, or in Campaign records) puts a queued post back on your desk and releases its monthly slot. Works until the worker starts uploading it.
+- **Remove post** takes a post out for good: it is kept in the records as "removed", never posted, and its brief moves to `briefs/archive/` (a hook test is dropped from its parent's `hookVariants`). Removing an original also removes its unsent hook tests. Briefs still in production have a **Remove** button too.
+- Once the worker has started uploading, or the post is scheduled or published, the app refuses and tells you where to delete it: Metricool for scheduled posts, TikTok for published ones. The record stays for your results.
+
 ## Which model runs each job
 
 Every job carries a `model` field (tier, Claude model, ChatGPT model, effort, why), set by `routeModel()` under the owner's four rules in [models-and-chats.md](models-and-chats.md). A ChatGPT run uses the highest tier any of its jobs needs. Each desk's "Best model for this job" comes from the same policy.

@@ -1,0 +1,1 @@
+{"permissions":{"allow":["Bash(gh api repos/JadElayan/SeaJado/pulls/*/merge *)","Bash(gh pr merge *)"]}}

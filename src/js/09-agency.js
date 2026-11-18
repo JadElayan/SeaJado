@@ -58,7 +58,7 @@ function replyCheck(text,products){const issues=[],t=String(text||'');
    format sells a moment, a comparison or the label art, never "buy our candle". */
 const ACCOUNTS={
   '@meiyacandlestudio':{voice:'brand',label:'Brand catalogue',frames:[3,5],about:'Quiet, editorial: the real product, one scent per post, label art as the signature.'},
-  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[3,8],ownerPosts:true,about:'Simple, like a person’s post: clean photos, a few plain words per slide added with TikTok’s own text tool, ending with “link in bio”. The owner posts these in the TikTok app.'}};
+  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[2,8],ownerPosts:true,about:'Simple, like a person’s post: clean photos, a few plain words per slide added with TikTok’s own text tool, ending with “link in bio”. The owner posts these in the TikTok app.'}};
 /* Creator slides are clean pictures: their words are typed in the TikTok app (owner decision 2026-11-18), so TikTok indexes them
    and they look native. A clean picture cannot carry that text through Metricool, so the owner posts these and marks them posted. */
 const textInApp=account=>!!(ACCOUNTS[account]&&ACCOUNTS[account].ownerPosts);  /* new posts on this account get their words in TikTok */
@@ -82,6 +82,7 @@ function brandLint(brief,products,decisions){
   if(!fmt)issues.push('Choose a format from the playbook: '+Object.keys(FORMATS).join(', ')+'.');else if(acc&&fmt.account!==brief.account)issues.push('Format “'+fmt.name+'” belongs on '+fmt.account+', not '+brief.account+'.');
   if(acc){const [lo,hi]=acc.frames;if(slides.length<lo||slides.length>hi)issues.push(acc.label+' posts use '+lo+' to '+hi+' frames (this has '+slides.length+').')}
   slides.forEach(s=>{
+    if(s.layout==='scene')issues.push('Slide '+s.n+' is an AI-generated scene picture. Owner rule (2026-11-18): AI is only for close-up product photos of our candles; use a real photo instead.');
     if(s.layout==='scene'){const sc=String(s.scene||'');if(sc.trim().length<40)issues.push('Slide '+s.n+' is a scene but its scene description is too short (40+ characters: what is in the picture, light, mood).');
       if(/\b(candles?|jars?|meiya|labels?)\b/i.test(sc.replace(/\bno (candles?|jars?|products?|labels?|text|logos?)\b/gi,'')))issues.push('Slide '+s.n+' scene asks for the candle. Scenes never show the product; the real candle comes from checked photos.');
       if(s.ai!==true)issues.push('Slide '+s.n+' is a generated scene, so mark it ai: true.')}

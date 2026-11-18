@@ -1,16 +1,8 @@
 {
- "id": "molly-tea-like-v1",
  "kind": "photo",
- "title": "if you like Molly Tea",
  "account": "@matchastudy56",
- "format": "scent-compare",
- "pillar": "Holiday gifts / tea",
- "hookType": "scent-compare",
- "day": 3,
+ "pillar": "Molly Tea / jasmine",
  "submittedBy": "Bilal",
- "products": [
-  "02"
- ],
  "stages": {
   "facts": "Liam",
   "research": "Kian",
@@ -18,58 +10,69 @@
   "brand": "Stony",
   "creative": "James"
  },
- "thinking": {
-  "audience": "Fans of Molly Tea’s jasmine milk tea on @matchastudy56, many of them students shopping for holiday gifts.",
-  "insight": "No. 02 was made to smell like Molly Tea and does, in real life (owner confirmed). Fans already love that exact scent.",
-  "whyStop": "Molly Tea fans stop for anything about Molly Tea; the line is short and speaks only to them.",
-  "whyBuy": "It promises the smell of a drink they already love, at home, and the last slide says where to get it."
- },
- "note": "No. 02 was made to smell like Molly Tea and does, in real life (owner confirmed). Fans already love that exact scent.",
- "hypothesis": "Naming a drink fans already love may outperform a generic tea comparison. Untested.",
- "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views; test hooks one at a time.",
- "research": [
-  {
-   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
-   "observed": "Pura says creators sell scent by describing it through familiar comparisons.",
-   "decision": "Name the drink the viewer already loves; that does the smelling for them."
-  },
-  {
-   "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
-   "observed": "Live product page: No. 02 Jasmine & White Tea, $24.99, notes Jasmine · White Tea · Soft Sandalwood. Owner confirmed (2026-11-18) it is Molly Tea inspired and smells like it.",
-   "decision": "Lead No.02 posts with jasmine tea and Molly Tea, the comparisons the owner confirmed."
-  },
-  {
-   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
-   "observed": "Our best post so far (2,505 views, 202 likes, Metricool 2026-11-16) was a simple personal post on @matchastudy56.",
-   "decision": "Keep creator posts plain and personal; the owner adds the words in TikTok."
-  }
- ],
  "facts": {
   "checkedOn": "2026-11-17",
   "source": "https://meiyacandlestudio.com/products.json",
   "by": "Liam"
  },
- "caption": "if you like Molly Tea, you’ll probably like No. 02 Jasmine & White Tea. It smells just like it. meiyacandlestudio.com #mollytea #jasminemilktea #giftideas",
- "style": "Simple creator slideshow: clean photos, the owner types the words in TikTok with its own text tool.",
  "references": [],
- "checks": [
-  "Plain words, nothing clever.",
-  "Only confirmed facts and comparisons (Molly Tea for No.02 only)."
- ],
  "aiDisclosure": true,
- "provenance": "Slides marked ai are AI-generated: scene pictures made by ChatGPT (never showing the product) and the No. 02 studio image (asset 09, provenance unconfirmed so treated as AI-generated, label checked against asset 06).",
- "brief": "No. 02 was made to smell like Molly Tea and does, in real life (owner confirmed). Fans already love that exact scent.",
+ "style": "Two slides: the drink they love, then our candle. The owner types the words in TikTok.",
+ "measurement": "Saves, shares and profile visits per 1,000 views, and website visits and orders from the tagged bio link. Judge after 1,000 views.",
+ "id": "molly-tea-like-v1",
+ "title": "if you like Molly Tea",
+ "format": "scent-compare",
+ "day": 1,
+ "products": [
+  "02"
+ ],
+ "thinking": {
+  "audience": "Molly Tea fans on @matchastudy56, many of them students, who love the Oriental Jasmine milk tea.",
+  "insight": "No. 02 was made to smell like Molly Tea and does in real life (owner confirmed). Fans already love that exact scent.",
+  "whyStop": "The first picture is the pink Oriental Jasmine cup they instantly recognise, with a line that speaks only to them.",
+  "whyBuy": "It promises the smell of a drink they already love, at home, and the last slide says where to get it."
+ },
+ "note": "Show the drink they love, then the candle that smells like it.",
+ "brief": "Show the drink they love, then the candle that smells like it.",
+ "hypothesis": "A real photo of the drink fans love may stop them better than any description. Untested.",
+ "caption": "if you like Molly Tea, you’ll probably like No. 02 Jasmine & White Tea. It smells just like it. meiyacandlestudio.com #mollytea #jasminemilktea",
+ "checks": [
+  "Real photos only.",
+  "Molly Tea comparison is owner-confirmed for No. 02 only."
+ ],
+ "provenance": "Slide 1 is the owner’s photo of a Molly Tea drink (not our product, not AI). Slide 2 is the No. 02 studio image (asset 09), provenance unconfirmed so treated as AI-generated; the post carries the AI label. Label checked against asset 06.",
+ "research": [
+  {
+   "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
+   "observed": "Live product page: No. 02 Jasmine & White Tea, $24.99, notes Jasmine · White Tea · Soft Sandalwood. Owner confirmed (2026-11-18) it is Molly Tea inspired and smells like it in real life.",
+   "decision": "Lead with real Molly Tea photos, then the candle."
+  },
+  {
+   "url": "https://hashtagpaid.com/banknotes/how-pura-sells-the-sense-of-smell-even-across-digital-platforms",
+   "observed": "Pura says creators sell scent by comparing it to familiar things.",
+   "decision": "Show the drink people already love, then the candle that smells like it."
+  },
+  {
+   "url": "https://www.tiktok.com/@matchastudy56/video/7697471355226311966",
+   "observed": "Our best post so far (2,496 views) was a plain personal post on @matchastudy56.",
+   "decision": "Keep it plain; the owner types the words in TikTok."
+  }
+ ],
  "hookVariants": [
-  "if you love Molly Tea"
+  "if Oriental Jasmine is your order"
  ],
  "slides": [
   {
    "n": 1,
    "pos": "top",
    "t": "if you like Molly Tea",
-   "layout": "scene",
-   "ai": true,
-   "scene": "An iced jasmine milk tea in a clear plastic cup with a straw, creamy white and pale tea layers, held against a soft blurred street background in daylight, no logos or text."
+   "photo": "photo-31-molly-oriental-jasmine.jpg",
+   "asset": 31,
+   "focus": [
+    0.36,
+    0.5
+   ],
+   "zoom": 1.8
   },
   {
    "n": 2,
@@ -82,16 +85,10 @@
     0.5,
     0.5
    ],
-   "zoom": 1.5
-  },
-  {
-   "n": 3,
-   "pos": "top",
-   "t": "link in bio · meiyacandlestudio.com",
-   "layout": "scene",
-   "ai": true,
-   "scene": "A few fresh white jasmine flowers on a pale cream surface beside a light milk tea, soft daylight, simple and calm, lots of empty space.",
+   "zoom": 1.5,
+   "s": "link in bio · meiyacandlestudio.com",
    "cta": true
   }
- ]
+ ],
+ "hookType": "scent-compare"
 }

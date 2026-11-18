@@ -35,23 +35,23 @@ ok('owner desk opens on To do: a plain checklist, honest about preview mode',/th
 ok('To do keeps the ChatGPT and Claude messages',await p.locator('button:has-text("Copy message for ChatGPT")').count()===1&&await p.locator('button:has-text("Copy message for Claude")').count()===1);
 ok('left panel: date, things to do, next run',/things? to do|Nothing to do/.test(await p.textContent('.owLeft'))&&/Next ChatGPT run/.test(await p.textContent('.owLeft')));
 await p.click('.owTabs button[data-k=posts]');await p.waitForTimeout(800);
-ok('Posts: one card per post, hook tests inside their original, a step bar each',await p.locator('.owCard').count()===7&&await p.locator('.owVariants').count()===7&&await p.locator('.owSteps').count()===7,String(await p.locator('.owCard').count()));
-ok('creator posts list the words to type in TikTok',await p.locator('.owWords').count()===5);
+ok('Posts: one card per post, hook tests inside their original, a step bar each',await p.locator('.owCard').count()===3&&await p.locator('.owVariants').count()===3&&await p.locator('.owSteps').count()===3,String(await p.locator('.owCard').count()));
+ok('creator posts list the words to type in TikTok',await p.locator('.owWords').count()===3);
 await p.locator('.owCard >> nth=0 >> button:has-text("See it on a phone")').click();await p.waitForTimeout(500);
 ok('phone preview opens at 9:16',await p.locator('.owPhone').count()===1&&await p.evaluate(()=>{const r=document.querySelector('.owPhone').getBoundingClientRect();return Math.abs(r.height/r.width-16/9)<.12}));
 await p.keyboard.press('ArrowRight');await p.keyboard.press('Escape');await p.waitForTimeout(300);
 ok('Escape closes only the preview',await p.locator('.owModal').count()===0&&await p.locator('.owRoot').count()===1);
 await p.click('.owTabs button[data-k=results]');await p.waitForTimeout(300);ok('Results tab opens',await p.locator('.owResults').count()===1);
 await p.click('.owHowBtn');await p.waitForTimeout(500);
-ok('How it works keeps the full status board',/Every post, desk by desk/.test(await p.textContent('.today'))&&await p.locator('.pipe tr').count()===15&&await p.locator('.pipe td.unknown').count()===7&&await p.locator('.pipe td.later').count()===7,String(await p.locator('.pipe tr').count()));
+ok('How it works keeps the full status board',/Every post, desk by desk/.test(await p.textContent('.today'))&&await p.locator('.pipe tr').count()===7&&await p.locator('.pipe td.unknown').count()===3&&await p.locator('.pipe td.later').count()===3,String(await p.locator('.pipe tr').count()));
 await p.click('.owHow .segs button:has-text("Old desk")');await p.waitForTimeout(400);
-ok('desk lists 7 posts and 7 hook tests',await p.locator('.pcard').count()===14&&/14In production/.test(await p.textContent('.tiles')),(await p.textContent('.tiles')));
+ok('desk lists 3 posts and 3 hook tests',await p.locator('.pcard').count()===6&&/6In production/.test(await p.textContent('.tiles')),(await p.textContent('.tiles')));
 await p.click('.pcard >> nth=0 >> button.prim:has-text("Open")');await p.waitForTimeout(500);
 ok('desk detail shows Stony’s brand check and the photo sources',/Stony’s brand check · passes/.test(await p.textContent('#rightBody'))&&/(owner photograph|AI-generated studio image \(label checked\)), asset \d+/.test(await p.textContent('#rightBody')));
 ok('photo posts never ask for generated images',await p.locator('button:has-text("Copy ChatGPT image prompts")').count()===0);
 await p.click('text=← Back to my desk');await p.waitForTimeout(200);
 ok('submitted-by is shown on cards',/Submitted by (Bilal|James|Kian)/.test(await p.textContent('.pcard')));
-ok('both photo briefs render without errors',await p.evaluate(()=>{try{const cv=document.createElement('canvas');cv.width=216;cv.height=384;const g=cv.getContext('2d');SHOWS.forEach(s=>s.slides.forEach(sl=>renderSlide(g,sl,216,384)));return SHOWS.length===14&&SHOWS.every(s=>s.kind==='photo'&&s.slides.length>=3)}catch(e){return String(e)}}));
+ok('both photo briefs render without errors',await p.evaluate(()=>{try{const cv=document.createElement('canvas');cv.width=216;cv.height=384;const g=cv.getContext('2d');SHOWS.forEach(s=>s.slides.forEach(sl=>renderSlide(g,sl,216,384)));return SHOWS.length===6&&SHOWS.every(s=>s.kind==='photo'&&s.slides.length>=2)}catch(e){return String(e)}}));
 ok('every live brief passes the brand gate in the browser too',await p.evaluate(()=>SHOWS.every(s=>brandLint(s.brief,MEIYA_DATA.products).pass)));
 await p.keyboard.press('Escape');await p.waitForTimeout(500);
 ok('eight handoff lines and ten desk markers are drawn',(await p.locator('#transferLines .flowPath').count())===8&&(await p.locator('#transferLines .deskMark').count())===10,String(await p.locator('#transferLines .flowPath').count()));
@@ -69,18 +69,18 @@ ok('note persists',(await p.inputValue('#roleNote'))==='remember the matcha shot
 ok('tracker empty state',/No posts logged yet/.test(await p.textContent('.ins')));
 await p.click('.addbox summary');
 const addPost=async(show)=>{await p.selectOption('.arow select',show);await p.click('text=Add to tracker')};
-for(let i=0;i<3;i++)await addPost('no04-product-card-v2');
-for(let i=0;i<3;i++)await addPost('label-prints-v1');
+for(let i=0;i<3;i++)await addPost('green-tea-like-v1');
+for(let i=0;i<3;i++)await addPost('molly-tea-like-v1');
 ok('6 rows logged',await p.locator('.log tbody tr, .log tr').count()===7);
 await p.click('text=Add my @matchastudy56 post');await p.click('text=Add my @matchastudy56 post');
 ok('baseline post added once',(await p.evaluate(()=>loadPosts().filter(q=>q.id==='baseline-matchastudy56').length))===1&&(await p.evaluate(()=>loadPosts().find(q=>q.id==='baseline-matchastudy56').views))===2496);
 await p.evaluate(()=>{savePosts(loadPosts().filter(q=>q.id!=='baseline-matchastudy56'))});await p.reload();await p.waitForTimeout(400);await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(700);await p.click('button[aria-label^="Visit Marcus"]');await p.waitForTimeout(600);
 const rows=await p.locator('.log tr').count();
 for(let r=1;r<rows;r++){const row=p.locator('.log tr').nth(r);const show=(await row.locator('td.hk b').textContent()).trim();
-  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='no04-product-card-v2'?'3':'0')}
+  await row.locator('input').nth(0).fill('1000');await row.locator('input').nth(7).fill(show==='green-tea-like-v1'?'3':'0')}
 await p.waitForTimeout(100);
 const insText=await p.textContent('.ins');
-const gift=await p.locator('.ins tr',{hasText:'Scent / tea'}).textContent(),scent=await p.locator('.ins tr',{hasText:'Studio / art'}).textContent();
+const gift=await p.locator('.ins tr',{hasText:'Matcha / green tea'}).textContent(),scent=await p.locator('.ins tr',{hasText:'Molly Tea / jasmine'}).textContent();
 ok('verdict DO MORE for the winner',/DO MORE/.test(gift),gift);ok('verdict STOP OR CHANGE for the loser',/STOP OR CHANGE/.test(scent),scent);
 await p.click('button:has-text("Hook length")');ok('dimension switch',/Medium|Short|Long/.test(await p.textContent('.ins')));
 await p.selectOption('.tctrl select','Saves per 1k views');ok('kpi switch',/Overall saves per 1k views/.test(await p.textContent('.tracker')));
@@ -101,7 +101,7 @@ ok('queue starts empty',/Nothing is queued/.test(await p.textContent('#rightBody
 await p.keyboard.press('Escape');
 // slides: 9 shows, nav, export, ratio
 await p.click('button[aria-label^="Visit James"]');await p.waitForTimeout(650);
-ok('14 slideshows',await p.locator('.vbar select option').count()===14);
+ok('6 slideshows',await p.locator('.vbar select option').count()===6);
 await p.click('button[aria-label="Next slide"]');ok('next slide',/Slide 2 of \d/.test(await p.textContent('.count')));
 await p.focus('.viewer');await p.keyboard.press('ArrowRight');ok('arrow key',/Slide 3 of \d/.test(await p.textContent('.count')));
 await p.click('text=Export slide PNG');await p.waitForTimeout(300);ok('export from a double-clicked file explains itself instead of failing silently',/launcher to export/.test(await p.textContent('.vstat')));

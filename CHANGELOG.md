@@ -50,6 +50,15 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Your desk, redesigned — 2026-11-18 (Claude, owner approved items 1–9)
+- Three tabs instead of five: **To do**, **Posts**, **Results**. The agency map, campaign records, the full status board and the old desk moved under a small **How it works** link.
+- **To do** is a plain checklist ("Review “…”", "Send “…” to your review", "Post “…” in TikTok, then paste the link"), each with one big button, plus a short "Happening without you" note and the ChatGPT/Claude message buttons.
+- **Posts**: one big card per post, grouped (Waiting for you, Ready to send to your review, Approved, Being made, Posted), with a step bar (Idea → Slides → Your review → Posted → Results), swipeable slides, the words to type in TikTok, the caption, big Approve / Send back / Remove / Mark as posted buttons, hook tests folded inside their original, and "Why this post".
+- **See it on a phone**: each slide at real TikTok size with the caption and a preview of the typed words; arrow keys and Escape (closes only the preview).
+- Drafts that fail Stony's check are hidden behind one line ("Claude is fixing them").
+- Plain words throughout (no revision/worker queue/claim on the new screens). Left panel: date, things to do, counts and the next ChatGPT run. **Results**: a card per post (views, likes, saves, orders) with the best post this week; the full tracker is one button away.
+- New file `src/js/13-owner-ui.js`; nothing in the server changed. Tests: 77 backend and 73 browser checks pass.
+
 ## Simple gifting posts; words typed in TikTok; photo framing — 2026-11-18 (Claude, owner feedback)
 - Owner: posts were "trying too hard". Creator posts are now plain: "if you like green tea" → "you'll probably like this candle" → "link in bio · meiyacandlestudio.com". 3–8 slides, 8 words or fewer per slide, 1–3 hashtags, last slide says where to buy.
 - Creator slides render as clean pictures (the fake TikTok-style text is gone). The words are typed in the TikTok app, so new creator posts carry `textInApp` and the owner posts them: the desk shows "Words to type in TikTok" (copy button, also `TIKTOK-TEXT.txt` in the package) and a **Mark as posted** button (`POST /api/posted` with the TikTok link). The worker refuses to claim them.

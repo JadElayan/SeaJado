@@ -72,6 +72,10 @@ No successful assistant upload or TikTok publication has been confirmed. Last ch
 
 `.claude/skills/meiya-brand/SKILL.md` holds the owner's brand rules in one place (simple words, real photos with AI only for close-up product shots, Molly Tea for No.02 only, link in bio, fonts and label look, confirmed facts). Claude Code loads it automatically for customer-facing work. Keep it in step with `brandLint` and `src/data/products.json`.
 
+## Photo scout
+
+For slide-1 pictures of things (tea, matcha, flowers, gifts), search real free photos instead of generating them: `node tools/photo-scout.mjs search "green tea"`, look at them, then `get <id> "<description>" --library` and commit the photo and the manifest entry. Only CC0 / public domain; no logos, packaging or recognisable people. In this sandbox Node needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
+
 ## Plugins Claude uses (installed 2026-11-18)
 
 Use these skills when doing the matching work, and still follow this repository's rules (Stony's check wins over any plugin advice):

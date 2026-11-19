@@ -55,6 +55,12 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Photo scout, and a clear message when GitHub needs a sign-in — 2026-11-19 (Claude)
+- `tools/photo-scout.mjs`: real photos of things (tea, matcha, fruit, gifts) instead of AI pictures. Searches Openverse and keeps only CC0 / public-domain photos (free for commercial use, no credit or permission), records the source, licence and page; saves to the private list on the owner's computer, or to the shared library with `--library`. Retries when the library is slow; refuses non-free licences and non-JPEGs.
+- First finds added to the library: 39 matcha latte art, 40 mandarins on the tree (Lunar New Year), 41 small gift with tea on a Christmas table. "if you like matcha" now opens with photo 39 instead of a Molly Tea-branded cup.
+- Updater: the repository is private, so a computer that never signed in to GitHub could not update; the app now says exactly that and how to fix it (run `git pull` once and sign in), and git never waits for a password in the background.
+- Tests: updater test for an unreachable GitHub.
+
 ## New studio photos for No.01 and No.02 — 2026-11-19 (Claude)
 - Owner supplied AI studio shots. Label-checked against the live product facts and added: 36 No.01 close-up, 37 No.01 hero, 38 No.02 close-up (in `assets/product-shoot/2026-11-19/`, crops in `media/`).
 - Not added: the No.02 shot on the plain background says “Sit and stillness before nightfall” (the real label says “Silk”); a duplicate No.01 file; the No.04 shots are already assets 29 and 30.

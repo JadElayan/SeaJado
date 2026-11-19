@@ -40,7 +40,7 @@
   "Real photos only.",
   "Compares to a drink, not to another brand’s product."
  ],
- "provenance": "Slide 1 is the owner’s photo of a matcha drink (not our product, not AI). Slide 2 is the No. 04 studio image supplied by the owner (asset 30, AI-generated, label checked), so the post carries the AI label. Slide 3 is the owner’s real photograph (asset 24, cropped).",
+ "provenance": "Slide 1 is a real CC0 photo of a matcha latte (asset 39, via the photo scout; free for commercial use, no credit needed). Slide 2 is the No. 04 studio image supplied by the owner (asset 30, AI-generated, label checked), so the post carries the AI label. Slide 3 is the owner’s real photograph (asset 24, cropped).",
  "research": [
   {
    "url": "https://meiyacandlestudio.com/products/asian-plum-green-tea-no-04",
@@ -66,8 +66,8 @@
    "n": 1,
    "pos": "top",
    "t": "if you like matcha",
-   "photo": "photo-34-molly-matcha.jpg",
-   "asset": 34
+   "photo": "photo-39-matcha-latte-with-latte-art-top-down-on-.jpg",
+   "asset": 39
   },
   {
    "n": 2,

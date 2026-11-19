@@ -29,7 +29,7 @@ Voluspa's "5.7M views" claims ([Osmoz](https://www.osmoz.fr/en/?p=14158)) contra
 
 **@matchastudy56: creator slideshows** (2–8 slides)
 - Plain and simple (owner, 2026-11-18): "if you like green tea" → "you'll probably like this candle" → "link in bio · meiyacandlestudio.com". A few words per slide (8 or fewer), nothing clever, no hard sell.
-- The pictures are clean. The owner types the words in the TikTok app with its own text tool (it looks native and TikTok indexes it), posts it, and presses **Mark as posted** with the link.
+- The words are drawn on the picture in **TikTok Sans** (TikTok's own open-source font), the way TikTok's text tool draws them, so ChatGPT can post it through Metricool. On any post the owner can switch to **I'll type them in TikTok**: the pictures stay clean and the owner posts it and presses **Mark as posted**.
 - Holiday season: lead with gifts ("gift idea for your matcha friend"). No.02 Jasmine & White Tea is Molly Tea inspired and smells like it: "if you like jasmine tea / Molly Tea" (allowed for No.02 only).
 - This is where reach and sales come from.
 - Formats: **room-list**, **pov-moment** and **scent-compare**.

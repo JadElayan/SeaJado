@@ -13,7 +13,8 @@ Owner decisions as of 2026-11-18. The app enforces most of these: `brandLint` in
 - Creator posts (@matchastudy56): 2–8 slides, **8 words or fewer per slide**. Slide 1 sounds like a person (you / my / I) and never names Meiya or the candle.
 - No filler: "elevate your", "cozy vibes", "must-have", "treat yourself", "obsessed", "luxury", "game changer"…
 - Captions: name the candle exactly, include meiyacandlestudio.com, **1–3 hashtags**.
-- The words go **in TikTok, not on the picture**: creator slides are clean photos, and the owner types the words with TikTok's text tool, then posts and presses "Mark as posted".
+- The words go **on the picture in TikTok's own font** (TikTok Sans, bundled), drawn like TikTok's text tool: centred near the top, white on dark photos, black in a white box on light photos. That lets ChatGPT post through Metricool. Per post, the owner can switch to "I'll type them in TikTok" (clean photos; the owner posts and presses "Mark as posted").
+- Keep the candle clear of the words: frame it in the lower two-thirds.
 
 ## 2. Real photos; AI only for close-up product shots
 - **Everything is a real photo**: the owner's own photos (best), or photos whose owner gave permission.

@@ -60,9 +60,12 @@ test('agency: the engine answers who holds each post, and submit puts a photo po
  assert.equal((await post('/api/briefs/submit',{id})).status,403,'no origin');
  const early=await post('/api/briefs/submit',{id},o);assert.equal(early.status,400);assert.match((await early.json()).error,/missing/);
  for(let n=1;n<=3;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
- const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,true,'posts with AI studio images must carry the AI label');assert.equal(r.campaign.images.length,3);assert.equal(r.campaign.textInApp,true,'creator posts are posted by the owner');assert.equal(r.campaign.tiktokText.length,3);
+ const r=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r.campaign.status,'review');assert.equal(r.campaign.aiDisclosure,true,'posts with AI studio images must carry the AI label');assert.equal(r.campaign.images.length,3);assert.equal(r.campaign.textInApp,undefined,'words are on the picture by default, so the worker can post it');
+ assert.equal((await post('/api/post-prefs',{id,textMode:'app'})).status,403,'same-origin only');assert.equal((await post('/api/post-prefs',{id,textMode:'shout'},o)).status,400);
+ assert.equal((await post('/api/post-prefs',{id,textMode:'app'},o)).status,200);const r2=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(r2.campaign.textInApp,true,'the owner chose to type the words in TikTok');assert.equal(r2.campaign.tiktokText.length,3);
+ assert.equal((await post('/api/post-prefs',{id,textMode:'picture'},o)).status,200);
  a=await (await fetch(base+'/api/agency')).json();const p=a.posts.find(p=>p.id===id);assert.equal(p.holder,'owner');assert.equal(p.campaignStatus,'review');
- assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,2,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
+ assert.ok(a.you.some(t=>t.post===id&&t.stage==='approval'));const again=await (await post('/api/briefs/submit',{id},o)).json();assert.equal(again.campaign.revision,3,'rebuilt slides arrive as a new revision');assert.equal(again.campaign.status,'review');});
 
 test('sales: worker-only import of totals, customer fields rejected, attribution served to Marcus',async()=>{
  const W={'X-Seajado-Worker':token},ok={period:{from:'2026-11-03',to:'2026-11-16'},checkedOn:'2026-11-16',method:'Shopify analytics: sessions and orders by UTM campaign; TikTok referrer by day',byCampaign:[{campaign:'tea-corner-v1',sessions:12,orders:1,revenue:24.99}],tiktokDaily:[{date:'2026-10-17',sessions:40,orders:2,revenue:49.98}],posts:[{url:'https://www.tiktok.com/@matchastudy56/video/7697471355226311966',views:2505,likes:202,comments:4,shares:7,saves:null}]};

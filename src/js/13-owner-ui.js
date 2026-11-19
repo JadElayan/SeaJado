@@ -7,9 +7,13 @@ const OW_STEPS=['Idea','Slides','Your review','Posted','Results'];
 const OW_STEP_OF={facts:0,research:0,brief:0,brand:0,slides:1,approval:2,publish:3,results:4};
 let owTab='todo',owFocus=null;
 const owShow=id=>SHOWS.find(s=>s.id===id);
+/* words on the picture (default) or typed in TikTok: the owner's choice per post, applied to the slides drawn here */
+let owPrefs={};
+function owApplyPrefs(){for(const s of SHOWS){const id=s.brief.variantOf||s.id,m=(owPrefs[s.id]||owPrefs[id]||{}).textMode||s.brief.textMode||'picture';s.brief.textMode=m;s.slides.forEach(x=>x.textMode=m)}}
+async function owLoadPrefs(){if(!/^https?:$/.test(location.protocol))return;try{owPrefs=(await (await fetch('/api/post-prefs',{cache:'no-store'})).json()).prefs||{};owApplyPrefs()}catch{}}
 const owCamp=id=>(workflowData?.campaigns||[]).find(c=>c.id===id&&c.status!=='removed');
-const owWords=(show,camp)=>{if(camp&&Array.isArray(camp.tiktokText))return camp.tiktokText;const b=show&&show.brief;if(!b||!textInApp(b.account))return null;return show.slides.map(x=>[x.t,x.s].filter(Boolean).join(' / '))};
-const owSelfPost=(show,camp)=>camp?ownerPosts(camp):!!(show&&show.brief&&textInApp(show.brief.account));
+const owWords=(show,camp)=>{if(camp&&Array.isArray(camp.tiktokText))return camp.tiktokText;const b=show&&show.brief;if(!b||!textInApp(b))return null;return show.slides.map(x=>[x.t,x.s].filter(Boolean).join(' / '))};
+const owSelfPost=(show,camp)=>camp?ownerPosts(camp):!!(show&&show.brief&&textInApp(show.brief));
 function owNextRun(){const n=new Date(),t=new Date(n);t.setHours(18,0,0,0);return n<t?'today at 6 p.m.':'tomorrow at 6 p.m.'}
 /* one plain sentence for where a post is */
 function owStatus(p,show,camp){const c=camp,cs=c&&c.status;
@@ -53,6 +57,9 @@ function owCard(p,show,camp,variants,redraw){const card=mk('section','owCard'),[
   head.append(mk('span','owBadge '+who,label),mk('h3',null,'“'+title+'”'),mk('p','small',((camp&&camp.account)||(show&&show.brief.account)||'')+(show&&show.brief.products?' · No.'+show.brief.products.join(', No.'):'')));
   card.append(head,owStepBar(p,camp),mk('p','owLine',line));
   const strip=owSlides(show,camp);card.append(strip);
+  if(show&&!camp&&!show.brief.variantOf&&(ACCOUNTS[show.brief.account]||{}).voice==='creator'){const app=show.brief.textMode==='app',sw=mk('div','owSwitch'),st=mk('span','small');
+    const opt=(mode,label)=>{const b=mk('button',null,label);b.setAttribute('aria-pressed',String((mode==='app')===app));b.onclick=async()=>{if((mode==='app')===app)return;sw.querySelectorAll('button').forEach(x=>x.disabled=true);const err=await postAction('post-prefs',{id:show.id,textMode:mode});if(err){st.textContent=location.protocol==='file:'?'Open the app with the launcher to change this.':err;sw.querySelectorAll('button').forEach(x=>x.disabled=false);return}owPrefs[show.id]={textMode:mode};owApplyPrefs();redraw()};return b};
+    sw.append(mk('span','owSwLabel','Words:'),opt('picture','On the picture · ChatGPT posts it'),opt('app','I’ll type them in TikTok'),st);card.append(sw)}
   const words=owWords(show,camp);if(words){const box=mk('div','owWords'),ol=mk('ol'),cs=mk('span','small'),cp=mk('button',null,'Copy the words');words.forEach(t=>ol.append(mk('li',null,t)));cp.onclick=()=>copyText(words.join('\n'),cs,'Copied');box.append(mk('h4',null,'Words to type in TikTok'),ol,cp,cs);card.append(box)}
   const cap=(camp&&camp.caption)||(show&&show.brief.caption);if(cap){card.append(mk('h4',null,'Caption'),mk('p','owCaption',cap))}
   const acts=mk('div','owActs'),note=mk('p','small');note.setAttribute('aria-live','polite');
@@ -87,7 +94,7 @@ function owPostsView(){const root=mk('div','owPosts');const draw=()=>{root.repla
     if(hidden.length){const d=mk('details','owHidden');d.append(mk('summary',null,hidden.length+' draft'+(hidden.length>1?'s':'')+' hidden: Claude is fixing '+(hidden.length>1?'them':'it')));hidden.forEach(s=>{const p=posts.find(x=>x.id===s.id);d.append(mk('p','small','“'+s.name+'”: '+(p&&p.lint.issues[0]||'')))});root.append(d)}
     if(!Object.values(groups).some(g=>g.length))root.append(mk('p','small','No posts yet. Claude writes the next ones.'));
     if(owFocus){const el2=root.querySelector('[data-post="'+owFocus+'"]');owFocus=null;if(el2)requestAnimationFrame(()=>el2.scrollIntoView({block:'start'}))}};
-  draw();Promise.all([workflowRefresh().catch(()=>{}),refreshBriefs().catch(()=>{}),agencyRefresh()]).then(draw);return root}
+  draw();Promise.all([workflowRefresh().catch(()=>{}),refreshBriefs().catch(()=>{}),agencyRefresh(),owLoadPrefs()]).then(draw);return root}
 /* Ideas for you (who × candle × moment) and the holiday planner, on the To do tab */
 const owFmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'date to set';
 function owIdeasBlock(a,redraw){const wrap=mk('div','owIdeasWrap'),plan=a.plan;if(!plan)return wrap;

@@ -106,6 +106,20 @@ const BRAND_SERIF='"Cormorant Garamond",Georgia,"Times New Roman",serif';
 const brandFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('Cormorant Garamond','url('+base+'CormorantGaramond.woff2)',{weight:'300 700'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
 /* A real product photograph with quiet editorial text: small spaced label, a thin rule, one serif line. Text stays inside TikTok's safe area. */
 const NATIVE_SANS='"Proxima Nova","Helvetica Neue",Arial,sans-serif';
+/* TikTok's own font (TikTok Sans, SIL OFL, bundled in assets/fonts) for creator-post words, drawn the way TikTok's text tool does:
+   centred, semibold, one block in the upper part of the frame. On a light photo TikTok's "background" style (black words in a
+   white rounded box per line) keeps them readable; on a dark photo plain white words with a soft shadow. */
+const TT_SANS='"TikTok Sans","Helvetica Neue",Arial,sans-serif';
+const ttFont=(()=>{try{const base=location.pathname.includes('/src/')?'assets/fonts/':'src/assets/fonts/',ff=new FontFace('TikTok Sans','url('+base+'TikTokSans.woff2)',{weight:'300 900'});document.fonts.add(ff);return ff.load().then(()=>{window.dispatchEvent(new Event('meiya-bg'));return true}).catch(()=>false)}catch{return Promise.resolve(false)}})();
+function ttBright(g,x,y,w,h){try{const m=g.getTransform(),d=g.getImageData(Math.round(m.a*x+m.e),Math.round(m.d*y+m.f),Math.max(1,Math.round(m.a*w)),Math.max(1,Math.round(m.d*h))).data;let sum=0,n=0;for(let i=0;i<d.length;i+=16){sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++}return n?sum/n:255}catch{return 255}}
+function ttText(g,s){const lines=[s.t,s.s].filter(Boolean).map(String);if(!lines.length)return;
+  const size=58,lh=size*1.3;g.save();g.font='600 '+size+'px '+TT_SANS;g.textAlign='center';g.textBaseline='middle';
+  const wrapped=lines.flatMap(l=>wrapLines(g,l,940)),blockH=wrapped.length*lh,top=s.textTop||200;  /* just below TikTok's top bar */
+  const style=s.textStyle||(ttBright(g,140,top-20,800,blockH+40)>150?'box':'plain');
+  wrapped.forEach((l,i)=>{const y=top+lh*i+lh/2,w=g.measureText(l).width;
+    if(style==='box'){g.fillStyle='#ffffff';rr(g,540-w/2-22,y-lh/2+4,w+44,lh-4,14,'#ffffff');g.fillStyle='#161823';g.fillText(l,540,y+2)}
+    else{g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle='#ffffff';g.fillText(l,540,y+2);g.shadowBlur=0;g.shadowOffsetY=0}});
+  g.restore()}
 /* A plain notes-style slide for list items without a photo: warm paper, dark text, nothing else. */
 function renderNoteSlide(g,s){g.fillStyle='#FBF8F1';g.fillRect(0,0,1080,1920);
   g.textAlign='left';g.fillStyle='#1d1d1f';const t=String(s.t||''),size=t.length>48?66:t.length>26?78:92;g.font='600 '+size+'px '+NATIVE_SANS;let y=600;
@@ -114,12 +128,12 @@ function renderNoteSlide(g,s){g.fillStyle='#FBF8F1';g.fillRect(0,0,1080,1920);
 function renderPhotoSlide(g,s,img){
   if(img&&s.layout==='detail'){ /* close-up of the label; words stay at the top, away from the label's own print */
     const z=Math.min(3,Math.max(1.2,s.zoom||1.8)),[fx,fy]=s.focus||[.5,.62],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
-    const x=Math.min(0,Math.max(1080-w,540-fx*w)),y=Math.min(0,Math.max(1920-h,1150-fy*h));g.drawImage(img,x,y,w,h);if(s.voice==='creator')return;
+    const x=Math.min(0,Math.max(1080-w,540-fx*w)),y=Math.min(0,Math.max(1920-h,1150-fy*h));g.drawImage(img,x,y,w,h);if(s.voice==='creator'){if(s.textMode!=='app')ttText(g,s);return}
     const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'rgba(8,10,9,.66)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,900);img=null;s={...s,_drawn:true}}
   if(img){ /* framing: zoom (1–3) and focus [x,y] (0–1, the point of the photo to centre, e.g. the candle) */
     const z=Math.min(3,Math.max(1,s.zoom||1)),[fx,fy]=s.focus||[.5,.5],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
     g.drawImage(img,Math.min(0,Math.max(1080-w,540-fx*w)),Math.min(0,Math.max(1920-h,960-fy*h)),w,h);
-    if(s.voice==='creator')return; /* creator slides stay clean: the words are typed in TikTok */
+    if(s.voice==='creator'){if(s.textMode!=='app')ttText(g,s);return} /* TikTok-font words, or clean when the owner types them in TikTok */
     const gr=g.createLinearGradient(0,0,0,1000);gr.addColorStop(0,'rgba(8,10,9,.62)');gr.addColorStop(.55,'rgba(8,10,9,.34)');gr.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1000);
     if(s.cta){const b=g.createLinearGradient(0,1920,0,1250);b.addColorStop(0,'rgba(8,10,9,.5)');b.addColorStop(1,'rgba(8,10,9,0)');g.fillStyle=b;g.fillRect(0,1250,1080,670)}}
   else if(!s._drawn){g.fillStyle='#F2F2EF';g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(17,17,17,.3)';g.lineWidth=2;g.strokeRect(60,60,960,1800);g.textAlign='center';g.fillStyle='rgba(17,17,17,.55)';g.font='600 34px '+BRAND_SERIF;spaced(g,1,8);g.fillText(s.layout==='scene'?'SCENE PICTURE COMING':location.protocol==='file:'?'PRODUCT PHOTOGRAPH':'PHOTOGRAPH LOADING',540,1010);if(s.layout==='scene'){g.font='400 30px '+BRAND_SERIF;spaced(g,0);wrapLines(g,String(s.scene||''),760).slice(0,4).forEach((l,i)=>g.fillText(l,540,1070+i*42))}spaced(g,0)}
@@ -139,7 +153,7 @@ function renderBgSlide(g,s,img){const low=s.pos==='low';
   if(img){ /* framing: zoom (1–3) and focus [x,y] (0–1, the point of the photo to centre, e.g. the candle) */
     const z=Math.min(3,Math.max(1,s.zoom||1)),[fx,fy]=s.focus||[.5,.5],sc=Math.max(1080/img.naturalWidth,1920/img.naturalHeight)*z,w=img.naturalWidth*sc,h=img.naturalHeight*sc;
     g.drawImage(img,Math.min(0,Math.max(1080-w,540-fx*w)),Math.min(0,Math.max(1920-h,960-fy*h)),w,h);
-    if(s.voice==='creator')return; /* creator slides stay clean: the words are typed in TikTok */
+    if(s.voice==='creator'){if(s.textMode!=='app')ttText(g,s);return} /* TikTok-font words, or clean when the owner types them in TikTok */
     const gr=low?g.createLinearGradient(0,1560,0,820):g.createLinearGradient(0,0,0,980);gr.addColorStop(0,'rgba(12,14,12,'+(low?.66:.58)+')');gr.addColorStop(1,'rgba(12,14,12,0)');g.fillStyle=gr;if(low)g.fillRect(0,820,1080,740);else g.fillRect(0,0,1080,980)}
   else{const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#e7dfce');gr.addColorStop(1,'#cfc3ab');g.fillStyle=gr;g.fillRect(0,0,1080,1920);g.strokeStyle='rgba(60,45,30,.28)';g.lineWidth=4;g.setLineDash([26,18]);g.strokeRect(70,70,940,1780);g.setLineDash([]);
     g.textAlign='center';g.fillStyle='rgba(60,45,30,.55)';g.font='700 38px '+SANS;spaced(g,1,6);g.fillText('IMAGE PENDING',540,1000);spaced(g,0);g.font='400 32px '+SANS;g.fillText('ChatGPT makes this picture from the brief',540,1052)}

@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## ChatGPT readme brought up to date — 2026-11-19 (Claude)
+- README_FOR_CHATGPT.md: a "what changed" section (the one-time fix for the stuck PC, 2–3 posts at a time, words on the picture so the worker posts creator posts, no AI scenes, Molly Tea for No.02 only, verified results only, the brand skill), and the new screen names.
+
 ## Words on the picture in TikTok's own font — 2026-11-19 (Claude, owner chose option 2)
 - TikTok's posting API (used by Metricool) cannot add on-screen text, and driving TikTok Studio with AI is fragile and risks the account. So creator slides now carry their words drawn in **TikTok Sans** (TikTok's open-source font, SIL OFL, `src/assets/fonts/TikTokSans.woff2`), like TikTok's text tool: centred just below the top bar; white with a soft shadow on dark photos, black in a white rounded box on light photos (picked from the photo's brightness).
 - Default: words on the picture, so approved posts are posted by ChatGPT at 6 p.m. A switch on each post card ("I'll type them in TikTok") keeps clean pictures and the hand-posting flow; the choice is private (`.runtime/post-prefs.json`, `POST /api/post-prefs`).

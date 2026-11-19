@@ -199,5 +199,59 @@
   "note": "Owner asked for the candle centred and larger (2026-11-18). Crop only, no AI.",
   "bytes": 318253,
   "sha256": "f8e4a64fec4e01f63cea09400b3af6804b12a0b277e8f4d5096a27e1baea430b"
+ },
+ {
+  "file": "media/photo-36-studio-no01-close.jpg",
+  "sourceAssetId": 36,
+  "source": "assets/product-shoot/2026-11-19/36-studio-no01-close.webp",
+  "cropBox": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 328351,
+  "sha256": "a039da1522b0f5fc5bf640396bf4816bd65e7ecb3e6a6c2928d2049c9810d420"
+ },
+ {
+  "file": "media/photo-37-studio-no01-hero.jpg",
+  "sourceAssetId": 37,
+  "source": "assets/product-shoot/2026-11-19/37-studio-no01-hero.webp",
+  "cropBox": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 188151,
+  "sha256": "fbd96e05b6b6ed50581e04e625316bd15dfb1b4369498312ed778bf3ca86ff91"
+ },
+ {
+  "file": "media/photo-38-studio-no02-close.jpg",
+  "sourceAssetId": 38,
+  "source": "assets/product-shoot/2026-11-19/38-studio-no02-close.webp",
+  "cropBox": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "output": [
+   1080,
+   1920
+  ],
+  "brightness": 1,
+  "bytes": 342610,
+  "sha256": "5f1ea31c3778d50ea036974070fe6b8a34839482f5a362e89ae79810f534a833"
  }
 ]

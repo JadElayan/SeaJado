@@ -55,6 +55,11 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## New studio photos for No.01 and No.02 — 2026-11-19 (Claude)
+- Owner supplied AI studio shots. Label-checked against the live product facts and added: 36 No.01 close-up, 37 No.01 hero, 38 No.02 close-up (in `assets/product-shoot/2026-11-19/`, crops in `media/`).
+- Not added: the No.02 shot on the plain background says “Sit and stillness before nightfall” (the real label says “Silk”); a duplicate No.01 file; the No.04 shots are already assets 29 and 30.
+- The two No.02 posts now use the new close-up (38) instead of the crop from the “Shop Now” design (09).
+
 ## ChatGPT readme brought up to date — 2026-11-19 (Claude)
 - README_FOR_CHATGPT.md: a "what changed" section (the one-time fix for the stuck PC, 2–3 posts at a time, words on the picture so the worker posts creator posts, no AI scenes, Molly Tea for No.02 only, verified results only, the brand skill), and the new screen names.
 

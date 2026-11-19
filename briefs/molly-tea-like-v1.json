@@ -40,7 +40,7 @@
   "Real photos only.",
   "Molly Tea comparison is owner-confirmed for No. 02 only."
  ],
- "provenance": "Slide 1 is the owner’s photo of a Molly Tea drink (not our product, not AI). Slide 2 is the No. 02 studio image (asset 09), provenance unconfirmed so treated as AI-generated; the post carries the AI label. Label checked against asset 06.",
+ "provenance": "Slide 1 is the owner’s photo of a Molly Tea drink (not our product, not AI). Slide 2 is the No. 02 studio close-up (asset 38), AI-generated and supplied by the owner; label checked by Claude. The post carries the AI label.",
  "research": [
   {
    "url": "https://meiyacandlestudio.com/products/jasmine-white-tea-no-05",
@@ -78,14 +78,9 @@
    "n": 2,
    "pos": "top",
    "t": "you’ll probably like this candle",
-   "photo": "photo-09-studio-no02-hero.jpg",
-   "asset": 9,
+   "photo": "photo-38-studio-no02-close.jpg",
+   "asset": 38,
    "ai": true,
-   "focus": [
-    0.5,
-    0.42
-   ],
-   "zoom": 1.4,
    "s": "link in bio · meiyacandlestudio.com",
    "cta": true
   }

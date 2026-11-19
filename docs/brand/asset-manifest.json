@@ -448,5 +448,53 @@
   "aiGenerated": false,
   "needsReview": false,
   "notOurProduct": true
+ },
+ {
+  "id": 36,
+  "file": "assets/product-shoot/2026-11-19/36-studio-no01-close.webp",
+  "description": "No.01 Yuzu & Sweet Orange studio close-up on warm grey, label large and sharp",
+  "width": 941,
+  "height": 1672,
+  "sha256": "e73d7dd33177ee209468fa1331d734125fb36441b18de425c783f186a5d2fc49",
+  "provenance": "AI-generated studio image supplied by the owner on 2026-11-19. Label checked by Claude against the live product facts: Yuzu & Sweet Orange, No. 01, 240G / 8.5 OZ., Yuzu · Sweet Orange · Green Tea, SOY WAX · BAMBOO WICK · HAND-MADE, “Refreshing citrus on a summer afternoon” all match.",
+  "use": "Product photograph for slides; posts using it must carry the TikTok AI-generated label",
+  "exactDuplicateOf": null,
+  "scent": "01",
+  "crop": "media/photo-36-studio-no01-close.jpg",
+  "aiGenerated": true,
+  "needsReview": false,
+  "labelCheck": "passed 2026-11-19 (Claude)"
+ },
+ {
+  "id": 37,
+  "file": "assets/product-shoot/2026-11-19/37-studio-no01-hero.webp",
+  "description": "No.01 Yuzu & Sweet Orange studio hero on warm grey, centred with space above",
+  "width": 941,
+  "height": 1672,
+  "sha256": "66a3a39f2379add801f6352df1cae6529506cc6c5750873a5138dbaaca601df3",
+  "provenance": "AI-generated studio image supplied by the owner on 2026-11-19. Label checked by Claude against the live product facts: Yuzu & Sweet Orange, No. 01, 240G / 8.5 OZ., Yuzu · Sweet Orange · Green Tea, SOY WAX · BAMBOO WICK · HAND-MADE, “Refreshing citrus on a summer afternoon” all match.",
+  "use": "Product photograph for slides; posts using it must carry the TikTok AI-generated label",
+  "exactDuplicateOf": null,
+  "scent": "01",
+  "crop": "media/photo-37-studio-no01-hero.jpg",
+  "aiGenerated": true,
+  "needsReview": false,
+  "labelCheck": "passed 2026-11-19 (Claude)"
+ },
+ {
+  "id": 38,
+  "file": "assets/product-shoot/2026-11-19/38-studio-no02-close.webp",
+  "description": "No.02 Jasmine & White Tea studio close-up at an angle on warm grey",
+  "width": 941,
+  "height": 1672,
+  "sha256": "66f24584d5cc8aa3b647a3910f902515be382279995ef0f31ce1d3b06791e7fd",
+  "provenance": "AI-generated studio image supplied by the owner on 2026-11-19. Label checked by Claude against the live product facts: Jasmine & White Tea, No. 02, 240G / 8.5 OZ., Jasmine · White Tea · Soft Sandalwood, SOY WAX · BAMBOO WICK · HAND-MADE, “Silk and stillness before nightfall” all match.",
+  "use": "Product photograph for slides; posts using it must carry the TikTok AI-generated label",
+  "exactDuplicateOf": null,
+  "scent": "02",
+  "crop": "media/photo-38-studio-no02-close.jpg",
+  "aiGenerated": true,
+  "needsReview": false,
+  "labelCheck": "passed 2026-11-19 (Claude)"
  }
 ]

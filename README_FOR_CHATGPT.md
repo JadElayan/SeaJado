@@ -38,7 +38,7 @@ Four scents, each $24.99: No.01 Yuzu & Sweet Orange, No.02 Jasmine & White Tea, 
 
 ## Posts the owner posts by hand
 
-Creator posts made after 2026-11-18 have their words typed in the TikTok app, so the owner posts them. `claim` refuses them; never upload one through Metricool. The owner marks each as posted with its TikTok link, and from then on you read its numbers like any other post.
+Creator posts normally carry their words on the picture (TikTok's own font), so you post them like any other queued post. Only a post the owner switched to **I'll type them in TikTok** is posted by hand: `claim` refuses it; never upload one through Metricool. The owner marks each as posted with its TikTok link, and from then on you read its numbers like any other post.
 
 ## Removed posts
 

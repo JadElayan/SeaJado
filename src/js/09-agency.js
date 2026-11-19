@@ -58,10 +58,12 @@ function replyCheck(text,products){const issues=[],t=String(text||'');
    format sells a moment, a comparison or the label art, never "buy our candle". */
 const ACCOUNTS={
   '@meiyacandlestudio':{voice:'brand',label:'Brand catalogue',frames:[3,5],about:'Quiet, editorial: the real product, one scent per post, label art as the signature.'},
-  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[2,8],ownerPosts:true,about:'Simple, like a person’s post: clean photos, a few plain words per slide added with TikTok’s own text tool, ending with “link in bio”. The owner posts these in the TikTok app.'}};
+  '@matchastudy56':{voice:'creator',label:'Creator slideshows',frames:[2,8],about:'Simple, like a person’s post: real photos with a few plain words in TikTok’s own font, ending with “link in bio”.'}};
 /* Creator slides are clean pictures: their words are typed in the TikTok app (owner decision 2026-11-18), so TikTok indexes them
    and they look native. A clean picture cannot carry that text through Metricool, so the owner posts these and marks them posted. */
-const textInApp=account=>!!(ACCOUNTS[account]&&ACCOUNTS[account].ownerPosts);  /* new posts on this account get their words in TikTok */
+/* Creator posts carry their words on the picture in TikTok's own font (TikTok Sans), so the worker can post them. A post set to
+   textMode 'app' is left clean instead: the owner types the words in TikTok and posts it by hand. */
+const textInApp=brief=>!!(brief&&ACCOUNTS[brief.account]&&ACCOUNTS[brief.account].voice==='creator'&&brief.textMode==='app');
 const ownerPosts=c=>!!(c&&c.textInApp===true);  /* this saved post is posted by the owner */
 const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,LINK_CTA=/link in bio|meiyacandlestudio\.com/i,PERSONAL=/\b(you|your|you're|you'll|i|i'm|my|me|pov)\b/i;
 const FORMATS={

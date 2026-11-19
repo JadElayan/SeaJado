@@ -30,3 +30,5 @@ test('a file that differs only in line endings does not block updates',async()=>
  await writeFile(path.join(up,'.gitattributes'),'*.txt text eol=lf\n');g(up,'add','.gitattributes');g(up,'commit','-qm','attrs');g(up,'push','-q','origin','main');
  g(pc,'pull','-q');assert.notEqual(g(pc,'status','--porcelain','--untracked-files=no'),'','the copy looks changed although nobody edited it');
  await push('2');const out=run(pc);assert.match(out,/Updated from/,out);assert.equal(await readFile(path.join(pc,'a.txt'),'utf8'),'2');});
+test('GitHub unreachable: it starts the version it has and says what to do, never hanging on a password prompt',async()=>{const {pc}=await setup();
+ g(pc,'remote','set-url','origin',path.join(path.dirname(pc),'missing.git'));const out=run(pc);assert.match(out,/^Update skipped: (Could not reach GitHub|GitHub needs you to sign in)/,out);});

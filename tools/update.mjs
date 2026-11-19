@@ -4,7 +4,7 @@
 import {execFileSync} from 'node:child_process';import path from 'node:path';import {fileURLToPath} from 'node:url';import {existsSync} from 'node:fs';
 const root=process.env.SEAJADO_ROOT?path.resolve(process.env.SEAJADO_ROOT):path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const port=Number(process.env.PORT||4175);
-const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:30000}).trim();
+const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:30000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}}).trim();  /* never hang waiting for a password */
 export async function update({checkRunning=true}={}){let rescued='';
  if(!existsSync(path.join(root,'.git')))return{status:'skipped',reason:'This folder is not a git copy (for example a ZIP download), so it cannot update itself. See README.md, "Updating".'};
  try{git('--version')}catch{return{status:'skipped',reason:'Git is not installed, so the app cannot check for updates.'}}
@@ -18,7 +18,10 @@ export async function update({checkRunning=true}={}){let rescued='';
  const left=git('status','--porcelain','--untracked-files=no').split('\n').filter(Boolean).map(l=>l.replace(/^\s*\S+\s+/,'')),eolOnly=left.length>0&&left.every(f=>{try{git('diff','--quiet','--ignore-cr-at-eol','--',f);return true}catch{return false}});
  if(left.length&&!eolOnly)return{status:'skipped',reason:'This copy has local changes to project files. Updating could overwrite them, so nothing was changed. Ask Claude or Codex to save them on a branch first.'};
  const before=git('rev-parse','HEAD');
- try{git('fetch','--quiet','origin','main')}catch{return{status:'skipped',reason:'Could not reach GitHub (offline, or not signed in). Starting the version you have ('+before.slice(0,7)+').',commit:before}}
+ try{git('fetch','--quiet','origin','main')}catch(e){const err=String(e.stderr||e.message||'');
+   /* the repository is private: a computer that never signed in to GitHub cannot fetch, and this background check cannot show a sign-in window */
+   if(/authentication|could not read username|terminal prompts disabled|repository not found|403|401|permission denied|credential/i.test(err))return{status:'skipped',reason:'GitHub needs you to sign in once on this computer. Close the app, open PowerShell in the project folder and run: git pull  (a GitHub sign-in window opens; sign in with the account that owns SeaJado). Then start the app again. Running the version you have ('+before.slice(0,7)+').',commit:before,needsSignIn:true};
+   return{status:'skipped',reason:'Could not reach GitHub (no internet, or GitHub is down). Running the version you have ('+before.slice(0,7)+'). It tries again next time you start the app.',commit:before}}
  const remote=git('rev-parse','origin/main');if(remote===before)return{status:'current',reason:rescued+'Up to date ('+before.slice(0,7)+').',commit:before};
  let ancestor=true;try{git('merge-base','--is-ancestor','HEAD','origin/main')}catch{ancestor=false}
  if(!ancestor)return{status:'skipped',reason:'This copy has commits that are not on GitHub, so it cannot be fast-forwarded. Nothing was changed; ask Claude or Codex to sort it out.',commit:before};

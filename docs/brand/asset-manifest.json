@@ -496,5 +496,80 @@
   "aiGenerated": true,
   "needsReview": false,
   "labelCheck": "passed 2026-11-19 (Claude)"
+ },
+ {
+  "id": 39,
+  "file": "media/photo-39-matcha-latte-with-latte-art-top-down-on-.jpg",
+  "width": 1536,
+  "height": 2048,
+  "description": "Matcha latte with latte art, top-down on a wooden table",
+  "sha256": "c633ca93e7735a9cb45a3ebc3ebde0f2de8e2874c4b93da50abe78d22a789797",
+  "scent": null,
+  "notOurProduct": true,
+  "aiGenerated": false,
+  "needsReview": false,
+  "exactDuplicateOf": null,
+  "provenance": "Real photo from wordpress via Openverse, CC0 1.0 by Gabriella Hawkins: free for commercial use, no credit or permission needed. Page: https://wordpress.org/photos/photo/45669caef8/",
+  "use": "Picture of the thing a post compares the candle to (slide 1). Not our product.",
+  "source": {
+   "site": "wordpress",
+   "page": "https://wordpress.org/photos/photo/45669caef8/",
+   "creator": "Gabriella Hawkins",
+   "license": "cc0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "openverseId": "c68f5b06-3a69-4cc9-a24e-94381b52907a",
+   "title": "Closeup of a cup of warm matcha Tea. The images if filled with the surface of the beverage, which is green with a white flower in the foam."
+  },
+  "crop": "media/photo-39-matcha-latte-with-latte-art-top-down-on-.jpg"
+ },
+ {
+  "id": 40,
+  "file": "media/photo-40-mandarins-growing-on-the-tree-green-leav.jpg",
+  "width": 1536,
+  "height": 2048,
+  "description": "Mandarins growing on the tree, green leaves",
+  "sha256": "2b8a6da14f7122dd1969627afcc4bd9b8d417fe5aabaf01e351ec61043ffc1b2",
+  "scent": null,
+  "notOurProduct": true,
+  "aiGenerated": false,
+  "needsReview": false,
+  "exactDuplicateOf": null,
+  "provenance": "Real photo from wordpress via Openverse, CC0 1.0 by Jennifer Bourn: free for commercial use, no credit or permission needed. Page: https://wordpress.org/photos/photo/15361f9890/",
+  "use": "Picture of the thing a post compares the candle to (slide 1). Not our product.",
+  "source": {
+   "site": "wordpress",
+   "page": "https://wordpress.org/photos/photo/15361f9890/",
+   "creator": "Jennifer Bourn",
+   "license": "cc0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "openverseId": "813ce430-64dc-451e-9100-a28eb4bbb3b2",
+   "title": "Tree Ripe Satsuma Mandarin Orange Citrus Fruit"
+  },
+  "crop": "media/photo-40-mandarins-growing-on-the-tree-green-leav.jpg"
+ },
+ {
+  "id": 41,
+  "file": "media/photo-41-small-wrapped-gift-with-a-cup-of-tea-on-.jpg",
+  "width": 3767,
+  "height": 5651,
+  "description": "Small wrapped gift with a cup of tea on a Christmas table",
+  "sha256": "1d26fa1903fe5a9c5b0add7d07634fb087890922c7cf5decb35aa0d5a0327ad7",
+  "scent": null,
+  "notOurProduct": true,
+  "aiGenerated": false,
+  "needsReview": false,
+  "exactDuplicateOf": null,
+  "provenance": "Real photo from stocksnap via Openverse, CC0 1.0 by Travel Photographer: free for commercial use, no credit or permission needed. Page: https://stocksnap.io/photo/christmas-gift-GR1IOWJQEH",
+  "use": "Picture of the thing a post compares the candle to (slide 1). Not our product.",
+  "source": {
+   "site": "stocksnap",
+   "page": "https://stocksnap.io/photo/christmas-gift-GR1IOWJQEH",
+   "creator": "Travel Photographer",
+   "license": "cc0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "openverseId": "4428bf29-c595-4200-a345-814e8a0ceb64",
+   "title": "Christmas Gift"
+  },
+  "crop": "media/photo-41-small-wrapped-gift-with-a-cup-of-tea-on-.jpg"
  }
 ]

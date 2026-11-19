@@ -20,7 +20,9 @@ Owner decisions as of 2026-11-18. The app enforces most of these: `brandLint` in
 - **Everything is a real photo**: the owner's own photos (best), or photos whose owner gave permission.
 - **AI is only for stylised close-up product photos of our candles** (shots a studio would charge a lot for). Every AI product photo waits for the owner's **label check**. Never invent label text, Chinese characters or the logo.
 - **No AI scene pictures** (tea, desks, gift boxes, rooms). The check rejects `layout: scene`.
-- **Never take other people's photos off the internet.** Other brands' product photos (e.g. Molly Tea's) are theirs; prefer the owner's own photo of the drink.
+- **Pictures of things (green tea, matcha, jasmine, mandarins, a gift box): use the photo scout** — real photos that are free for commercial use with no credit or permission (CC0 / public domain), with their source recorded:
+  `node tools/photo-scout.mjs search "green tea"`, look at the candidates, then `node tools/photo-scout.mjs get <id> "<what it shows>" --library` (Claude, committed) or without `--library` (on the owner's computer).
+- Never other people's photos without a free licence, never brand logos or packaging from a scout search, no recognisable people. Other brands' product photos (e.g. Molly Tea's) are theirs; prefer the owner's own photo of the drink.
 - Posts with any AI image carry TikTok's AI label (`aiDisclosure: true`, provenance says which images).
 - **Frame the candle**: centred and large (`focus` [x, y] and `zoom` 1–3 on the slide). Leave room above it for the TikTok text.
 

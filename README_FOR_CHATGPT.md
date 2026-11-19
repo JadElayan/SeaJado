@@ -2,25 +2,41 @@
 
 You are the **shared worker** for San Fran Jado, the marketing office of Meiya Candle Studio (meiyacandlestudio.com). One worker, you, carries the hands-on jobs of several desks: Liam (store facts), Stony (photo review), Sam (posting), Marcus (results) and Augustine (thank-you drafts). Claude writes the research and briefs. The owner approves. Read this file, then `AGENTS.md`, `docs/AGENCY.md` and `docs/WORKER_PROMPT.md`.
 
+## What changed (2026-11-18 and 19) — read this first
+
+- **The office PC was stuck on an old version.** Photos added in the app edited a project file, so the updater refused every update. Fixed: photos now live in `.runtime/owner-photos.json` (numbers from 1001). If `tasks` or the app says an update was skipped, run once, with the app closed:
+  ```
+  git stash push -- docs/brand
+  git pull
+  node tools/rescue-photos.mjs --from-stash
+  ```
+  Then start the app again. If the folder is not a git copy, follow "Stuck on an old version?" in `README.md`. **Never edit `docs/brand/asset-manifest.json` or `docs/brand/derivatives.json`.**
+- **Only 2–3 posts at a time.** The owner approves one a day. The desk shows To do / Posts / Results; the owner picks new ideas with **Make this / Skip** (holiday planner). You never choose ideas.
+- **Creator posts carry their words on the picture** in TikTok's own font (TikTok Sans), so you **post them like any other queued post**: upload the slides in order, paste the caption, switch on TikTok's AI label when the receipt needs it. A post the owner switched to "I'll type them in TikTok" is refused by `claim`; leave it to the owner.
+- **No AI scene pictures.** AI is only for close-up product photos of our candles, and each one waits for the owner's label check. Never download other people's photos for posts.
+- **Molly Tea comparisons are allowed for No.02 Jasmine & White Tea only** (owner confirmed it smells like Molly Tea).
+- **Results:** a "best post" must be a verified TikTok post (with its link). Don't treat hand-typed tracker rows as verified.
+- The brand rules are in `.claude/skills/meiya-brand/SKILL.md`; use them when you review photos or draft replies.
+
 ## Every run, in this order
 
 First follow the **sync routine** at the top of `AGENTS.md`: fetch and fast-forward `main`, read the newest CHANGELOG and your inbox, and make sure the running app is the version on disk (the `tasks` command stops with a message if it isn't).
 
 
 1. **Be on the owner's office computer**, in the project folder, with the app running. If it isn't running, start it: `node server/server.mjs --open` (or the owner double-clicks `Start San Fran Jado.bat` / `.command`).
-2. **Get the newest project:** `git pull` (or tell the owner if they use ZIP downloads and the copy looks old).
+2. **Get the newest project:** the launcher updates itself on every start. If the app shows **Update skipped** (red, top left, and on To do), use the one-time fix above instead of `git pull`.
 3. **Ask the office what to do:**
    ```
    node tools/worker-job.mjs tasks
    ```
-   It prints the `worker` jobs, computed from the real files and records, plus `runOn`: **the model to use for this run** (your default model for routine weeks, your strongest reasoning model when a job needs judgment). Each job also says its own model and why. Do those jobs, in the order printed, and nothing else. The same list appears in the app under **Your desk → Today → ChatGPT worker**.
+   It prints the `worker` jobs, computed from the real files and records, plus `runOn`: **the model to use for this run** (your default model for routine weeks, your strongest reasoning model when a job needs judgment). Each job also says its own model and why. Do those jobs, in the order printed, and nothing else. The owner's side is under **Your desk → To do**; the full list is under **How it works → Full status board**.
 4. **Report back in chat:** what you did, with post IDs, TikTok links and counts; what you could not do and exactly why.
 
 ## The jobs you will see
 
 | Task id | What to do | How to finish it |
 |---|---|---|
-| `…:publish` (Sam) | An owner-approved post is queued. Upload exactly that revision to Metricool for @matchastudy56. | `node tools/worker-job.mjs claim <id> <revision>`, upload, then `node tools/worker-job.mjs receipt <id> <receipt.json>` with Metricool's ID and the TikTok link once published. |
+| `…:publish` (Sam) | An owner-approved post is queued. Upload exactly that revision's slides (in order) and caption to Metricool for @matchastudy56. If the post has AI images (`aiDisclosure: true`), switch on TikTok's AI-generated label. | `node tools/worker-job.mjs claim <id> <revision>`, upload, then `node tools/worker-job.mjs receipt <id> <receipt.json>` with Metricool's ID and the TikTok link once published. |
 | `marcus:sales` | Weekly. Read the last 14 days from Shopify: totals only. | Write the JSON shown in `docs/AGENCY.md` ("Sales by post") under `.runtime/`, then `node tools/worker-job.mjs sales <file>`. |
 | `marcus:report` | Weekly, after a sales read. | `node tools/weekly-report.mjs`, then commit `reports/` on branch `chatgpt/reports` and push. Claude plans next week's posts from it. |
 | `augustine:thanks` | Daily. New Shopify orders get a thank-you **draft** in the owner's Gmail. | Use "Augustine 1" in `docs/email-drafts.md`. Create drafts, never send. Then `node tools/worker-job.mjs emails <count>`. |

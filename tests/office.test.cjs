@@ -37,8 +37,9 @@ ok('left panel: date, things to do, next run',/things? to do|Nothing to do/.test
 ok('To do shows the holiday planner and at most 4 idea cards',await p.locator('.owCal li').count()>=1&&await p.locator('.owIdea').count()<=4&&await p.locator('.owIdeas h2').count()===1);
 await p.click('.owTabs button[data-k=posts]');await p.waitForTimeout(800);
 ok('Posts: one card per post, hook tests inside their original, a step bar each',await p.locator('.owCard').count()===3&&await p.locator('.owVariants').count()===3&&await p.locator('.owSteps').count()===3,String(await p.locator('.owCard').count()));
-ok('creator posts carry their words on the picture by default, with a switch to type them in TikTok instead',await p.locator('.owWords').count()===0&&await p.locator('.owSwitch').count()===3&&await p.locator('.owSwitch button[aria-pressed=true]:has-text("On the picture")').count()===3);
+ok('creator posts carry their words on the picture by default, with a switch to type them in TikTok instead',await p.locator('.owWords').count()===0&&await p.locator('.owSwitch').count()===6&&await p.locator('.owSwitch button[aria-pressed=true]:has-text("On the picture")').count()===3);
 await p.locator('.owCard >> nth=0 >> button:has-text("See it on a phone")').click();await p.waitForTimeout(500);
+ok('TikTok Shop is live: posts default to a product link and the last words say “tap the link below”',await p.locator('.owSwitch button[aria-pressed=true]:has-text("Product link")').count()===3&&await p.evaluate(()=>SHOWS.filter(s=>!s.brief.variantOf).every(s=>/tap the link below/.test(s.slides.map(x=>[x.t,x.s].join(' ')).join(' '))&&!/link in bio/.test(s.slides.map(x=>[x.t,x.s].join(' ')).join(' ')))));
 ok('phone preview opens at 9:16',await p.locator('.owPhone').count()===1&&await p.evaluate(()=>{const r=document.querySelector('.owPhone').getBoundingClientRect();return Math.abs(r.height/r.width-16/9)<.12}));
 await p.keyboard.press('ArrowRight');await p.keyboard.press('Escape');await p.waitForTimeout(300);
 ok('Escape closes only the preview',await p.locator('.owModal').count()===0&&await p.locator('.owRoot').count()===1);

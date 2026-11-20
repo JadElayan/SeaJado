@@ -140,3 +140,17 @@ test('ideas: owner picks Make this or Skip (same-origin only); the choice reache
  let a=await (await fetch(base+'/api/agency')).json();assert.ok(a.plan.chosen.some(i=>i.id==='shop-small'));assert.ok(a.claude.some(t=>t.id==='idea:shop-small'));
  assert.equal((await post('/api/ideas',{id:'shop-small',action:'undo'},o)).status,200);
  a=await (await fetch(base+'/api/agency')).json();assert.ok(!a.plan.chosen.some(i=>i.id==='shop-small'));});
+test('full TikTok post: title, caption with hashtags, settings; caption edits pass Stony’s check; TikTok Shop posts are finished by the owner',async()=>{const o={Origin:base},W={'X-Seajado-Worker':token},id='jasmine-gift-v1';
+ assert.equal((await post('/api/caption',{id,caption:'nice'},o)).status,400,'a caption without the website and hashtags fails the check');
+ assert.equal((await post('/api/caption',{id,caption:'gift idea for your Molly Tea friend: No. 02 Jasmine & White Tea. meiyacandlestudio.com #mollytea #giftideas'})).status,403,'same-origin only');
+ const ok=await (await post('/api/caption',{id,caption:'gift idea for your Molly Tea friend: No. 02 Jasmine & White Tea. meiyacandlestudio.com #mollytea #giftideas'},o)).json();assert.match(ok.caption,/#giftideas/);
+ for(let n=1;n<=2;n++)assert.equal((await post('/api/slides',{id,n,png:PNG},o)).status,200);
+ const c=(await (await post('/api/briefs/submit',{id},o)).json()).campaign;
+ assert.equal(c.caption,ok.caption,'your edited caption is the one posted');assert.equal(c.tiktok.title,'gift idea for your Molly Tea friend');assert.deepEqual(c.tiktok.hashtags,['#mollytea','#giftideas']);
+ assert.equal(c.tiktok.aiLabel,true);assert.equal(c.tiktok.publishMode,'notify','TikTok Shop is live, so the owner adds the product link');assert.deepEqual(c.tiktok.products,['No.02 Jasmine & White Tea']);
+ const edited=await (await post('/api/caption',{id,caption:ok.caption+' ✨'},o)).json();assert.match(edited.campaign.caption,/✨/,'editable while it waits for you');
+ await post('/api/approve',{id,revision:c.revision},o);assert.equal((await post('/api/caption',{id,caption:ok.caption},o)).status,400,'not after approval');
+ const cl=(await (await post('/api/worker/claim',{id,revision:c.revision},W)).json()).campaign;
+ await post('/api/worker/receipt',{id,claimId:cl.claimId,result:{status:'scheduled',providerId:'mc-1',evidence:'Metricool mc-1 scheduled, auto publish off',disclosures:{aiGenerated:true}}},W);
+ let a=await (await fetch(base+'/api/agency')).json();const pp=a.posts.find(p=>p.id===id);assert.ok(a.you.some(t=>t.post===id&&t.action&&t.action.type==='posted'),'after scheduling, your To do says add the link and post: '+JSON.stringify({status:pp&&pp.campaignStatus,cur:pp&&pp.current,st:pp&&pp.stages.slice(-3),cl:cl.status}));
+ const done=await (await post('/api/posted',{id,url:'https://www.tiktok.com/@matchastudy56/video/123'},o)).json();assert.equal(done.campaign.status,'published');});

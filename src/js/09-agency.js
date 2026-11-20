@@ -64,8 +64,12 @@ const ACCOUNTS={
 /* Creator posts carry their words on the picture in TikTok's own font (TikTok Sans), so the worker can post them. A post set to
    textMode 'app' is left clean instead: the owner types the words in TikTok and posts it by hand. */
 const textInApp=brief=>!!(brief&&ACCOUNTS[brief.account]&&ACCOUNTS[brief.account].voice==='creator'&&brief.textMode==='app');
-const ownerPosts=c=>!!(c&&c.textInApp===true);  /* this saved post is posted by the owner */
-const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,LINK_CTA=/link in bio|meiyacandlestudio\.com/i,PERSONAL=/\b(you|your|you're|you'll|i|i'm|my|me|pov)\b/i;
+const ownerPosts=c=>!!(c&&c.textInApp===true);
+/* TikTok Shop: a post with a product link is scheduled by the worker with auto-publish off; TikTok notifies the owner, who adds the
+   product link (Add link → Products) and posts. The API cannot attach product links. Its last words say "tap the link below". */
+const shopPost=c=>!!(c&&c.tiktok&&c.tiktok.publishMode==='notify');
+const shopWords=t=>String(t||'').replace(/link in bio/gi,'tap the link below');  /* this saved post is posted by the owner */
+const SAVE_PROMPT=/\bsave (this|it)\b|keep this|bookmark/i,LINK_CTA=/link in bio|link below|meiyacandlestudio\.com/i,PERSONAL=/\b(you|your|you're|you'll|i|i'm|my|me|pov)\b/i;
 const FORMATS={
   'scent-scene':{account:'@meiyacandlestudio',name:'Scent as a scene',structure:'Hero photo with the store’s scene line → the candle name → the exact fragrance notes → a quiet close to the website.',why:'Scent is invisible on screen; a named moment (Margiela-style) and exact notes do the work.',needsNotes:true},
   'label-art':{account:'@meiyacandlestudio',name:'The label is the art',structure:'The jar or label close-up → what the artwork shows → which scent it belongs to → close.',why:'A recognisable visual code (Le Labo’s labels) is what makes a quiet brand account memorable.'},
@@ -130,6 +134,7 @@ function brandLint(brief,products,decisions){
   /* offers and prices: only what the owner confirmed and the store shows */
   const off=(products&&products.offers)||{},allowed=new Set(prods.map(p=>Number(p.price)));if(off.freeShipping&&off.freeShipping.live)allowed.add(off.freeShipping.threshold);if(off.bundle&&off.bundle.live)allowed.add(off.bundle.price);
   for(const m of text.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g))if(!allowed.has(Number(m[1])))issues.push('Mentions the price “'+m[0]+'”, which is not a current price or confirmed offer.');
+  if(/link below|tiktok shop/i.test(text)&&!(off.tiktokShop&&off.tiktokShop.live))issues.push('Points to a TikTok Shop link, but TikTok Shop is not confirmed live.');
   if(/free shipping/i.test(text)&&!(off.freeShipping&&off.freeShipping.live))issues.push('Mentions free shipping, which is not confirmed.');
   if(/\bbundle\b/i.test(text)&&!(off.bundle&&off.bundle.live))issues.push('Mentions a bundle, which is not confirmed.');
   if(/donat|charit|give back|\bprofits?\b/i.test(text)){const d=off.donation;
@@ -229,6 +234,7 @@ function agencyState(input){
     else if(c.status==='queued'&&c.account&&!(tools.connectedAccounts||['@matchastudy56']).includes(c.account))st.push(stageOf('publish','blocked','Metricool is not connected to '+c.account+' yet, so the worker cannot post it. Connect that account in Metricool, or post it yourself with the post package.','you'));
     else if(c.status==='queued')st.push(stageOf('publish','active','You approved it in the app, which authorizes publishing this exact version. Waiting for the ChatGPT worker to send it to Metricool.','worker'));
     else if(c.status==='publishing')st.push(stageOf('publish','active','The worker has claimed it. No confirmation yet.','worker'));
+    else if(c.status==='scheduled'&&shopPost(c))st.push(stageOf('publish','active','Scheduled with the shop link step. When TikTok notifies you, tap Add link → Products → '+((c.tiktok.products||[]).join(', ')||'the candle')+', then Post. Then press Mark as posted with the link.','you'));
     else if(c.status==='scheduled')st.push(stageOf('publish','active','Scheduled in Metricool. Not published until a TikTok link is recorded.','worker'));
     else if(c.status==='uncertain')st.push(stageOf('publish','blocked','The result is unknown. Check Metricool before anything is retried.','you'));
     else if(c.status==='published')st.push(stageOf('publish','done','Published'+(c.url?': '+c.url:'')+'.'));
@@ -277,6 +283,7 @@ function agencyState(input){
     const t={id:p.id+':'+s.key,agent:s.agent,by:s.by||'worker',post:p.id,title:p.title,stage:s.key,state:s.state,text:s.text};
     if(s.key==='slides'&&s.by==='you')t.action={type:'submit',id:p.id,label:'Build slides and send to my review'};
     if(s.key==='approval')t.action={type:'review',id:p.id,label:'Open and review'};
+    if(s.key==='publish'&&p.campaignStatus==='scheduled'&&s.by==='you')t.action={type:'posted',id:p.id,label:'Mark as posted'};
     if(s.key==='publish'&&p.campaignStatus==='queued'){if(s.by==='you')t.action={type:'posted',id:p.id,label:'Mark as posted'};else t.command='node tools/worker-job.mjs claim '+p.id+' '+p.revision}
     if(s.key==='publish'&&p.campaignStatus==='uncertain')t.action={type:'review',id:p.id,label:'Open the record'};
     add(t)}
@@ -394,7 +401,7 @@ function workerPrompt(a){
     'If a job cannot be done, say exactly why and leave it as it is. Finish by listing what you did with IDs and links.');
   return L.join('\n')}
 
-if(typeof module==='object'&&module.exports)module.exports={holidayPlan,ACCOUNTS,FORMATS,ownerPosts,textInApp,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
+if(typeof module==='object'&&module.exports)module.exports={shopPost,shopWords,holidayPlan,ACCOUNTS,FORMATS,ownerPosts,textInApp,agencyState,brandLint,replyCheck,workerPrompt,expandBriefs,routeModel,deskModel,MODEL_TIERS,AGENCY_DESK_MODELS,AGENCY_STAGES,AGENCY_EDGES,AGENCY_NAMES};
 
 /* ---------- SALES BY POST (Marcus) ----------
    The worker reads Shopify once a week and imports totals only (no customer data):

@@ -55,6 +55,12 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Complete TikTok posts, caption editing, and TikTok Shop — 2026-11-20 (Claude, owner request)
+- Every post is saved as a complete TikTok post (`tiktok`: title, caption with hashtags, auto music on, comments on, AI label), and it is part of what you approve (approval fingerprint). ChatGPT posts exactly that.
+- **Edit caption** on each post card: Stony's check runs on the new caption; before the post is on your desk it is kept privately and used when the slides are made; while it waits for you the saved post is updated; never after approval.
+- **TikTok Shop** (owner set it up): live in `products.json` offers. On @matchastudy56 posts default to a product link: the last words read "tap the link below", ChatGPT schedules the post in Metricool with auto-publish off, TikTok notifies you, you add the product link and post, then **Mark as posted**. TikTok's posting API and Metricool cannot attach product links. A switch per post turns it off (ChatGPT posts directly, "link in bio").
+- Tests: 83 backend and 75 browser checks pass.
+
 ## Photo scout, and a clear message when GitHub needs a sign-in — 2026-11-19 (Claude)
 - `tools/photo-scout.mjs`: real photos of things (tea, matcha, fruit, gifts) instead of AI pictures. Searches Openverse and keeps only CC0 / public-domain photos (free for commercial use, no credit or permission), records the source, licence and page; saves to the private list on the owner's computer, or to the shared library with `--library`. Retries when the library is slow; refuses non-free licences and non-JPEGs.
 - First finds added to the library: 39 matcha latte art, 40 mandarins on the tree (Lunar New Year), 41 small gift with tea on a Christmas table. "if you like matcha" now opens with photo 39 instead of a Molly Tea-branded cup.

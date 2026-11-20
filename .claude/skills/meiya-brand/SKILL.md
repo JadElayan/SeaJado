@@ -31,8 +31,9 @@ Owner decisions as of 2026-11-18. The app enforces most of these: `brandLint` in
 - We sell candles, not Molly Tea: the drink appears **once (slide 1)**, and every other slide is our candle.
 - Never compare any other candle with another brand's product.
 
-## 4. Link in bio
-- Every post ends with **"link in bio · meiyacandlestudio.com"** (no TikTok Shop yet).
+## 4. Where to buy
+- **TikTok Shop is live (2026-11-20).** Write the last slide as "link in bio · meiyacandlestudio.com"; on @matchastudy56 the app turns it into **"tap the link below"** when the post carries a product link (default). The product link itself is added by the owner in TikTok when posting (the API cannot).
+- Captions still include meiyacandlestudio.com.
 
 ## 5. Fonts and the label look
 - Headings: **Cormorant Garamond** (bundled in `src/assets/fonts/`); body: EB Garamond; small spaced uppercase details; Arial only for tiny supporting text.

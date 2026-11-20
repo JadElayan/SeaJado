@@ -9,8 +9,10 @@ let owTab='todo',owFocus=null;
 const owShow=id=>SHOWS.find(s=>s.id===id);
 /* words on the picture (default) or typed in TikTok: the owner's choice per post, applied to the slides drawn here */
 let owPrefs={};
-function owApplyPrefs(){for(const s of SHOWS){const id=s.brief.variantOf||s.id,m=(owPrefs[s.id]||owPrefs[id]||{}).textMode||s.brief.textMode||'picture';s.brief.textMode=m;s.slides.forEach(x=>x.textMode=m)}}
-async function owLoadPrefs(){if(!/^https?:$/.test(location.protocol))return;try{owPrefs=(await (await fetch('/api/post-prefs',{cache:'no-store'})).json()).prefs||{};owApplyPrefs()}catch{}}
+const owShopLive=()=>{const o=((window.MEIYA_DATA||{}).products||{}).offers||{};return!!(o.tiktokShop&&o.tiktokShop.live)};
+const owShopOn=s=>owShopLive()&&s.brief.account==='@matchastudy56'&&((owPrefs[s.id]||owPrefs[s.brief.variantOf]||{}).shop!==false);
+function owApplyPrefs(){for(const s of SHOWS){const id=s.brief.variantOf||s.id,pr=owPrefs[s.id]||owPrefs[id]||{},m=pr.textMode||s.brief.textMode||'picture',shop=owShopOn(s);s.brief.textMode=m;s.slides.forEach(x=>{x.textMode=m;if(x._t0===undefined){x._t0=x.t;x._s0=x.s}x.t=shop?shopWords(x._t0):x._t0;x.s=x._s0&&(shop?shopWords(x._s0):x._s0)});if((owPrefs[s.id]||{}).caption)s.brief.caption=owPrefs[s.id].caption}}
+async function owLoadPrefs(){if(!/^https?:$/.test(location.protocol)){owApplyPrefs();return}try{owPrefs=(await (await fetch('/api/post-prefs',{cache:'no-store'})).json()).prefs||{};owApplyPrefs()}catch{}}
 const owCamp=id=>(workflowData?.campaigns||[]).find(c=>c.id===id&&c.status!=='removed');
 const owWords=(show,camp)=>{if(camp&&Array.isArray(camp.tiktokText))return camp.tiktokText;const b=show&&show.brief;if(!b||!textInApp(b))return null;return show.slides.map(x=>[x.t,x.s].filter(Boolean).join(' / '))};
 const owSelfPost=(show,camp)=>camp?ownerPosts(camp):!!(show&&show.brief&&textInApp(show.brief));
@@ -21,6 +23,7 @@ function owStatus(p,show,camp){const c=camp,cs=c&&c.status;
   if(cs==='rework')return['Sent back','You asked for changes'+(c.feedback?': “'+c.feedback+'”':'')+'. Claude and James are fixing it.','wait'];
   if(cs==='queued')return owSelfPost(show,c)?['Approved · you post this one','Post it in TikTok, type the words on each slide, then press “Mark as posted”.','you']:['Approved','ChatGPT posts it '+owNextRun()+'. You can undo until then.','wait'];
   if(cs==='publishing')return['Being posted','ChatGPT is uploading it right now.','wait'];
+  if(cs==='scheduled'&&shopPost(c))return['Add the shop link','When TikTok notifies you: Add link → Products → '+((c.tiktok.products||[]).join(', ')||'the candle')+' → Post. Then press “Mark as posted”.','you'];
   if(cs==='scheduled')return['Scheduled','It is scheduled in Metricool and goes live soon.','wait'];
   if(cs==='uncertain')return['Check this one','It is not clear whether it posted. Look in Metricool before anything else.','you'];
   if(cs==='published')return['Posted',c.url?'Live on TikTok.':'Live.','done'];
@@ -58,10 +61,18 @@ function owCard(p,show,camp,variants,redraw){const card=mk('section','owCard'),[
   card.append(head,owStepBar(p,camp),mk('p','owLine',line));
   const strip=owSlides(show,camp);card.append(strip);
   if(show&&!camp&&!show.brief.variantOf&&(ACCOUNTS[show.brief.account]||{}).voice==='creator'){const app=show.brief.textMode==='app',sw=mk('div','owSwitch'),st=mk('span','small');
-    const opt=(mode,label)=>{const b=mk('button',null,label);b.setAttribute('aria-pressed',String((mode==='app')===app));b.onclick=async()=>{if((mode==='app')===app)return;sw.querySelectorAll('button').forEach(x=>x.disabled=true);const err=await postAction('post-prefs',{id:show.id,textMode:mode});if(err){st.textContent=location.protocol==='file:'?'Open the app with the launcher to change this.':err;sw.querySelectorAll('button').forEach(x=>x.disabled=false);return}owPrefs[show.id]={textMode:mode};owApplyPrefs();redraw()};return b};
-    sw.append(mk('span','owSwLabel','Words:'),opt('picture','On the picture · ChatGPT posts it'),opt('app','I’ll type them in TikTok'),st);card.append(sw)}
+    const opt=(mode,label)=>{const b=mk('button',null,label);b.setAttribute('aria-pressed',String((mode==='app')===app));b.onclick=async()=>{if((mode==='app')===app)return;sw.querySelectorAll('button').forEach(x=>x.disabled=true);const err=await postAction('post-prefs',{id:show.id,textMode:mode});if(err){st.textContent=location.protocol==='file:'?'Open the app with the launcher to change this.':err;sw.querySelectorAll('button').forEach(x=>x.disabled=false);return}owPrefs[show.id]={...(owPrefs[show.id]||{}),textMode:mode};owApplyPrefs();redraw()};return b};
+    sw.append(mk('span','owSwLabel','Words:'),opt('picture','On the picture · ChatGPT posts it'),opt('app','I’ll type them in TikTok'),st);card.append(sw);
+    if(owShopLive()){const on=owShopOn(show),sh=mk('div','owSwitch'),st2=mk('span','small');const o2=(val,label)=>{const b=mk('button',null,label);b.setAttribute('aria-pressed',String(val===on));b.onclick=async()=>{if(val===on)return;sh.querySelectorAll('button').forEach(x=>x.disabled=true);const err=await postAction('post-prefs',{id:show.id,shop:val});if(err){st2.textContent=location.protocol==='file:'?'Open the app with the launcher to change this.':err;sh.querySelectorAll('button').forEach(x=>x.disabled=false);return}owPrefs[show.id]={...(owPrefs[show.id]||{}),shop:val};owApplyPrefs();redraw()};return b};
+      sh.append(mk('span','owSwLabel','TikTok Shop:'),o2(true,'Product link · you tap Post in TikTok'),o2(false,'No link · ChatGPT posts it (link in bio)'),st2);card.append(sh)}}
   const words=owWords(show,camp);if(words){const box=mk('div','owWords'),ol=mk('ol'),cs=mk('span','small'),cp=mk('button',null,'Copy the words');words.forEach(t=>ol.append(mk('li',null,t)));cp.onclick=()=>copyText(words.join('\n'),cs,'Copied');box.append(mk('h4',null,'Words to type in TikTok'),ol,cp,cs);card.append(box)}
-  const cap=(camp&&camp.caption)||(show&&show.brief.caption);if(cap){card.append(mk('h4',null,'Caption'),mk('p','owCaption',cap))}
+  const cap=(camp&&camp.caption)||(show&&show.brief.caption);if(cap){const capBox=mk('div','owCapBox'),cp=mk('p','owCaption',cap),cs=mk('p','small');cs.setAttribute('aria-live','polite');capBox.append(mk('h4',null,'Caption (posted with the hashtags)'),cp);
+    const editable=!camp||['review','rework'].includes(camp.status);
+    if(editable&&show){const eb=mk('button',null,'Edit caption');eb.onclick=()=>{const ta=mk('textarea');ta.value=cap;ta.setAttribute('aria-label','Caption');ta.rows=4;const sv=mk('button','prim','Save caption'),cn=mk('button',null,'Cancel'),row=mk('div','owActs');
+        sv.onclick=async()=>{sv.disabled=true;cs.textContent='Checking…';try{const r=await fetch('/api/caption',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:show.id,caption:ta.value})}),d=await r.json().catch(()=>({error:'Unknown action'}));if(!r.ok)throw Error(friendlyError(d.error));owPrefs[show.id]={...(owPrefs[show.id]||{}),caption:d.caption};owApplyPrefs();if(typeof workflowRefresh==='function')await workflowRefresh();redraw()}catch(e){cs.textContent=location.protocol==='file:'?'Open the app with the launcher to edit captions.':e.message;sv.disabled=false}};
+        cn.onclick=()=>redraw();row.append(sv,cn);capBox.replaceChildren(mk('h4',null,'Caption (posted with the hashtags)'),ta,row,cs);ta.focus()};capBox.append(eb)}
+    const tk=camp&&camp.tiktok,ai=tk?tk.aiLabel:(show&&show.brief.aiDisclosure!==false),title=tk?tk.title:show&&String((show.slides[0]||{}).t||'').slice(0,90);
+    const shopOn=camp?shopPost(camp):show&&owShopOn(show);capBox.append(mk('p','owTk','On TikTok: title “'+title+'” · caption and hashtags as above · auto music on · comments on · AI label '+(ai?'on':'off')+(shopOn?' · product link: you add it when TikTok notifies you':'')));card.append(capBox,cs)}
   const acts=mk('div','owActs'),note=mk('p','small');note.setAttribute('aria-live','polite');
   const btn=(txt,cls,fn)=>{const b=mk('button',cls,txt);b.onclick=async()=>{b.disabled=true;note.textContent='';const err=await fn(b);if(err){note.textContent=err;note.className='workflowNotice'}b.disabled=false;if(!err)redraw()};acts.append(b);return b};
   const cs=camp&&camp.status;
@@ -69,6 +80,7 @@ function owCard(p,show,camp,variants,redraw){const card=mk('section','owCard'),[
   if(!camp&&p&&p.stages.some(s=>s.key==='slides'&&s.by==='you'&&p.current==='slides'))btn('Make slides and send to my review','prim big',async()=>{const ok=await submitForReview(show,note);return ok?null:(note.textContent||'Could not make the slides.')});
   if(cs==='review'){btn('Approve','prim big',async()=>{if(!confirm('Approve “'+title+'”? '+(owSelfPost(show,camp)?'You then post it yourself in TikTok.':'ChatGPT posts it '+owNextRun()+'. You can undo until then.')))return'';return postAction('approve',{id:camp.id,revision:camp.revision})});
     btn('Send back','big',async()=>{const t=prompt('What should change?');if(!t||!t.trim())return'';return postAction('feedback',{id:camp.id,note:t.trim()})})}
+  if(cs==='scheduled'&&shopPost(camp))btn('Mark as posted','prim big',async()=>{const url=prompt('Paste the TikTok link of the post (after you added the product link and posted):');if(!url)return'';return postAction('posted',{id:camp.id,url:url.trim()})});
   if(cs==='queued'&&owSelfPost(show,camp))btn('Mark as posted','prim big',async()=>{const url=prompt('Paste the TikTok link of the post you made:');if(!url)return'';return postAction('posted',{id:camp.id,url:url.trim()})});
   if(cs==='queued')btn('Undo approval','big',()=>postAction('withdraw',{id:camp.id}));
   if(['review','rework','queued'].includes(cs))btn('Remove','danger big',async()=>{if(!confirm('Remove “'+title+'”? It will never be posted.'))return'';return postAction('remove',{id:camp.id,note:'Removed from the desk'})});

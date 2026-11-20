@@ -68,6 +68,7 @@
   "No.05 Bamboo & Orchard Pear"
  ],
  "offers": {
+  "tiktokShop": {"live": true, "confirmedOn": "2026-11-20", "note": "Owner set up TikTok Shop (connected to Shopify). Posts can carry a product link; it is added in the TikTok app when posting (the API cannot)."},
   "confirmedOn": "2026-11-17",
   "confirmedBy": "Owner (in chat with Claude)",
   "freeShipping": {

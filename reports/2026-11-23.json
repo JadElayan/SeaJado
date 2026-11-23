@@ -1,0 +1,99 @@
+{
+ "date": "2026-11-23",
+ "salesRead": {
+  "checkedOn": "2026-11-22",
+  "period": {
+   "from": "2026-11-09",
+   "to": "2026-11-22"
+  },
+  "method": "ShopifyQL sessions grouped by utm_campaign: 94 untagged sessions, none attributed. Sessions grouped by referrer_name/day: no TikTok rows. Sales total: 0 orders, USD 0 total_sales, so TikTok orders/revenue also zero. Today is partial. Metricool TikTok posts query returned no rows in this period; saves unavailable. No post-level attribution inferred."
+ },
+ "unattributed": {
+  "orders": 0,
+  "revenue": 0,
+  "sessions": 0
+ },
+ "posts": [],
+ "hookTests": [],
+ "pipeline": [
+  {
+   "id": "candle-tunnel-v1",
+   "title": "Why your candle is tunneling.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "room-decor-illustrated-v1",
+   "title": "Small things that make a room feel like yours.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "tea-corner-v1",
+   "title": "For the corner you keep coming back to.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "tea-order-quiz-v1",
+   "title": "Which Meiya matches your tea order?",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "molly-tea-like-v1",
+   "title": "if you like Molly Tea",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1",
+   "title": "gift idea for your Molly Tea friend",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "green-tea-like-v1",
+   "title": "if you like matcha",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "molly-tea-like-v1-hb",
+   "title": "if you like Molly Tea · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1-hb",
+   "title": "gift idea for your Molly Tea friend · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "green-tea-like-v1-hb",
+   "title": "if you like matcha · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  }
+ ],
+ "forClaude": [],
+ "openDecisions": [
+  "Approve one post so the ChatGPT worker can attempt the first real Metricool upload. It has never been run.",
+  "Your website heading still says “10% of every sale” while you confirmed profits. Fix that heading in Shopify (Online Store → Themes → Customize) so the site and the posts say the same thing.",
+  "Add one optional question at checkout: “How did you hear about us?” with TikTok as a choice (Shopify: a free post-purchase survey app). It is the most reliable way to know which sales TikTok brings.",
+  "What is the last day to order for Christmas delivery? (Add it here as \"date\": \"2026-12-DD\".)",
+  "Black Friday: any special deal, or keep the regular offers (free shipping over $40, all four for $80)?",
+  "Do you offer gift wrap or gift notes?"
+ ]
+}

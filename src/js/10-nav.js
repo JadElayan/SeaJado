@@ -18,7 +18,7 @@ function nav(){
   el('roster').replaceChildren();hs.replaceChildren();el('cue').hidden=scene!=='city';msg.hidden=inProfile;el('roster').hidden=inProfile;
   document.body.dataset.scene=scene;
   if(scene==='city'){
-    say('Welcome to San Fran Jado. Click the MEIYA tower.');
+    say('Welcome to '+((window.MEIYA_DATA||{}).workspace||{}).city+'. Click the '+String(((window.MEIYA_DATA||{}).workspace||{}).business||'MEIYA').split(' ')[0].toUpperCase()+' tower.');
     hotspot('Enter Meiya HQ',246,22,148,266,enterOffice,'Enter MEIYA HQ');
     hotspot('Enter the matcha café',396,238,84,50,enterCafe,'Matcha café');
     hotspot('Future building · no project connected',118,60,94,228,()=>say('Future building · no project connected yet.'),'Future project');

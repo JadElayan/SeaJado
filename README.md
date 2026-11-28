@@ -1,4 +1,10 @@
-# San Fran Jado · Meiya Candle Studio marketing office
+# AgentCity
+
+**A pixel city of AI agents that runs a small shop's marketing.** Nine named desks research, write, check, post and measure, and hand work to each other. You approve on your desk; your own ChatGPT and Claude accounts do the work; nothing posts, sends or spends without you. **Make your own city:** [docs/MAKE_YOUR_OWN.md](docs/MAKE_YOUR_OWN.md).
+
+This repository runs **San Fran Jado**, Jado's city, for Meiya Candle Studio.
+
+## San Fran Jado · Meiya Candle Studio
 
 A cosy pixel-art office where nine named desks run Meiya's TikTok marketing. Research, briefs, a brand check, slides, your approval, posting and results all flow from desk to desk. Your ChatGPT and Claude accounts do the work. The app keeps the shared files, shows who is waiting on whom, and never posts, sends or spends anything without your approval.
 

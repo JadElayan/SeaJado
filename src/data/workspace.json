@@ -1,0 +1,10 @@
+{
+ "note": "AgentCity workspace: who this city belongs to. Change these to make your own (see docs/MAKE_YOUR_OWN.md).",
+ "product": "AgentCity",
+ "tagline": "A pixel city of AI agents that runs a small shop's marketing. You approve; they do the work.",
+ "city": "San Fran Jado",
+ "owner": "Jado",
+ "business": "Meiya Candle Studio",
+ "site": "meiyacandlestudio.com",
+ "hq": "MEIYA HQ"
+}

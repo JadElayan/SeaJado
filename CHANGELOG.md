@@ -55,6 +55,11 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AgentCity: a product anyone can set up — 2026-11-28 (Claude, owner request)
+- The product is **AgentCity**; this repository runs **San Fran Jado**, Jado's city, for Meiya Candle Studio. `src/data/workspace.json` holds the city, owner, business and website; the title bar shows AGENTCITY above the city name.
+- `docs/MAKE_YOUR_OWN.md`: how anyone sets up their own city (workspace, products, photos, accounts, brand rules). README opens with AgentCity.
+- A 43-second demo video and a 10-slide pitch deck were made from the real app for the owner's presentation (not in the repository).
+
 ## Complete TikTok posts, caption editing, and TikTok Shop — 2026-11-20 (Claude, owner request)
 - Every post is saved as a complete TikTok post (`tiktok`: title, caption with hashtags, auto music on, comments on, AI label), and it is part of what you approve (approval fingerprint). ChatGPT posts exactly that.
 - **Edit caption** on each post card: Stony's check runs on the new caption; before the post is on your desk it is kept privately and used when the slides are made; while it waits for you the saved post is updated; never after approval.

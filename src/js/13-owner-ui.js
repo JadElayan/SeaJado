@@ -171,3 +171,5 @@ const owPrevProfile=profile;profile=function(i){owPrevProfile(i);if(i!==OWNER)re
     const g=mk('div','owNums');[['Waiting for you',c.filter(x=>x.status==='review').length],['Approved',c.filter(x=>['queued','publishing','scheduled'].includes(x.status)).length],['Posted',c.filter(x=>x.status==='published').length]].forEach(([k,v])=>{const d=mk('div');d.append(mk('b',null,String(v)),mk('span',null,k));g.append(d)});box.append(g);
     box.append(mk('p',null,'Next ChatGPT run: '+owNextRun()),mk('p','small','Posts with words typed in TikTok are posted by you.'+(q&&q.remaining!=null?' Metricool posts left this month: '+q.remaining+' of '+q.limit+'.':'')))};
   fill();lb.append(box);Promise.all([workflowRefresh().catch(()=>{}),agencyRefresh()]).then(()=>{if(box.isConnected)fill()})};
+/* AgentCity: the product; the city, owner and business come from src/data/workspace.json */
+(()=>{const w=(window.MEIYA_DATA||{}).workspace||{};if(!w.city)return;const c=document.getElementById('cityName');if(c)c.textContent=String(w.city).toUpperCase();document.title=(w.product||'AgentCity')+' · '+w.city})();

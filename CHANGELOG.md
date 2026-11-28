@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AgentCity logo — 2026-11-28 (Claude, owner chose option B)
+- The logo: a tower with one lit window (someone is working inside), Vercel-style: solid geometric mark, tight bold wordmark, black and white with one yellow accent. Files in `assets/brand/` (mark, app icon, dark and light lockups). The app's title bar shows it above the city name.
+
 ## AgentCity: a product anyone can set up — 2026-11-28 (Claude, owner request)
 - The product is **AgentCity**; this repository runs **San Fran Jado**, Jado's city, for Meiya Candle Studio. `src/data/workspace.json` holds the city, owner, business and website; the title bar shows AGENTCITY above the city name.
 - `docs/MAKE_YOUR_OWN.md`: how anyone sets up their own city (workspace, products, photos, accounts, brand rules). README opens with AgentCity.

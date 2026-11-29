@@ -1,6 +1,6 @@
 # Make your own AgentCity
 
-AgentCity is a pixel city of AI agents that runs a small shop's marketing. Nine named desks (research, strategy, content, brand check, posting, results, catalog, email, community) hand work to each other; you approve on your desk; your ChatGPT and Claude accounts do the work; nothing posts, sends or spends without you. **San Fran Jado** is one city: Jado's, for Meiya Candle Studio.
+AgentCity is a pixel city of AI agents that makes your content, for a one-person brand or a whole team. Nine named desks (research, strategy, content, brand check, posting, results, catalog, email, community) hand work to each other; you approve on your desk; your ChatGPT and Claude accounts do the work; nothing posts, sends or spends without you. **San Fran Jado** is one city: Jado's, for Meiya Candle Studio.
 
 ## Set up your city (about 30 minutes)
 

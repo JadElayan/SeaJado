@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AgentCity is for anyone making content — 2026-11-29 (Claude, owner direction)
+- Wording: AgentCity makes content for any business or team, not only small shops. A vibe-coded app built for ourselves: Jad (Meiya Candle Studio) and Sam Sowers (Carbe). Runs on our own ChatGPT and Claude accounts, no API keys. README, workspace tagline and the setup guide updated; the deck and video match.
+
 ## AgentCity logo — 2026-11-28 (Claude, owner chose option B)
 - The logo: a tower with one lit window (someone is working inside), Vercel-style: solid geometric mark, tight bold wordmark, black and white with one yellow accent. Files in `assets/brand/` (mark, app icon, dark and light lockups). The app's title bar shows it above the city name.
 

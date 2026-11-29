@@ -1,8 +1,8 @@
 # AgentCity
 
-**A pixel city of AI agents that runs a small shop's marketing.** Nine named desks research, write, check, post and measure, and hand work to each other. You approve on your desk; your own ChatGPT and Claude accounts do the work; nothing posts, sends or spends without you. **Make your own city:** [docs/MAKE_YOUR_OWN.md](docs/MAKE_YOUR_OWN.md).
+**A pixel city of AI agents that makes your content.** Nine named desks research, write, check, post and measure, and hand work to each other, for a one-person brand or a whole team. You approve on your desk; your own ChatGPT and Claude accounts do the work (no API keys, no servers); nothing posts, sends or spends without you. **Make your own city:** [docs/MAKE_YOUR_OWN.md](docs/MAKE_YOUR_OWN.md).
 
-This repository runs **San Fran Jado**, Jado's city, for Meiya Candle Studio.
+A vibe-coded app we built for ourselves: this repository runs **San Fran Jado**, Jad's city, for Meiya Candle Studio; Sam Sowers is setting one up for Carbe.
 
 ## San Fran Jado · Meiya Candle Studio
 

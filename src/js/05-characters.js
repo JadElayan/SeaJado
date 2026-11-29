@@ -12,8 +12,11 @@ function sprite(x,y,shirt,hair,ctx=c,scale=1,pose={}){
  f(4,legTop,3,T-legTop-2-lL,pants);f(9,legTop,3,T-legTop-2-lR,pants);f(3,T-3-lL,5,3,shoe);f(8,T-3-lR,5,3,shoe);f(4,T-3-lL,3,1,'#5b4a45');f(9,T-3-lR,3,1,'#5b4a45');
  /* torso + arms */
  const ty=14,th=legTop-ty+1;
- f(3,ty,10,th,shirt);f(3,ty,10,2,dark(shirt,.88));f(10,ty+2,3,th-2,dark(shirt,.84));f(2,ty+1,2,th-2,shirt);f(12,ty+1,2,th-2,dark(shirt,.84));
- f(2,ty+th-1,2,2,look.skin);f(12,ty+th-1,2,2,look.shade);
+ f(3,ty,10,th,shirt);f(3,ty,10,2,dark(shirt,.88));f(10,ty+2,3,th-2,dark(shirt,.84));f(2,ty+1,2,th-2,shirt);
+ f(2,ty+th-1,2,2,look.skin);
+ if(pose.wave){/* the right arm itself is lifted: shoulder, raised forearm and hand (outline follows); pose.wave 1|2 sways it */
+  const k=pose.wave===2?1:0;f(12,ty,3,3,dark(shirt,.84));f(14+k,ty-6,2,7,dark(shirt,.84));f(14+k,ty-8,2,2,look.skin)}
+ else{f(12,ty+1,2,th-2,dark(shirt,.84));f(12,ty+th-1,2,2,look.shade)}
  f(6,ty,4,2,look.skin);f(7,ty+1,2,1,'#f4ecd8');/* collar */
  f(5,ty+th-2,6,1,dark(shirt,.8));/* hem */
  /* head */
@@ -57,6 +60,10 @@ function sprite(x,y,shirt,hair,ctx=c,scale=1,pose={}){
  sil.forEach(([dx,dy,w,h])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,OL,ctx));
  R.forEach(([dx,dy,w,h,col])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,col,ctx));
  if(look.goatee){face.push([3,10,1,1,'#e49b94'],[12,10,1,1,'#e49b94'],[5,10,6,1,hair],[7,11,2,1,'#a5584f'])}
+ if(pose.boba){/* a boba tea in the right hand: lid, straw, milk tea, pearls */const hy=ty+th-6,X=ox+12*scale,Y=top+hy*scale,u=scale;
+  r(X-u,Y-u,6*u,8*u,OL,ctx);r(X,Y,4*u,1*u,'#9aa3ad',ctx);r(X,Y+u,4*u,5*u,'#d9b38c',ctx);r(X,Y+u,4*u,1*u,'#f1e2cc',ctx);
+  [[0,4],[2,4],[1,5],[3,5],[0,5]].forEach(([dx,dy])=>r(X+dx*u,Y+dy*u,u,u,'#3b2a22',ctx));
+  r(X+2*u-1,Y-5*u,u+2,6*u,OL,ctx);r(X+2*u,Y-5*u+1,u,6*u-1,'#d0663f',ctx)}
  if(pose.mug){const hy=ty+th-3;r(ox+13*scale,top+hy*scale,4*scale,4*scale,OL,ctx);r(ox+14*scale,top+(hy+1)*scale,2*scale,2*scale,'#f6efe0',ctx);r(ox+14*scale,top+(hy+1)*scale,2*scale,1*scale,'#7a5a3c',ctx)}
  face.forEach(([dx,dy,w,h,col])=>r(ox+dx*scale,top+dy*scale,w*scale,h*scale,col,ctx));
 }

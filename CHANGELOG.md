@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Character poses: wave and boba — 2026-11-29 (Claude)
+- `sprite(..., {wave:1|2})` lifts the right arm itself (shoulder, forearm, hand; the outline follows), swaying between 1 and 2; `{boba:true}` puts a boba tea (lid, straw, milk tea, pearls) in the right hand. Used in the AgentCity video's agent close-ups.
+
 ## AgentCity is for anyone making content — 2026-11-29 (Claude, owner direction)
 - Wording: AgentCity makes content for any business or team, not only small shops. A vibe-coded app built for ourselves: Jad (Meiya Candle Studio) and Sam Sowers (Carbe). Runs on our own ChatGPT and Claude accounts, no API keys. README, workspace tagline and the setup guide updated; the deck and video match.
 

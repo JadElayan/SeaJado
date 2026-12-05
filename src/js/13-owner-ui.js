@@ -21,7 +21,7 @@ function owNextRun(){const n=new Date(),t=new Date(n);t.setHours(18,0,0,0);retur
 function owStatus(p,show,camp){const c=camp,cs=c&&c.status;
   if(cs==='review')return['Waiting for you','Look through the slides, then approve, send back or remove it.','you'];
   if(cs==='rework')return['Sent back','You asked for changes'+(c.feedback?': “'+c.feedback+'”':'')+'. Claude and James are fixing it.','wait'];
-  if(cs==='queued')return owSelfPost(show,c)?['Approved · you post this one','Post it in TikTok, type the words on each slide, then press “Mark as posted”.','you']:['Approved','ChatGPT posts it '+owNextRun()+'. You can undo until then.','wait'];
+  if(cs==='queued')return owSelfPost(show,c)?['Approved · you post this one','Post it in TikTok, type the words on each slide, then press “Mark as posted”.','you']:['Approved','ChatGPT posts it '+owNextRun()+' You can undo until then.','wait'];
   if(cs==='publishing')return['Being posted','ChatGPT is uploading it right now.','wait'];
   if(cs==='scheduled'&&shopPost(c))return['Add the shop link','When TikTok notifies you: Add link → Products → '+((c.tiktok.products||[]).join(', ')||'the candle')+' → Post. Then press “Mark as posted”.','you'];
   if(cs==='scheduled')return['Scheduled','It is scheduled in Metricool and goes live soon.','wait'];
@@ -78,7 +78,7 @@ function owCard(p,show,camp,variants,redraw){const card=mk('section','owCard'),[
   const cs=camp&&camp.status;
   if(show&&(show.slides.length)){const pv=mk('button',null,'See it on a phone');pv.onclick=()=>owPhone(show,camp);acts.append(pv)}else if(camp&&camp.images&&camp.images.length){const pv=mk('button',null,'See it on a phone');pv.onclick=()=>owPhone(null,camp);acts.append(pv)}
   if(!camp&&p&&p.stages.some(s=>s.key==='slides'&&s.by==='you'&&p.current==='slides'))btn('Make slides and send to my review','prim big',async()=>{const ok=await submitForReview(show,note);return ok?null:(note.textContent||'Could not make the slides.')});
-  if(cs==='review'){btn('Approve','prim big',async()=>{if(!confirm('Approve “'+title+'”? '+(owSelfPost(show,camp)?'You then post it yourself in TikTok.':'ChatGPT posts it '+owNextRun()+'. You can undo until then.')))return'';return postAction('approve',{id:camp.id,revision:camp.revision})});
+  if(cs==='review'){btn('Approve','prim big',async()=>{if(!confirm('Approve “'+title+'”? '+(owSelfPost(show,camp)?'You then post it yourself in TikTok.':'ChatGPT posts it '+owNextRun()+' You can undo until then.')))return'';return postAction('approve',{id:camp.id,revision:camp.revision})});
     btn('Send back','big',async()=>{const t=prompt('What should change?');if(!t||!t.trim())return'';return postAction('feedback',{id:camp.id,note:t.trim()})})}
   if(cs==='scheduled'&&shopPost(camp))btn('Mark as posted','prim big',async()=>{const url=prompt('Paste the TikTok link of the post (after you added the product link and posted):');if(!url)return'';return postAction('posted',{id:camp.id,url:url.trim()})});
   if(cs==='queued'&&owSelfPost(show,camp))btn('Mark as posted','prim big',async()=>{const url=prompt('Paste the TikTok link of the post you made:');if(!url)return'';return postAction('posted',{id:camp.id,url:url.trim()})});

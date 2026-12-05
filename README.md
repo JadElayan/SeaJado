@@ -12,6 +12,13 @@ A cosy pixel-art office where nine named desks run Meiya's TikTok marketing. Res
 - **Claude:** start with [README_FOR_CLAUDE.md](README_FOR_CLAUDE.md).
 - **How the agency works:** [docs/AGENCY.md](docs/AGENCY.md).
 
+## The buildings beside Meiya HQ
+
+- **Conviction Desk** (left): campus ambassador posts for Conviction. Import the handoff once with `node tools/conviction.mjs import "<handoff zip or folder>"`. Posts start in review; approve, plan one X post a day, and schedule them in X's own composer. LinkedIn and TikTok are drafts you post.
+- **Personal HQ** (right): your Google Calendar (paste its secret iCal address once), goals, and Career: save your resume once, paste a job description, see the ATS keyword match and get a cover letter and tailored resume from Claude.
+
+Both keep everything private in `.runtime/` on your computer. Tests: add `tests/buildings.test.mjs` to the backend test run.
+
 ## Start it on any computer (Windows or Mac)
 
 1. **Install Node.js** (free) from https://nodejs.org. Choose the **LTS** button and accept the defaults. You only do this once per computer. Version 18 or newer works.

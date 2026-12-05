@@ -2,7 +2,7 @@
 /* ---------- CITY: San Fran Jado ---------- */
 let cityBg,cityMid,cityFg,cityBgNight,cityBgOver;
 const BASE=288;
-function glassTower(x,top,w,pal,sign){const h=BASE-top;
+function glassTower(x,top,w,pal,sign,high=false){const h=BASE-top;
   r(x+5,top+5,w,h,'rgba(15,30,50,.2)');
   r(x,top,w,h,pal.wall);
   r(x+3,top+4,w-6,h-44,pal.glass);
@@ -15,7 +15,7 @@ function glassTower(x,top,w,pal,sign){const h=BASE-top;
   r(x+8,top-8,w-16,8,pal.wall);r(x+8,top-8,w-16,2,pal.cap);r(x+w/2-14,top-14,28,6,pal.wall);r(x+w/2-14,top-14,28,2,pal.cap);r(x+w/2,top-30,2,16,'#3a4349');r(x+w/2-1,top-32,4,3,pal.beacon);
   /* podium */
   r(x-3,BASE-40,w+6,40,pal.base);r(x-3,BASE-40,w+6,3,pal.cap);
-  r(x+6,BASE-30,w-12,16,'#e7e0cc');r(x+6,BASE-30,w-12,2,pal.edge);txt(sign,x+w/2,BASE-24,'#4a4a42',1,'c');
+  r(x+6,BASE-30,w-12,16,'#e7e0cc');r(x+6,BASE-30,w-12,2,pal.edge);if(high){r(x+4,BASE-62,w-8,15,'#2d363c');r(x+5,BASE-61,w-10,13,'#e7e0cc');txt(sign,x+w/2,BASE-58,'#4a4a42',1,'c')}else txt(sign,x+w/2,BASE-24,'#4a4a42',1,'c');
   r(x+w/2-7,BASE-12,14,12,'#2d363c');r(x+w/2-5,BASE-10,10,10,pal.pane);
 }
 function meiyaTier(x,y,w,h,seed){
@@ -104,8 +104,8 @@ function buildCity(){
     WIN_REC=CITY_CELLS;CITY_CELLS.length=0;
     /* outer towers */
     glassTower(20,176,76,{wall:'#31464b',glass:'#5b8c8a',pane:'#35595b',hi:'#86b9ae',mull:'#d9e4de',cap:'#e8efe9',edge:'#27383c',beacon:'#d94a3d',base:'#2a3a3d',lit:'#f4e2a4'},'FUTURE');
-    glassTower(118,92,94,{wall:'#34505e',glass:'#4f87a3',pane:'#2e5b73',hi:'#8cc3d6',mull:'#e2ecee',cap:'#eef3f2',edge:'#2a4351',beacon:'#d94a3d',base:'#2b4250',lit:'#f6e6a8'},'COMING SOON');
-    glassTower(452,80,88,{wall:'#4b4a63',glass:'#7a78a5',pane:'#4a4a76',hi:'#e3b98d',mull:'#ece7e2',cap:'#f1ece7',edge:'#3a3950',beacon:'#d94a3d',base:'#3b3a52',lit:'#f6e2a2'},'SOON');
+    glassTower(118,92,94,{wall:'#34505e',glass:'#4f87a3',pane:'#2e5b73',hi:'#8cc3d6',mull:'#e2ecee',cap:'#eef3f2',edge:'#2a4351',beacon:'#d94a3d',base:'#2b4250',lit:'#f6e6a8'},'CONVICTION');
+    glassTower(452,80,88,{wall:'#4b4a63',glass:'#7a78a5',pane:'#4a4a76',hi:'#e3b98d',mull:'#ece7e2',cap:'#f1ece7',edge:'#3a3950',beacon:'#d94a3d',base:'#3b3a52',lit:'#f6e2a2'},'PERSONAL HQ',true);
     meiyaTower();
     WIN_REC=null;
     matchaCafe();
@@ -143,6 +143,8 @@ function drawCity(t){
   c.drawImage(cityBg.canvas,0,0);
   if(WX.cloud>.01){c.globalAlpha=WX.cloud;c.drawImage(cityBgOver.canvas,0,0);c.globalAlpha=1}
   if(WX.night>.01){c.globalAlpha=WX.night;c.drawImage(cityBgNight.canvas,0,0);c.globalAlpha=1}
+  /* the Personal HQ sign sits on the tower face, so it is drawn after the night windows */
+  r(456,BASE-62,80,15,'#2d363c');r(457,BASE-61,78,13,'#e7e0cc');txt('PERSONAL HQ',496,BASE-58,'#4a4a42',1,'c');
   [[30,34,.004],[220,22,.003],[420,48,.0035],[560,28,.0045]].forEach(([x,y,s],i)=>cloud(((x+t*s*10)%760)-60,y));
   [[0,52,.034,11],[1,86,.026,17],[2,40,.04,23],[3,120,.02,31],[4,66,.03,41]].forEach(([i,y,s,ph])=>bird(((i*190+t*s)%760)-40,y+Math.sin(t/900+ph)*5,Math.floor(t/150+ph)%2));
   c.drawImage(cityMid.canvas,0,0);
@@ -157,7 +159,7 @@ function drawCity(t){
   c.drawImage(cityFg.canvas,0,0);
   wxTint(.42,.28);
   const n=WX.night;
-  if(n>.02){CITY_CELLS.forEach(([x,y,w,h])=>{if(hsh(x,y)<.5){c.globalAlpha=n*.9;r(x,y,w,h,'#ffd987');c.globalAlpha=1}});
+  if(n>.02){CITY_CELLS.forEach(([x,y,w,h])=>{if(hsh(x,y)<.5&&!(x+w>456&&x<536&&y+h>BASE-62&&y<BASE-47)){c.globalAlpha=n*.9;r(x,y,w,h,'#ffd987');c.globalAlpha=1}});
     [246,398,560].forEach(x=>glow(x-3,260,18,n));r(402,272,42,12,'rgba(255,230,160,'+(.55*n)+')');r(260,262,128,26,'rgba(255,225,160,'+(.3*n)+')')}
   if(WX.rain>.3)for(let i=0;i<10;i++){const slot=Math.floor(t/400)+i*7;r(Math.floor(hsh(slot,i)*W),306+Math.floor(hsh(i,slot)*34),3,1,'rgba(220,235,250,.5)')}
   wxRain(t);

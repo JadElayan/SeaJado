@@ -21,6 +21,16 @@ await p.click('button[aria-label^="Enter the Conviction Desk"]');await p.waitFor
 ok('Conviction Desk is honest offline',(await p.locator('text=Open AgentCity on your computer').count())===1);
 await p.keyboard.press('Escape');await p.waitForTimeout(500);ok('Esc leaves the building',(await p.evaluate(()=>window.meiya.scene))==='city');
 await p.click('button[aria-label^="Enter Personal HQ"]');await p.waitForTimeout(1600);ok('Personal HQ opens',/Personal HQ/.test(await p.textContent('#leftTitle'))&&(await p.locator('.owTabs button').allTextContents()).join('|')==='Calendar|Goals|Career');
+// voice: commands are understood; nothing risky happens by voice
+{const P=t=>p.evaluate(t=>window.agentVoice.parse(t),t);ok('voice button',(await p.locator('#voiceBtn').count())===1);
+ const g=await P('Add goal run three times a week');ok('voice: add goal with times a week',g.kind==='goal'&&g.text==='Run'&&g.perWeek===3,JSON.stringify(g));
+ const g2=await P('add a goal finish my portfolio');ok('voice: one-time goal',g2.kind==='goal'&&g2.text==='Finish my portfolio'&&g2.perWeek===null);
+ ok('voice: calendar opens Personal HQ',JSON.stringify(await P('show my calendar'))===JSON.stringify({kind:'building',b:'personal',tab:'calendar',sub:null}));
+ ok('voice: resume',(await P('open my resume')).sub==='resume');ok('voice: conviction week',(await P('Conviction this week')).tab==='week');
+ ok('voice: never approves',(await P('approve the announcement')).kind==='refuse'&&(await P('send it')).kind==='refuse');
+ ok('voice: places',(await P('go to the city')).to==='city'&&(await P('open Meiya')).to==='office'&&(await P('connect my calendar')).kind==='connect');
+ await p.evaluate(()=>vcRun({kind:'building',b:'personal',tab:'goals'}));await p.waitForTimeout(1500);ok('voice opens a tab',(await p.locator('.owTabs button[aria-pressed=true]').textContent())==='Goals');
+}
 await p.click('#goCity');await p.waitForTimeout(500);
 await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(800);
 const names=['Bilal','James','Marcus','Sam','Kian','Liam','Stony','Augustine','Kaylee'];

@@ -240,3 +240,87 @@ button.big{font-size:16px;padding:10px 18px;min-height:44px}
 .bdWide{width:100%;box-sizing:border-box;margin:6px 0}
 .bdDay.past{opacity:.55}
 @media (max-width:760px){.bdPostBody{grid-template-columns:1fr}.bdWeek{grid-template-columns:1fr}}
+
+/* Voice (src/js/15-voice.js) */
+#voiceBtn[aria-pressed=true]{background:#c9372f;color:#fff;border-color:#8f2019}
+#voiceBubble{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:30;max-width:min(640px,calc(100vw - 32px));background:#14273a;color:#fff0c8;border:2px solid #ffd23f;padding:10px 14px;font:600 15px/1.4 Inter,system-ui,sans-serif;box-shadow:4px 4px 0 #0b1324}
+
+/* ================= Modern look (2026-12-05): rounded, soft, readable — applies to every screen ================= */
+:root{--r:16px;--r-sm:11px;--pill:999px;--surface:#fffdf8;--surface2:#f7f3e9;--hair:#e6dfcc;--hair2:#d9d1bb;--text:#1f2a2e;--muted:#66705f;
+  --shadow-sm:0 1px 2px rgba(20,25,35,.06),0 2px 8px rgba(20,25,35,.05);--shadow:0 2px 4px rgba(20,25,35,.06),0 10px 30px rgba(20,25,35,.10);--accent:#14273a;--accent-ink:#fff6dc;--focus:#3b82f6}
+html,body{font:15px/1.5 Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+/* buttons: pills with a soft lift */
+button{border-radius:var(--pill);border:1px solid var(--hair2);background:#fff;color:var(--text);padding:7px 14px;box-shadow:var(--shadow-sm);font-weight:600;transition:background .15s,box-shadow .15s,transform .05s,border-color .15s}
+button:hover{background:#f6f3ea;border-color:#c9c0a8}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 45%,transparent);outline-offset:2px}
+.prim,button.prim,.owActs .prim,.vbar .prim{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+.prim:hover{filter:brightness(1.15)}
+/* top bar, guide, chips */
+.brand{border-radius:var(--r);border:1px solid #ffffff2e;box-shadow:0 8px 24px rgba(0,0,0,.25);backdrop-filter:blur(6px);padding:8px 14px}
+.tools button,#roster button{background:#fffdf8ee;backdrop-filter:blur(6px)}
+#roster button{border-radius:var(--pill);padding:5px 12px;box-shadow:var(--shadow-sm)}
+#sceneMsg{border-radius:20px!important;border:1px solid var(--hair)!important;box-shadow:var(--shadow)!important;padding:10px 16px!important}
+#dlgFace{border-radius:10px;border:1px solid var(--hair2)}
+#cue{border-radius:var(--pill);border-width:2px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#hotspots button{border-radius:12px}
+#hotspots button::after{border-radius:var(--pill);border:1px solid #ffffff40;padding:4px 12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+/* the two panes */
+.pane{border-radius:22px;border:1px solid #0b1324;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;background:var(--surface2)}
+.chrome{background:var(--surface);border-bottom:1px solid var(--hair);padding:10px 14px;font-size:13.5px}
+.chrome i{width:11px;height:11px}
+.pane .body{padding:18px}
+.ptabs button{border-radius:var(--pill)}
+#portrait{border-radius:14px;border:1px solid var(--hair2)}
+.badge,.stats span,.owBadge,.bdTag{border-radius:var(--pill);padding:3px 10px;white-space:nowrap;line-height:1.5}
+/* tabs as pill segments */
+.segs{gap:6px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--hair)}
+.segs button{box-shadow:none;background:transparent;border-color:transparent;color:var(--muted)}
+.segs button:hover{background:var(--surface2);color:var(--text)}
+.segs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.segs.flat{background:transparent;padding:0}
+.owTabs button{font-size:15px;padding:8px 18px}
+.artline{background:var(--surface);border-bottom:1px solid var(--hair)}
+/* cards everywhere */
+.owCard,.card,.pcard,.tile,.addbox,.owSoon,.bdGoal,.bdGoalCard,.bdDay,.queue>.card,.qcard{border-radius:var(--r);border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.owCard{padding:18px 20px}
+.owList li{grid-template-columns:auto 1fr auto;border-radius:14px;border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm);padding:12px 16px}
+.owWarn{border-radius:12px;border:1px solid #efc89c;padding:10px 14px}
+.owSoon{border-style:dashed}
+.owHead h3{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+.owChips{background:var(--surface2)}
+.owChips button{border-radius:var(--pill)}
+.owStrip img,.pthumb,.bdMedia img,.thumb{border-radius:12px;overflow:hidden}
+.thumb{border-width:2px}
+.owSteps li::before{border-radius:50%}
+.bdBar{border-radius:var(--pill);overflow:hidden}.bdBar i{border-radius:var(--pill)}
+.bdMissing{border-radius:14px;border-width:1.5px}
+.bdPre{border-radius:12px;border:1px solid var(--hair)}
+.bdSlot{border-radius:10px;border-left-width:4px;box-shadow:var(--shadow-sm)}
+.bdEv{border-radius:10px}
+.bdLinkBtn{border-radius:var(--pill);border:1px solid var(--hair2);box-shadow:var(--shadow-sm);background:#fff;font-weight:600;padding:7px 14px}
+.bdLinkBtn:hover{background:#f6f3ea}
+.bdTable,.tblwrap{border-radius:14px;overflow:hidden;border:1px solid var(--hair)}.bdTable{border-collapse:separate;border-spacing:0}.bdTable th,.bdTable td{border:0;border-bottom:1px solid var(--hair)}
+.tile{padding:10px 14px}
+.viewer,.vbar,.dbar{background:var(--surface2)}.vinfo{background:var(--surface)}
+.slideBox canvas{border-radius:12px}
+/* inputs */
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],input:not([type]),select,textarea,.vbar select,.dbar input,.tctrl select,.arow select,.arow input,.card input[readonly]{border-radius:var(--r-sm);border:1px solid var(--hair2);background:#fff;color:var(--text);padding:9px 12px;font:inherit;box-shadow:inset 0 1px 2px rgba(20,25,35,.04)}
+textarea{min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--focus)}
+.bdField{font-weight:600;color:var(--muted)}
+/* calendar: exams and deadlines as full tinted rows */
+.bdDueList{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.bdDue{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.bdDue.exam{background:#fdeceb;border-color:#f3c0ba}
+.bdDue.deadline{background:#fff6dc;border-color:#f1dc98}
+.bdKind{flex:none;min-width:58px;text-align:center;border-radius:var(--pill);padding:5px 12px;font-weight:800;font-size:12px;letter-spacing:.08em}
+.bdDue.exam .bdKind{background:#c9372f;color:#fff}
+.bdDue.deadline .bdKind{background:#e8a800;color:#2a1f00}
+.bdDueText{min-width:0}.bdDueText p{margin:0;font-weight:600;font-size:15.5px;line-height:1.35}.bdDueText .small{margin:2px 0 0}
+#voiceBubble{border-radius:16px;border-width:1px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#npcName:focus,[tabindex="-1"]:focus{outline:none}
+.owNums>div{border-radius:14px;border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.owLeft .owNums>div{padding:10px 12px}
+/* keep the AgentCity box clear of the two panes on wide screens */
+@media(min-width:881px){#profile{top:136px}}

@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AgentCity desktop icon — 2026-12-05 (Claude)
+- New `assets/agentcity.ico` (the AgentCity tower with one lit window, on navy; 16 to 256 px) and `tools/desktop-shortcut.ps1`, which puts an "AgentCity" shortcut on the Windows desktop that starts the app (and its self-update) like `Start San Fran Jado.bat`.
+
 ## Two new buildings: Conviction Desk and Personal HQ — 2026-12-05 (Claude)
 Meiya HQ stays the main ad agency, unchanged. The "coming soon" towers on each side now open their own desks. Both keep their records privately in `.runtime/` (never in the project, never in the public preview).
 - **Conviction Desk (left tower):** campus ambassador posts, worked like Meiya's pipeline. Post cards show caption, image or "missing asset", alt text, evidence and status. Everything starts **In review**; you approve, give each X post a day (one a day), then schedule it yourself in X's own composer and press "I scheduled it in X". LinkedIn and TikTok are drafts you post. Weekly tracker toward the brief: 7 posts (counted automatically), 2 original strategies, 10 referred signups, 1 Slack update. Evidence table, the MSFT and NQ→QQQ backtests as a "to run" list, and "Write next week" (one prompt for 7 X posts + a LinkedIn draft, added back with `node tools/conviction.mjs add`).

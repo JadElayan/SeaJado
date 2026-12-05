@@ -55,6 +55,18 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Two new buildings: Conviction Desk and Personal HQ — 2026-12-05 (Claude)
+Meiya HQ stays the main ad agency, unchanged. The "coming soon" towers on each side now open their own desks. Both keep their records privately in `.runtime/` (never in the project, never in the public preview).
+- **Conviction Desk (left tower):** campus ambassador posts, worked like Meiya's pipeline. Post cards show caption, image or "missing asset", alt text, evidence and status. Everything starts **In review**; you approve, give each X post a day (one a day), then schedule it yourself in X's own composer and press "I scheduled it in X". LinkedIn and TikTok are drafts you post. Weekly tracker toward the brief: 7 posts (counted automatically), 2 original strategies, 10 referred signups, 1 Slack update. Evidence table, the MSFT and NQ→QQQ backtests as a "to run" list, and "Write next week" (one prompt for 7 X posts + a LinkedIn draft, added back with `node tools/conviction.mjs add`).
+- **Referral rule:** posts keep `[LINK]` until you save your referral URL; then it goes beside "I may earn from qualifying referrals." A post with `[LINK]` cannot be marked scheduled or posted, and any change after approval needs a new approval.
+- **No auto-posting to X (checked 2026-12-05):** the X API is pay-per-use with no free tier for new developers and needs a developer key; X's web composer schedules one post at a time for free. Metricool is not used here.
+- **Import the handoff once:** `node tools/conviction.mjs import "<Jad-AI-Agency-Handoff.zip or folder>"`. Loads the 6 X drafts, evidence, backtests, links and AGENCY-PROMPT.md as standing instructions; fixes the swapped screenshot names (Conviction-feed.png ↔ Conviction-strategies.png). The ambassador brief PDF is never copied. Robinhood outreach stays out of this building: its contacts go to Personal HQ → Career → Outreach (no duplicates).
+- **Personal HQ (right tower, sign on the tower face):** reads your Google Calendar through its secret iCal address (exams and deadlines for the next 45 days, the next 14 days, weekly repeats); your daily Claude task already syncs Gmail and Canvas into it, so nothing is duplicated. Goals tracker (once or N times a week) and "This week's top 3".
+- **Career:** save your resume once; paste a job description and see the ATS keyword match (found / missing, "add only if true"); copy one prompt for Claude that writes a cover letter and a tailored ATS resume from your saved resume without inventing anything; paste the reply back to keep it with the application; print or save as PDF. Applications tracker and an outreach list.
+- Also: "6 p.m.." on approved Meiya posts now reads "6 p.m."; tests that hard-coded November's Metricool balance now use the current month (the app still asks to verify each new month's balance before approvals).
+- Files: server/buildings.mjs, src/js/14-buildings.js, tools/conviction.mjs, server/server.mjs, src/js/06-city.js, src/js/10-nav.js, src/styles.css, tests/buildings.test.mjs. Tests: 90 backend (incl. tests/buildings.test.mjs) and 79 browser checks pass.
+
+
 ## Character poses: wave and boba — 2026-11-29 (Claude)
 - `sprite(..., {wave:1|2})` lifts the right arm itself (shoulder, forearm, hand; the outline follows), swaying between 1 and 2; `{boba:true}` puts a boba tea (lid, straw, milk tea, pearls) in the right hand. Used in the AgentCity video's agent close-ups.
 

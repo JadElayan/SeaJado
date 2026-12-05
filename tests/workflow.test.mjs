@@ -21,6 +21,7 @@ test('an original-illustration campaign does not need the AI label, but can opt 
 test('undo approval and remove: queued posts go back or away, slots are released, nothing removed can come back by accident',async()=>{
  const {Workflow}=await import('../server/workflow.mjs');const {mkdtemp}=await import('node:fs/promises');const os=await import('node:os');const path=await import('node:path');
  const dir=await mkdtemp(path.join(os.tmpdir(),'sfj-rm-'));const seed=JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../server/seed.json',import.meta.url),'utf8'));
+ seed.quota.month=monthKey();/* the owner verified this month's Metricool balance */
  const w=await new Workflow(path.join(dir,'w.json'),seed,null,{workerEnabled:true,fingerprint:async p=>p.id+p.revision}).init();const id=seed.campaigns[0].id;
  await w.approve(id,1);assert.equal(w.quota().reserved,1);
  const back=await w.withdraw(id);assert.equal(back.status,'review');assert.equal(w.quota().reserved,0,'slot released');

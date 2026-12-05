@@ -16,6 +16,12 @@ await p.click('#wxToggle');ok('weather button cycles',/Overcast/.test(await p.te
 await p.click('button[aria-label="Enter the matcha café"]');await p.waitForTimeout(700);ok('cafe opens',(await p.evaluate(()=>window.meiya.scene))==='cafe');
 await p.click('button[aria-label="Talk to the barista"]');await p.waitForTimeout(900);ok('barista speaks',/Barista/.test(await p.textContent('#dlgSr')));
 await p.keyboard.press('Escape');await p.waitForTimeout(300);ok('cafe esc to city',(await p.evaluate(()=>window.meiya.scene))==='city');
+// the two buildings beside Meiya HQ open their own desks; in this preview (no local server) they say so instead of showing data
+await p.click('button[aria-label^="Enter the Conviction Desk"]');await p.waitForTimeout(1600);ok('Conviction Desk opens',(await p.evaluate(()=>window.meiya.scene))==='building'&&/Conviction Desk/.test(await p.textContent('#leftTitle')));
+ok('Conviction Desk is honest offline',(await p.locator('text=Open AgentCity on your computer').count())===1);
+await p.keyboard.press('Escape');await p.waitForTimeout(500);ok('Esc leaves the building',(await p.evaluate(()=>window.meiya.scene))==='city');
+await p.click('button[aria-label^="Enter Personal HQ"]');await p.waitForTimeout(1600);ok('Personal HQ opens',/Personal HQ/.test(await p.textContent('#leftTitle'))&&(await p.locator('.owTabs button').allTextContents()).join('|')==='Calendar|Goals|Career');
+await p.click('#goCity');await p.waitForTimeout(500);
 await p.click('button[aria-label="Enter Meiya HQ"]');await p.waitForTimeout(800);
 const names=['Bilal','James','Marcus','Sam','Kian','Liam','Stony','Augustine','Kaylee'];
 // staff wander: someone leaves their desk within 30s, never more than 2 at once, always inside the room

@@ -55,6 +55,12 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Voice commands, a modern look, and an easier calendar connection — 2026-12-05 (Claude)
+- **Voice:** a 🎤 Voice button in the top bar (or press V). With a text box selected, your words are typed into it; otherwise they are commands: "go to the city", "open Meiya", "my desk", "Conviction Desk", "this week", "Personal HQ", "calendar", "goals", "career", "my resume", "applications", "outreach", "add goal run three times a week", "connect my calendar", "what can I say". Approving, posting, sending and deleting never happen by voice. Uses the browser's speech recognition (Chrome or Edge; the browser's speech service turns audio into text, AgentCity keeps no recordings). File: src/js/15-voice.js.
+- **Modern look across the whole app** (Meiya desks, your desk, both buildings, toolbar, guide): rounded panels and cards, pill buttons, tabs and labels, thin borders with soft shadows, rounded inputs with a clear focus ring. The pixel city itself is unchanged. The two panes now sit below the AgentCity box instead of under it.
+- **Calendar:** exams and deadlines are full tinted rows (red EXAM, amber DUE) so labels never overlap; anything with "due" or "deadline" counts as a deadline even if it mentions an exam ("DUE: … exam retakes"). Connecting is one button to Google Calendar settings plus "Paste and connect".
+- Tests: 90 backend and 88 browser checks pass (new: voice commands are understood and never approve or send).
+
 ## AgentCity desktop icon — 2026-12-05 (Claude)
 - New `assets/agentcity.ico` (the AgentCity tower with one lit window, on navy; 16 to 256 px) and `tools/desktop-shortcut.ps1`, which puts an "AgentCity" shortcut on the Windows desktop that starts the app (and its self-update) like `Start San Fran Jado.bat`.
 

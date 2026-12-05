@@ -227,6 +227,8 @@ function icsDate(v,params){const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{
   // UTC times are exact; times with a TZID are read as this computer's local time (the owner's own time zone).
   const d=m[7]?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])):new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);return{date:d,allDay:false}}
 export function classify(summary){const s=String(summary||'').toLowerCase();
+  /* "DUE: … exam retakes" is a deadline; "Midterm 2" or "Final exam" is an exam */
+  if(/\b(due|deadline|submit|submission)\b/.test(s))return'deadline';
   if(/\b(exam|midterm|final|quiz|test)\b/.test(s))return'exam';
   if(/\b(due|deadline|assignment|homework|hw\d*|submit|submission|problem set|pset|project|essay|paper)\b/.test(s))return'deadline';
   if(/\b(lecture|discussion|lab|class|section|seminar|office hours)\b/.test(s))return'class';return'event'}

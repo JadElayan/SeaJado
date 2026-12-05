@@ -83,7 +83,7 @@ test('calendar: Google iCal events, weekly repeats, exams and deadlines',async()
   'BEGIN:VEVENT','DTSTART:20261211T100000Z','SUMMARY:Cancelled thing','STATUS:CANCELLED','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const ev=icsEvents(ics,new Date(2026,11,1),new Date(2027,0,15));assert.equal(ev.filter(e=>e.title==='INF 43 Lecture').length,3,'4 repeats minus 1 excluded date');
   assert.equal(ev.find(e=>/Final/.test(e.title)).kind,'exam');assert.equal(ev.find(e=>/Essay/.test(e.title)).kind,'deadline');assert.ok(!ev.some(e=>/Cancelled/.test(e.title)));
-  assert.equal(classify('Problem set 4 due'),'deadline');assert.equal(classify('Dinner with Sam'),'event');
+  assert.equal(classify('Problem set 4 due'),'deadline');assert.equal(classify('DUE TONIGHT: ICS 31 Lab 10 + Wk 9 exam retakes'),'deadline');assert.equal(classify('STATS 7 Midterm 2'),'exam');assert.equal(classify('Dinner with Sam'),'event');
   const rt=await mkdtemp(path.join(tmpdir(),'bd-'));let calls=0;const p=new PersonalStore(rt,{fetchImpl:async u=>{calls++;return{ok:true,status:200,text:async()=>ics}},now:()=>new Date(2026,11,5,12)});
   await assert.rejects(p.act({action:'ics',url:'https://evil.example.com/cal.ics'}),/Secret address/);
   const v=await p.act({action:'ics',url:'https://calendar.google.com/calendar/ical/abc%40group/private-123/basic.ics'});assert.ok(v.calendar.events.length>=4);await p.view();assert.equal(calls,1,'cached for ten minutes');

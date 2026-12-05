@@ -247,6 +247,90 @@ button.big{font-size:16px;padding:10px 18px;min-height:44px}
 .bdWide{width:100%;box-sizing:border-box;margin:6px 0}
 .bdDay.past{opacity:.55}
 @media (max-width:760px){.bdPostBody{grid-template-columns:1fr}.bdWeek{grid-template-columns:1fr}}
+
+/* Voice (src/js/15-voice.js) */
+#voiceBtn[aria-pressed=true]{background:#c9372f;color:#fff;border-color:#8f2019}
+#voiceBubble{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:30;max-width:min(640px,calc(100vw - 32px));background:#14273a;color:#fff0c8;border:2px solid #ffd23f;padding:10px 14px;font:600 15px/1.4 Inter,system-ui,sans-serif;box-shadow:4px 4px 0 #0b1324}
+
+/* ================= Modern look (2026-12-05): rounded, soft, readable — applies to every screen ================= */
+:root{--r:16px;--r-sm:11px;--pill:999px;--surface:#fffdf8;--surface2:#f7f3e9;--hair:#e6dfcc;--hair2:#d9d1bb;--text:#1f2a2e;--muted:#66705f;
+  --shadow-sm:0 1px 2px rgba(20,25,35,.06),0 2px 8px rgba(20,25,35,.05);--shadow:0 2px 4px rgba(20,25,35,.06),0 10px 30px rgba(20,25,35,.10);--accent:#14273a;--accent-ink:#fff6dc;--focus:#3b82f6}
+html,body{font:15px/1.5 Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+/* buttons: pills with a soft lift */
+button{border-radius:var(--pill);border:1px solid var(--hair2);background:#fff;color:var(--text);padding:7px 14px;box-shadow:var(--shadow-sm);font-weight:600;transition:background .15s,box-shadow .15s,transform .05s,border-color .15s}
+button:hover{background:#f6f3ea;border-color:#c9c0a8}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 45%,transparent);outline-offset:2px}
+.prim,button.prim,.owActs .prim,.vbar .prim{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+.prim:hover{filter:brightness(1.15)}
+/* top bar, guide, chips */
+.brand{border-radius:var(--r);border:1px solid #ffffff2e;box-shadow:0 8px 24px rgba(0,0,0,.25);backdrop-filter:blur(6px);padding:8px 14px}
+.tools button,#roster button{background:#fffdf8ee;backdrop-filter:blur(6px)}
+#roster button{border-radius:var(--pill);padding:5px 12px;box-shadow:var(--shadow-sm)}
+#sceneMsg{border-radius:20px!important;border:1px solid var(--hair)!important;box-shadow:var(--shadow)!important;padding:10px 16px!important}
+#dlgFace{border-radius:10px;border:1px solid var(--hair2)}
+#cue{border-radius:var(--pill);border-width:2px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#hotspots button{border-radius:12px}
+#hotspots button::after{border-radius:var(--pill);border:1px solid #ffffff40;padding:4px 12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+/* the two panes */
+.pane{border-radius:22px;border:1px solid #0b1324;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;background:var(--surface2)}
+.chrome{background:var(--surface);border-bottom:1px solid var(--hair);padding:10px 14px;font-size:13.5px}
+.chrome i{width:11px;height:11px}
+.pane .body{padding:18px}
+.ptabs button{border-radius:var(--pill)}
+#portrait{border-radius:14px;border:1px solid var(--hair2)}
+.badge,.stats span,.owBadge,.bdTag{border-radius:var(--pill);padding:3px 10px;white-space:nowrap;line-height:1.5}
+/* tabs as pill segments */
+.segs{gap:6px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--hair)}
+.segs button{box-shadow:none;background:transparent;border-color:transparent;color:var(--muted)}
+.segs button:hover{background:var(--surface2);color:var(--text)}
+.segs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.segs.flat{background:transparent;padding:0}
+.owTabs button{font-size:15px;padding:8px 18px}
+.artline{background:var(--surface);border-bottom:1px solid var(--hair)}
+/* cards everywhere */
+.owCard,.card,.pcard,.tile,.addbox,.owSoon,.bdGoal,.bdGoalCard,.bdDay,.queue>.card,.qcard{border-radius:var(--r);border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.owCard{padding:18px 20px}
+.owList li{grid-template-columns:auto 1fr auto;border-radius:14px;border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm);padding:12px 16px}
+.owWarn{border-radius:12px;border:1px solid #efc89c;padding:10px 14px}
+.owSoon{border-style:dashed}
+.owHead h3{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+.owChips{background:var(--surface2)}
+.owChips button{border-radius:var(--pill)}
+.owStrip img,.pthumb,.bdMedia img,.thumb{border-radius:12px;overflow:hidden}
+.thumb{border-width:2px}
+.owSteps li::before{border-radius:50%}
+.bdBar{border-radius:var(--pill);overflow:hidden}.bdBar i{border-radius:var(--pill)}
+.bdMissing{border-radius:14px;border-width:1.5px}
+.bdPre{border-radius:12px;border:1px solid var(--hair)}
+.bdSlot{border-radius:10px;border-left-width:4px;box-shadow:var(--shadow-sm)}
+.bdEv{border-radius:10px}
+.bdLinkBtn{border-radius:var(--pill);border:1px solid var(--hair2);box-shadow:var(--shadow-sm);background:#fff;font-weight:600;padding:7px 14px}
+.bdLinkBtn:hover{background:#f6f3ea}
+.bdTable,.tblwrap{border-radius:14px;overflow:hidden;border:1px solid var(--hair)}.bdTable{border-collapse:separate;border-spacing:0}.bdTable th,.bdTable td{border:0;border-bottom:1px solid var(--hair)}
+.tile{padding:10px 14px}
+.viewer,.vbar,.dbar{background:var(--surface2)}.vinfo{background:var(--surface)}
+.slideBox canvas{border-radius:12px}
+/* inputs */
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],input:not([type]),select,textarea,.vbar select,.dbar input,.tctrl select,.arow select,.arow input,.card input[readonly]{border-radius:var(--r-sm);border:1px solid var(--hair2);background:#fff;color:var(--text);padding:9px 12px;font:inherit;box-shadow:inset 0 1px 2px rgba(20,25,35,.04)}
+textarea{min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--focus)}
+.bdField{font-weight:600;color:var(--muted)}
+/* calendar: exams and deadlines as full tinted rows */
+.bdDueList{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.bdDue{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.bdDue.exam{background:#fdeceb;border-color:#f3c0ba}
+.bdDue.deadline{background:#fff6dc;border-color:#f1dc98}
+.bdKind{flex:none;min-width:58px;text-align:center;border-radius:var(--pill);padding:5px 12px;font-weight:800;font-size:12px;letter-spacing:.08em}
+.bdDue.exam .bdKind{background:#c9372f;color:#fff}
+.bdDue.deadline .bdKind{background:#e8a800;color:#2a1f00}
+.bdDueText{min-width:0}.bdDueText p{margin:0;font-weight:600;font-size:15.5px;line-height:1.35}.bdDueText .small{margin:2px 0 0}
+#voiceBubble{border-radius:16px;border-width:1px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#npcName:focus,[tabindex="-1"]:focus{outline:none}
+.owNums>div{border-radius:14px;border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow-sm)}
+.owLeft .owNums>div{padding:10px 12px}
+/* keep the AgentCity box clear of the two panes on wide screens */
+@media(min-width:881px){#profile{top:136px}}
 </style>
 </head>
 <body data-scene="city">
@@ -2321,13 +2405,18 @@ function psTab(k,host,d,redraw){({calendar:psCalendar,goals:psGoals,career:psCar
 const PS_KIND={exam:'Exam',deadline:'Due',class:'Class',event:'Event'};
 function psCalendar(host,d,redraw){const st=mk('p','small');
   if(!d.connected){const c=mk('div','owCard');c.append(mk('h2',null,'Connect your Google Calendar'),mk('p',null,'Your daily Claude task already puts Gmail and Canvas dates into Google Calendar. This building just reads that calendar.'),
-    mk('ol',null));const ol=c.lastChild;['Open Google Calendar on a computer → Settings (gear icon) → Settings.','On the left, under “Settings for my calendars”, click your calendar.','Scroll to “Integrate calendar” and copy “Secret address in iCal format”.','Paste it below. It stays on this computer only; never share it.'].forEach(x=>ol.append(mk('li',null,x)));
-    const u=bdInput('https://calendar.google.com/calendar/ical/…/basic.ics','','url');u.className='bdWide';c.append(u,bdBtn('Connect',()=>bdPost('/api/personal',{action:'ics',url:u.value}).then(redraw).catch(e=>st.textContent=e.message),'prim'),st);host.append(c);return}
+    mk('ol',null));const ol=c.lastChild;['Press “Open Google Calendar settings” (or say “connect my calendar”).','On the left, under “Settings for my calendars”, click the calendar your Gmail and Canvas dates go into.','Scroll to “Integrate calendar” and copy “Secret address in iCal format”.','Come back here and press “Paste and connect”. It stays on this computer only; never share it.'].forEach(x=>ol.append(mk('li',null,x)));
+    const go=mk('a','bdLinkBtn','Open Google Calendar settings');go.href='https://calendar.google.com/calendar/r/settings';go.target='_blank';go.rel='noopener';
+    const u=bdInput('https://calendar.google.com/calendar/ical/…/basic.ics','','url');u.className='bdWide';const connect=()=>bdPost('/api/personal',{action:'ics',url:u.value.trim()}).then(redraw).catch(e=>st.textContent=e.message);
+    const paste=bdBtn('Paste and connect',async()=>{try{u.value=(await navigator.clipboard.readText()).trim()}catch{st.textContent='Your browser blocked reading the clipboard: click the box, press Ctrl+V, then Connect.';u.focus();return}connect()},'prim');
+    const row=mk('div','owActs');row.append(go,paste);c.append(row,mk('p','small','Or paste it yourself:'),u,bdBtn('Connect',connect),st,
+      mk('p','small','No “Secret address” on that page? School accounts (like UCI’s) often turn it off: use the personal Google account your daily Claude task writes to.'));host.append(c);return}
   const top=mk('div','owActs');top.append(bdBtn('Refresh',()=>bdGet('/api/personal?refresh=1').then(redraw).catch(e=>st.textContent=e.message),'small'),bdBtn('Disconnect',()=>{if(confirm('Remove the saved calendar address from this computer?'))bdPost('/api/personal',{action:'ics',url:''}).then(redraw)},'small'),st);host.append(top);
   if(d.calendar.error)host.append(mk('p','owWarn',d.calendar.error));
   const ev=d.calendar.events||[],due=ev.filter(e=>e.kind==='exam'||e.kind==='deadline');
   host.append(mk('h2',null,'Exams and deadlines · next 45 days'));if(!due.length)host.append(mk('p','small','None found. Titles with words like exam, midterm, quiz, due or assignment show up here.'));
-  else{const ul=mk('ul','owList');due.forEach(e=>{const li=mk('li');li.append(mk('span','owBadge'+(e.kind==='exam'?' you':''),PS_KIND[e.kind]),mk('p',null,e.title),mk('span','small',bdFmtDay(e.day)+(e.allDay?'':' · '+new Date(e.start).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))));ul.append(li)});host.append(ul)}
+  else{const ul=mk('ul','bdDueList');due.forEach(e=>{const li=mk('li','bdDue '+e.kind),txt=mk('div','bdDueText');txt.append(mk('p',null,e.title),mk('span','small',bdFmtDay(e.day)+(e.allDay?'':' · '+new Date(e.start).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+(e.location?' · '+e.location:'')));
+    li.append(mk('span','bdKind',e.kind==='exam'?'EXAM':'DUE'),txt);ul.append(li)});host.append(ul)}
   host.append(mk('h2',null,'Next 14 days'));const end=new Date();end.setDate(end.getDate()+14);const by={};ev.filter(e=>new Date(e.start)<end).forEach(e=>(by[e.day]=by[e.day]||[]).push(e));
   const days=Object.keys(by).sort();if(!days.length)host.append(mk('p','small','Nothing on the calendar.'));days.forEach(k=>{const g=mk('div','bdCalDay');g.append(mk('b',null,bdFmtDay(k)));by[k].forEach(e=>{const r=mk('div','bdEv '+e.kind);r.append(mk('span',null,e.allDay?'All day':new Date(e.start).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),mk('p',null,e.title+(e.location?' · '+e.location:'')));g.append(r)});host.append(g)});
   host.append(mk('p','small','Read from Google Calendar'+(d.calendar.fetchedAt?' at '+new Date(d.calendar.fetchedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')+'. Change events in Google Calendar; this view only reads.'))}
@@ -2375,6 +2464,67 @@ function psOutreach(box,d,redraw){const st=mk('p','small'),act=b=>bdPost('/api/p
   const ul=mk('ul','owList');d.career.contacts.forEach(x=>{const li=mk('li'),sel=mk('select');d.career.contactStatuses.forEach(s=>{const o=mk('option',null,s);if(s===x.status)o.selected=true;sel.append(o)});sel.setAttribute('aria-label','Status for '+x.name);sel.onchange=()=>act({action:'contact-status',id:x.id,status:sel.value});
     const name=x.url?(()=>{const a=mk('a',null,x.name);a.href=x.url;a.target='_blank';a.rel='noopener';return a})():mk('span',null,x.name);const p=mk('p');p.append(name,document.createTextNode(' · '+[x.role,x.company].filter(Boolean).join(', ')));
     li.append(mk('span','owBadge'+(x.status==='replied'||x.status==='call booked'?' done':x.status==='to contact'?' you':''),x.status),p,sel);if(x.note)li.append(mk('span','small',x.note));ul.append(li)});box.append(ul)}
+</script>
+<script>
+'use strict';
+/* ---------- Voice: speak instead of clicking or typing ----------
+   Click the 🎤 button (or press V) and speak. With a text box selected, your words are typed into it.
+   Otherwise they are a command: go places, open tabs, add a goal, connect the calendar.
+   For safety, nothing is approved, posted, sent or deleted by voice: those stay clicks.
+   Uses the browser's built-in speech recognition (Chrome and Edge). In Chrome the audio is turned into text by Google's
+   speech service, in Edge by Microsoft's; AgentCity itself keeps no recordings. */
+const VC_NUM={one:1,once:1,two:2,twice:2,three:3,thrice:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fourteen:14,fifteen:15,twenty:20,'twenty one':21};
+const VC_HELP=['“go to the city” · “open Meiya” · “my desk”','“Conviction Desk” · “this week” · “evidence” · “write next week”','“Personal HQ” · “calendar” · “goals” · “career” · “my resume” · “applications” · “outreach”','“add goal run three times a week” · “add goal finish my portfolio”','“connect my calendar” · “what can I say”','With a text box selected, I type what you say.'];
+/* Turn what was heard into a command. Pure, so it can be tested. */
+function vcParse(raw){const t=String(raw||'').toLowerCase().replace(/[.!?,]+$/g,'').replace(/\s+/g,' ').trim();if(!t)return{kind:'none'};
+  const m=/^(?:add|new|set|create)(?: a)? goal(?: to)?[: ]+(.+)$/.exec(t);
+  if(m){let text=m[1].trim(),perWeek=null;const w=/(?:,\s*|\s+)(\d+|[a-z]+(?: one)?)\s*(?:times?)?\s*(?:a|per|each|every)\s*week$/.exec(text)||/(?:,\s*|\s+)(once|twice|thrice)\s*(?:a|per|each|every)\s*week$/.exec(text);
+    if(w){const n=/^\d+$/.test(w[1])?Number(w[1]):VC_NUM[w[1]];if(n){perWeek=n;text=text.slice(0,w.index).trim()}}else if(/(?:every ?day|daily)$/.test(text)){perWeek=7;text=text.replace(/\s*(?:every ?day|daily)$/,'').trim()}
+    return text?{kind:'goal',text:text.charAt(0).toUpperCase()+text.slice(1),perWeek}:{kind:'none'}}
+  if(/\b(approve|post it|publish|send|delete|remove|schedule)\b/.test(t)&&!/\bwhat can i say\b/.test(t))return{kind:'refuse'};
+  if(/(what can i say|help|commands)/.test(t))return{kind:'help'};
+  if(/connect.*calendar|calendar.*connect/.test(t))return{kind:'connect'};
+  if(/\b(city|street|outside|map)\b/.test(t))return{kind:'go',to:'city'};
+  if(/\b(my desk|your desk|owner desk)\b/.test(t))return{kind:'go',to:'desk'};
+  if(/\b(caf[eé]|matcha)\b/.test(t))return{kind:'go',to:'cafe'};
+  const tabs=[[/\b(resume|cv)\b/,'personal','career','resume'],[/\b(application|applications|apply|tailor|cover letter|job)\b/,'personal','career',/tailor|cover letter|job/.test(t)?'tailor':'apps'],[/\b(outreach|contacts?|recruiters?)\b/,'personal','career','outreach'],
+    [/\bcareer\b/,'personal','career',null],[/\b(calendar|schedule|exams?|deadlines?|classes)\b/,'personal','calendar',null],[/\bgoals?\b/,'personal','goals',null],
+    [/\b(this week|next week|week)\b/,'conviction','week',null],[/\b(evidence|backtests?|strateg(?:y|ies))\b/,'conviction','evidence',null],[/\b(write|batch|draft)\b/,'conviction','write',null],[/\bposts?\b/,/conviction/.test(t)?'conviction':(typeof scene!=='undefined'&&scene==='building'&&typeof bdKind!=='undefined'?bdKind:'conviction'),'posts',null]];
+  if(/\bpersonal\b/.test(t)&&!tabs.slice(0,6).some(([re])=>re.test(t)))return{kind:'building',b:'personal',tab:null};
+  if(/\bconviction\b/.test(t)&&!tabs.slice(6).some(([re])=>re.test(t)))return{kind:'building',b:'conviction',tab:null};
+  for(const [re,b,tab,sub] of tabs)if(re.test(t))return{kind:'building',b:b==='personal'||b==='conviction'?b:'conviction',tab,sub};
+  if(/\b(meiya|office|hq|headquarters|team|agency)\b/.test(t))return{kind:'go',to:'office'};
+  if(/\b(back|go back)\b/.test(t))return{kind:'back'};
+  return{kind:'unknown',heard:t}}
+function vcOpen(kind,tab,sub){if(tab)bdTab[kind]=tab;if(sub)bdCareerTab=sub;if(scene==='building'&&bdKind===kind)buildingView(kind);else enterBuilding(kind)}
+async function vcRun(cmd){
+  switch(cmd.kind){
+   case 'help':say('You can say: '+VC_HELP.join(' · '));break;
+   case 'refuse':say('For safety, approving, posting, sending and deleting stay clicks. I can take you there: say “posts” or “my desk”.');break;
+   case 'go':if(cmd.to==='city'){scene='city';push();nav()}else if(cmd.to==='office')enterOffice();else if(cmd.to==='cafe')enterCafe();else if(cmd.to==='desk'){if(scene!=='office'){scene='office';push();nav()}visit(OWNER)}say('Going there.');break;
+   case 'back':back();break;
+   case 'building':vcOpen(cmd.b,cmd.tab,cmd.sub);say((cmd.b==='personal'?'Personal HQ':'Conviction Desk')+(cmd.tab?' · '+cmd.tab:''));break;
+   case 'connect':vcOpen('personal','calendar');window.open('https://calendar.google.com/calendar/r/settings','_blank','noopener');say('Opened Google Calendar settings in a new tab: click your calendar, copy “Secret address in iCal format”, come back and press Paste.');break;
+   case 'goal':try{await bdPost('/api/personal',{action:'goal-add',text:cmd.text,area:/run|gym|walk|sleep|water|eat|health|workout|lift/i.test(cmd.text)?'Health':/study|class|exam|read|homework/i.test(cmd.text)?'School':/apply|intern|resume|portfolio|network|job/i.test(cmd.text)?'Career':/save|budget|money|spend/i.test(cmd.text)?'Money':'Life',perWeek:cmd.perWeek||''});
+     say('Goal added: '+cmd.text+(cmd.perWeek?' · '+cmd.perWeek+' times a week':''));if(scene==='building'&&bdKind==='personal')buildingView('personal')}catch(e){say('Could not add the goal: '+e.message)}break;
+   case 'unknown':say('I heard “'+cmd.heard+'”. Say “what can I say” for the list.');break}}
+(function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,tools=document.querySelector('.gamebar .tools');if(!tools)return;
+  const btn=document.createElement('button');btn.id='voiceBtn';btn.type='button';btn.textContent='🎤 Voice';btn.setAttribute('aria-pressed','false');btn.title='Speak a command or dictate into the selected box (shortcut: V)';tools.prepend(btn);
+  const bubble=document.createElement('div');bubble.id='voiceBubble';bubble.setAttribute('role','status');bubble.setAttribute('aria-live','polite');bubble.hidden=true;document.body.append(bubble);
+  if(!SR){btn.onclick=()=>say('Voice needs Chrome or Edge. This browser has no speech recognition.');return}
+  let rec=null,target=null,listening=false;
+  const stop=()=>{listening=false;btn.setAttribute('aria-pressed','false');btn.textContent='🎤 Voice';setTimeout(()=>{if(!listening)bubble.hidden=true},1800)};
+  const start=()=>{if(listening){rec&&rec.stop();return}const a=document.activeElement;target=a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&/^(text|search|url|)$/.test(a.type)))?a:null;
+    rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=!!target;rec.maxAlternatives=1;let finalText='';
+    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){finalText+=r[0].transcript;if(target){const add=r[0].transcript.trim(),v=target.value,sep=v&&!/\s$/.test(v)?' ':'';target.value=v+sep+add;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))}}else interim+=r[0].transcript}
+      bubble.textContent=(target?'Typing: ':'Heard: ')+(finalText+interim).trim()};
+    rec.onerror=e=>{bubble.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone blocked. Click the lock icon in the address bar and allow the microphone.':e.error==='no-speech'?'I did not hear anything.':'Voice stopped: '+e.error;stop()};
+    rec.onend=()=>{const t=finalText.trim();stop();if(!target&&t)vcRun(vcParse(t))};
+    try{rec.start();listening=true;btn.setAttribute('aria-pressed','true');btn.textContent='● Listening…';bubble.hidden=false;bubble.textContent=target?'Speak: I’ll type into the selected box. Click 🎤 again to stop.':'Listening… say a command, or “what can I say”.'}catch(e){say('Voice could not start: '+e.message)}};
+  btn.addEventListener('mousedown',e=>e.preventDefault());/* keep the text box selected */btn.onclick=start;
+  document.addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable))return;e.preventDefault();start()}});
+})();
+window.agentVoice={parse:vcParse};
 </script>
 </body>
 </html>

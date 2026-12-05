@@ -29,7 +29,7 @@ Both keep everything private in `.runtime/` on your computer. Tests: add `tests/
    - **Linux:** `sh start.sh`.
 4. Your browser opens the office by itself. **Keep the small black window open** while you use the app; closing it stops the app.
 
-**Desktop icon (Windows):** right-click `Start San Fran Jado.bat` → **Show more options → Send to → Desktop (create shortcut)**. Then right-click the new shortcut → **Properties → Change Icon… → Browse…** and pick `assets\san-fran-jado.ico` in the project folder.
+**Desktop icon (Windows):** in the project folder, run `powershell -ExecutionPolicy Bypass -File tools\desktop-shortcut.ps1`. An **AgentCity** shortcut with the AgentCity tower icon appears on your desktop. (By hand: send `Start San Fran Jado.bat` to the desktop as a shortcut, then **Properties → Change Icon…** and pick `assets\agentcity.ico`.)
 
 Double-clicking again while it is already running just opens the browser again. If something else on your computer is using the app's port, the black window says so in plain words.
 

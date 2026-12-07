@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## AgentCity opens in its own app window — 2026-12-07 (Claude)
+- The launcher now opens AgentCity as its own window (no tabs or address bar, the AgentCity tower in the taskbar): Microsoft Edge in app mode on Windows (Chrome if Edge is missing), Chrome or Edge on a Mac, a normal tab otherwise. `SEAJADO_BROWSER=tab` keeps the old behaviour. The page has the tower as its icon. Files: server/app-window.mjs, server/server.mjs, src/index.html; test in tests/server.test.mjs.
+
 ## Conviction Desk: apply edits in one command — 2026-12-07 (Claude)
 - `node tools/conviction.mjs apply <changes.json>` saves the referral link, replaces captions by post title (a pasted disclosure line is dropped because the app adds "I may earn from qualifying referrals" with the link), turns the referral line on, and skips posts. Nothing is approved, scheduled or posted; scheduled or posted posts are left alone. The link and captions stay in `.runtime/` on the owner's computer.
 - Test added in tests/buildings.test.mjs (91 backend tests).

@@ -2,11 +2,14 @@ import http from 'node:http';import {readFile,mkdir,readdir,stat,rename} from 'n
 // Works the same on Windows, macOS and Linux. Needs Node.js 18 or newer.
 if(Number(process.versions.node.split('.')[0])<18){console.error('San Fran Jado needs Node.js 18 or newer (this computer has '+process.version+'). Install the LTS version from https://nodejs.org and start again.');process.exit(1);}
 const wantOpen=process.argv.includes('--open');
-// Opens the app in the default browser: Windows "start", macOS "open", Linux "xdg-open".
-function openBrowser(url){import('node:child_process').then(({spawn})=>{const [cmd,args]=process.platform==='win32'?['cmd',['/c','start','""',url]]:process.platform==='darwin'?['open',[url]]:['xdg-open',[url]];try{const p=spawn(cmd,args,{stdio:'ignore',detached:true,windowsVerbatimArguments:process.platform==='win32'});p.on('error',()=>console.log('Open this in your browser: '+url));p.unref();}catch{console.log('Open this in your browser: '+url);}});}
+// Opens AgentCity in its own app window (no tabs or address bar; the tower icon in the taskbar): Microsoft Edge on Windows,
+// Chrome or Edge on a Mac. Falls back to the default browser tab. Set SEAJADO_BROWSER=tab to always use a normal tab.
+function openBrowser(url){import('node:child_process').then(({spawn})=>{const fallback=()=>{const [cmd,args]=process.platform==='win32'?['cmd',['/c','start','""',url]]:process.platform==='darwin'?['open',[url]]:['xdg-open',[url]];try{const p=spawn(cmd,args,{stdio:'ignore',detached:true,windowsVerbatimArguments:process.platform==='win32'});p.on('error',()=>console.log('Open this in your browser: '+url));p.unref();}catch{console.log('Open this in your browser: '+url);}};
+ const app=appBrowser();if(!app){fallback();return}
+ try{const p=spawn(app.cmd,app.args(url),{stdio:'ignore',detached:true});p.on('error',fallback);p.unref();}catch{fallback();}});}
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';import {writeFile} from 'node:fs/promises';
 import {open,unlink} from 'node:fs/promises';import {readFileSync,unlinkSync} from 'node:fs';
-import {ImageJobs} from './image-jobs.mjs';import {SalesStore} from './sales.mjs';import {TrackerStore} from './tracker.mjs';import {intakePhoto,reviewPhoto,pendingPhotos,allAssets} from './photos.mjs';import {Listening} from './listening.mjs';import {ConvictionStore,PersonalStore} from './buildings.mjs';
+import {ImageJobs} from './image-jobs.mjs';import {SalesStore} from './sales.mjs';import {TrackerStore} from './tracker.mjs';import {intakePhoto,reviewPhoto,pendingPhotos,allAssets} from './photos.mjs';import {Listening} from './listening.mjs';import {appBrowser} from './app-window.mjs';import {ConvictionStore,PersonalStore} from './buildings.mjs';
 import {createRequire} from 'node:module';import {spawn} from 'node:child_process';
 // The agency engine is the same plain script the browser loads, so the office and the worker always agree.
 const {agencyState,ownerPosts,textInApp,shopWords,brandLint,replyCheck,workerPrompt,attributeSales,expandBriefs}=createRequire(import.meta.url)('../src/js/09-agency.js');

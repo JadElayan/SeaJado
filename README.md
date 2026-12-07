@@ -27,7 +27,7 @@ Both keep everything private in `.runtime/` on your computer. Tests: add `tests/
    - **Windows:** `Start San Fran Jado.bat`. If Windows shows "Windows protected your PC", click **More info → Run anyway**.
    - **Mac:** `Start San Fran Jado.command`. The first time, macOS may say it "cannot be opened". If so, **right-click the file → Open → Open**. After that a normal double-click works.
    - **Linux:** `sh start.sh`.
-4. Your browser opens the office by itself. **Keep the small black window open** while you use the app; closing it stops the app.
+4. AgentCity opens by itself in its own window (Microsoft Edge in app mode on Windows: no tabs or address bar). **Keep the small black window open** while you use the app; closing it stops the app.
 
 **Desktop icon (Windows):** in the project folder, run `powershell -ExecutionPolicy Bypass -File tools\desktop-shortcut.ps1`. An **AgentCity** shortcut with the AgentCity tower icon appears on your desktop. (By hand: send `Start San Fran Jado.bat` to the desktop as a shortcut, then **Properties → Change Icon…** and pick `assets\agentcity.ico`.)
 

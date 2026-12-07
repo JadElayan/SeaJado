@@ -154,3 +154,11 @@ test('full TikTok post: title, caption with hashtags, settings; caption edits pa
  await post('/api/worker/receipt',{id,claimId:cl.claimId,result:{status:'scheduled',providerId:'mc-1',evidence:'Metricool mc-1 scheduled, auto publish off',disclosures:{aiGenerated:true}}},W);
  let a=await (await fetch(base+'/api/agency')).json();const pp=a.posts.find(p=>p.id===id);assert.ok(a.you.some(t=>t.post===id&&t.action&&t.action.type==='posted'),'after scheduling, your To do says add the link and post: '+JSON.stringify({status:pp&&pp.campaignStatus,cur:pp&&pp.current,st:pp&&pp.stages.slice(-3),cl:cl.status}));
  const done=await (await post('/api/posted',{id,url:'https://www.tiktok.com/@matchastudy56/video/123'},o)).json();assert.equal(done.campaign.status,'published');});
+
+test('the launcher opens AgentCity as an app window: Edge on Windows, Chrome or Edge on a Mac, a normal tab otherwise',async()=>{const {appBrowser}=await import('../server/app-window.mjs');
+  const edge='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',env={'ProgramFiles(x86)':'C:\\Program Files (x86)',ProgramFiles:'C:\\Program Files',LOCALAPPDATA:'C:\\Users\\j\\AppData\\Local'};
+  const w=appBrowser({platform:'win32',env,exists:f=>f===edge});assert.equal(w.cmd,edge);assert.deepEqual(w.args('http://127.0.0.1:4175/src/index.html#desk'),['--app=http://127.0.0.1:4175/src/index.html#desk','--window-size=1440,900']);
+  const chrome='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';assert.equal(appBrowser({platform:'win32',env,exists:f=>f===chrome}).cmd,chrome);
+  assert.equal(appBrowser({platform:'win32',env:{...env,SEAJADO_BROWSER:'tab'},exists:()=>true}),null);assert.equal(appBrowser({platform:'win32',env,exists:()=>false}),null);
+  const m=appBrowser({platform:'darwin',env:{},exists:f=>f==='/Applications/Google Chrome.app'});assert.deepEqual(m.args('u'),['-na','Google Chrome','--args','--app=u','--window-size=1440,900']);
+  assert.equal(appBrowser({platform:'linux',env:{},exists:()=>true}),null)});

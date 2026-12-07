@@ -106,3 +106,12 @@ test('career: saved resume, ATS keywords, Claude prompt that never invents, repl
   v=await p.act({action:'app-status',id:a.id,status:'applied'});assert.ok(v.career.applications[0].appliedOn);
   await p.act({action:'contact-add',name:'Ana',url:'https://www.linkedin.com/in/ana/'});await assert.rejects(p.act({action:'contact-add',name:'Ana 2',url:'https://www.linkedin.com/in/ana/'}),/no duplicate/);
   assert.deepEqual(splitResult('nothing'),{coverLetter:'',resume:'',gaps:''});assert.match(careerPrompt('',{company:'A',role:'B',jd:'C'}),/no resume saved yet/)});
+
+test('apply: referral link, caption edits by title, skip; never approves; leaves scheduled posts alone',async()=>{const rt=await mkdtemp(path.join(tmpdir(),'bd-'));const st=new ConvictionStore(rt);
+  await st.addPosts([{title:'Announcement',caption:'Joining as campus ambassador.',noImage:true},{title:'Gold',caption:'old',missingAsset:'GLD chart'},{title:'Navy Fleet',caption:'old fleet',noImage:true}]);
+  const {applyChanges}=await import('../tools/conviction.mjs');
+  const out=await applyChanges(st,{referralUrl:'https://convictiontrade.ai/?utm_source=campus_ambassador&utm_content=jad',posts:[{title:'Gold',caption:'One rule for $GLD.\n\nI may earn from qualifying referrals. https://convictiontrade.ai/?x=1',referral:true},{title:'navy fleet',caption:'New fleet text',referral:true},{title:'Nope',caption:'x'}],skip:['Announcement']});
+  const v=await st.view(),g=v.posts.find(p=>p.title==='Gold'),n=v.posts.find(p=>p.title==='Navy Fleet');
+  assert.equal(g.caption,'One rule for $GLD.');assert.equal(g.text,'One rule for $GLD.\n\nI may earn from qualifying referrals: https://convictiontrade.ai/?utm_source=campus_ambassador&utm_content=jad');
+  assert.equal(n.caption,'New fleet text');assert.ok(v.posts.every(p=>p.status!=='approved'));assert.equal(v.posts.find(p=>p.title==='Announcement').status,'skipped');assert.ok(out.some(l=>/No post called “Nope”/.test(l)));
+  assert.ok(xLength(g.text)<=280)});

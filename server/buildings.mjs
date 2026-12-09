@@ -28,6 +28,23 @@ export function finalText(post,referralUrl){let t=str(post.caption,5000).trim();
   if(referralUrl)t=t.split('[LINK]').join(referralUrl);return t}
 /* X counts every link as 23 characters. */
 export const xLength=t=>[...String(t).replace(/https?:\/\/\S+/g,'x'.repeat(23))].length;
+const STRATEGY_TAGS = new Map([
+  ['navy fleet', '#PaperTrading'],
+  ['micro s&p', '#FuturesTrading'],
+  ['apple options', '#OptionsTrading'],
+  ['oil to xle', '#Backtesting'],
+  ['gold', '#Backtesting'],
+]);
+
+function addStrategyTag(post) {
+  const tag = STRATEGY_TAGS.get(post.title.trim().toLowerCase());
+  if (post.channel !== 'x' || !tag || !post.caption.trim()) return;
+  const [body, ...disclosure] = post.caption.split(REFERRAL_LINE);
+  if (/(^|\s)#[\p{L}\p{N}_]+/u.test(body)) return;
+  const caption = body.trimEnd() + ' ' + tag
+    + (disclosure.length ? '\n\n' + REFERRAL_LINE + disclosure.join(REFERRAL_LINE) : '');
+  if (xLength(finalText({...post,caption},'https://example.com')) <= 280) post.caption = caption;
+}
 export function postIssues(post,referralUrl,assets=new Set()){const t=finalText(post,referralUrl),out=[];
   if(!t)out.push('No caption yet.');
   if(post.channel==='x'&&xLength(t)>280)out.push('Too long for X: '+xLength(t)+' of 280 characters.');
@@ -45,7 +62,16 @@ const cleanPost=(p,now)=>{const o={id:/^[a-z0-9-]{3,60}$/.test(p.id||'')?p.id:'p
 export class ConvictionStore{
  constructor(runtimeDir){this.dir=path.join(runtimeDir,'conviction');this.file=path.join(runtimeDir,'conviction.json');this.assets=path.join(this.dir,'assets')}
  empty(){return{instructions:'',instructionsSource:null,referralUrl:null,posts:[],evidence:[],backtests:[],links:[],weeks:{},importedAt:null}}
- async get(){return await readJson(this.file,this.empty())}
+ async get(){
+  const state = await readJson(this.file,this.empty());
+  if (!state.strategyTagsMigrated) {
+   for (const post of state.posts) {
+    if (post.source === 'handoff:' + post.title && ['review','rework'].includes(post.status)) addStrategyTag(post);
+   }
+   state.strategyTagsMigrated = true;
+  }
+  return state;
+ }
  async save(s){await atomic(this.file,s);return s}
  async assetList(){try{return(await readdir(this.assets)).filter(f=>/\.(png|jpe?g)$/i.test(f))}catch{return[]}}
  async assetPath(name){if(!/^[A-Za-z0-9._-]{1,80}\.(png|jpe?g)$/i.test(name||''))throw Error('Unknown image');const f=path.join(this.assets,name);await stat(f);return f}
@@ -85,6 +111,7 @@ export class ConvictionStore{
  /* Claude or ChatGPT adds drafts with tools/conviction.mjs add <file>. They always start "In review". */
  async addPosts(list){if(!Array.isArray(list)||!list.length||list.length>30)throw Error('Give a list of 1 to 30 posts');const s=await this.get(),now=new Date().toISOString(),ids=new Set(s.posts.map(p=>p.id)),added=[];
   for(const raw of list){if(!raw||typeof raw!=='object')throw Error('Each post must be an object');const p=cleanPost({...raw,status:'review',url:null},now);if(!p.caption.trim())throw Error('“'+p.title+'” has no caption');
+   addStrategyTag(p);
    while(ids.has(p.id))p.id=p.id.slice(0,50)+'-'+id8();ids.add(p.id);s.posts.push(p);added.push(p.id)}
   await this.save(s);return added}
  async saveAsset(name,buf){const ok=(buf[0]===0x89&&buf[1]===0x50&&buf[2]===0x4e&&buf[3]===0x47)||(buf[0]===0xff&&buf[1]===0xd8);if(!ok)throw Error('Use a PNG or JPEG image.');
@@ -100,7 +127,7 @@ export class ConvictionStore{
   for(const [name,buf] of Object.entries(files)){const base=path.basename(name);if(!/^assets\//.test(name)||!/\.(png|jpe?g)$/i.test(base))continue;const to=RENAME[base]||base;await writeFile(path.join(this.assets,to),buf);copied.push(base===to?to:base+' → '+to)}
   if(prompt)s.instructions=withoutRobinhood(prompt.toString('utf8')),s.instructionsSource='AGENCY-PROMPT.md (the separate outreach workstream is left out of this building)';
   const have=new Set(s.posts.map(p=>p.source));let added=0;
-  for(const p of parsed.posts){if(have.has(p.source))continue;s.posts.push(cleanPost({...p,status:'review'},now));added++}
+  for(const p of parsed.posts){if(have.has(p.source))continue;const post=cleanPost({...p,status:'review'},now);addStrategyTag(post);s.posts.push(post);added++}
   if(!s.evidence.length)s.evidence=parsed.evidence;
   const haveBt=new Set(s.backtests.map(b=>b.title));for(const b of parsed.backtests)if(!haveBt.has(b.title))s.backtests.push({id:'bt-'+id8(),...b,status:'to run',result:'',ranOn:null});
   s.links=parsed.links;s.importedAt=now;s.handoffDate=parsed.date;await this.save(s);

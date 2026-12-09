@@ -1,3 +1,7 @@
+## 2026-12-07 — Conviction draft hashtags
+
+Conviction Desk adds one topic-specific hashtag to the five strategy drafts when there is room on X. The tag appears before the referral disclosure. Existing in-review handoff drafts receive the same defaults on load; existing hashtags and approved, scheduled, and posted copy are preserved. Files: server/buildings.mjs and CHANGELOG.md. The backend suite passed. The browser suite could not start because the Chromium executable was unavailable in this environment.
+
 ## 2026-11-18 — Meiya brand and production skills
 
 Added a private plugin with the Meiya Brand Review, Scene Builder, and Marketing Reporting skills, plus SeaJado marketplace metadata. The skills use the existing brand guide, catalog, manifest, and agency worker commands. They preserve product label pixels, distinguish unknown metrics from zeros, and route creative to owner review.

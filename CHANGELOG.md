@@ -55,6 +55,9 @@ Files: src/js/11-workflow.js (new), src/js/07-office.js, src/index.html, src/sty
 
 # Change log
 
+## Desktop shortcut keeps your city icon — 2026-12-09 (Claude)
+- `tools/desktop-shortcut.ps1` now makes one "San Fran Jado" shortcut with the pixel-city icon (`-Icon tower` for the AgentCity logo), always pointing at the launcher in the project folder; it replaces older AgentCity / San Fran Jado shortcuts and removes stale copies of the launcher from the desktop, then refreshes the icon cache.
+
 ## AgentCity opens in its own app window — 2026-12-07 (Claude)
 - The launcher now opens AgentCity as its own window (no tabs or address bar, the AgentCity tower in the taskbar): Microsoft Edge in app mode on Windows (Chrome if Edge is missing), Chrome or Edge on a Mac, a normal tab otherwise. `SEAJADO_BROWSER=tab` keeps the old behaviour. The page has the tower as its icon. Files: server/app-window.mjs, server/server.mjs, src/index.html; test in tests/server.test.mjs.
 

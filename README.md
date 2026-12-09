@@ -29,7 +29,7 @@ Both keep everything private in `.runtime/` on your computer. Tests: add `tests/
    - **Linux:** `sh start.sh`.
 4. AgentCity opens by itself in its own window (Microsoft Edge in app mode on Windows: no tabs or address bar). **Keep the small black window open** while you use the app; closing it stops the app.
 
-**Desktop icon (Windows):** in the project folder, run `powershell -ExecutionPolicy Bypass -File tools\desktop-shortcut.ps1`. An **AgentCity** shortcut with the AgentCity tower icon appears on your desktop. (By hand: send `Start San Fran Jado.bat` to the desktop as a shortcut, then **Properties → Change Icon…** and pick `assets\agentcity.ico`.)
+**Desktop icon (Windows):** in the project folder, run `powershell -ExecutionPolicy Bypass -File tools\desktop-shortcut.ps1`. A **San Fran Jado** shortcut with the pixel-city icon appears on your desktop (add `-Icon tower` for the AgentCity logo). (By hand: send `Start San Fran Jado.bat` to the desktop as a shortcut, then **Properties → Change Icon…** and pick `assets\san-fran-jado.ico`.)
 
 Double-clicking again while it is already running just opens the browser again. If something else on your computer is using the app's port, the black window says so in plain words.
 

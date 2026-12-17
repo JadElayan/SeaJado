@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-17",
+ "salesRead": {
+  "checkedOn": "2026-12-16",
+  "period": {
+   "from": "2026-12-03",
+   "to": "2026-12-16"
+  },
+  "method": "Connected Meiya Shopify Admin ShopifyQL, America/Los_Angeles, USD; SINCE -13d UNTIL today, partial December 16 through approximately 21:15 Pacific. sales SHOW orders,total_sales returned 0 orders and USD 0. sessions grouped by utm_campaign returned 84 sessions all untagged. sessions by referrer_name and day returned no TikTok rows: daily sessions below are explicitly attributed TikTok sessions only. Linktr and direct traffic cannot be assigned to TikTok. Zero store orders implies zero TikTok orders/revenue. Campaign-level sales dimension not read; no campaign matches claimed. Metricool brand 8142469 TikTok post metrics returned no rows; individual post metrics remain unknown, no best post inferred."
+ },
+ "unattributed": {
+  "orders": 0,
+  "revenue": 0,
+  "sessions": null
+ },
+ "posts": [],
+ "hookTests": [],
+ "pipeline": [
+  {
+   "id": "candle-tunnel-v1",
+   "title": "Why your candle is tunneling.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "room-decor-illustrated-v1",
+   "title": "Small things that make a room feel like yours.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "tea-corner-v1",
+   "title": "For the corner you keep coming back to.",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "tea-order-quiz-v1",
+   "title": "Which Meiya matches your tea order?",
+   "stage": "approval",
+   "state": "active",
+   "campaign": "review"
+  },
+  {
+   "id": "molly-tea-like-v1",
+   "title": "if you like Molly Tea",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1",
+   "title": "gift idea for your Molly Tea friend",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "green-tea-like-v1",
+   "title": "if you like matcha",
+   "stage": "slides",
+   "state": "active",
+   "campaign": null
+  },
+  {
+   "id": "molly-tea-like-v1-hb",
+   "title": "if you like Molly Tea · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "jasmine-gift-v1-hb",
+   "title": "gift idea for your Molly Tea friend · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  },
+  {
+   "id": "green-tea-like-v1-hb",
+   "title": "if you like matcha · hook B",
+   "stage": "slides",
+   "state": "later",
+   "campaign": null
+  }
+ ],
+ "forClaude": [],
+ "openDecisions": [
+  "Approve one post so the ChatGPT worker can attempt the first real Metricool upload. It has never been run.",
+  "Your website heading still says “10% of every sale” while you confirmed profits. Fix that heading in Shopify (Online Store → Themes → Customize) so the site and the posts say the same thing.",
+  "Add one optional question at checkout: “How did you hear about us?” with TikTok as a choice (Shopify: a free post-purchase survey app). It is the most reliable way to know which sales TikTok brings.",
+  "What is the last day to order for Christmas delivery? (Add it here as \"date\": \"2026-12-DD\".)",
+  "Black Friday: any special deal, or keep the regular offers (free shipping over $40, all four for $80)?",
+  "Do you offer gift wrap or gift notes?"
+ ],
+ "coverageNotes": [
+  "The application attribution object covers TikTok rows only; overall store sessions were 84, all without a utm_campaign. Overall unattributed sessions are not computed by this report.",
+  "Report filename uses UTC December 17; Shopify read is December 16 Pacific."
+ ]
+}

@@ -1,8 +1,8 @@
 {
- "checkedOn": "2026-11-17",
- "checkedBy": "Liam (read by Claude from the store's public catalog; not a logged-in Shopify read)",
- "source": "https://meiyacandlestudio.com/products.json",
- "note": "Prices and availability change. Recheck before any post states a price or offer. Fragrance notes are scent descriptions, not ingredients. Wax, wick and burn-time lines are the store's own claims and were not independently tested. Offers were confirmed by the owner on 2026-11-17; the worker should still recheck them in Shopify each week.",
+ "checkedOn": "2026-12-18",
+ "checkedBy": "Liam (verified through the connected Shopify Admin API)",
+ "source": "Shopify Admin API: active products, titles, handles, descriptions, variant prices and availableForSale; full active product page returned four products",
+ "note": "Names, prices, availability, fragrance notes and product-page claims verified in Shopify on 2026-12-18. Fragrance notes are scent descriptions, not ingredients. Wax, wick and burn-time lines are store claims and were not independently tested. Offers below retain their historical owner-confirmed dates and were not reverified by this catalog read.",
  "products": [
   {
    "no": "01",
@@ -21,7 +21,10 @@
   {
    "no": "02",
    "name": "Jasmine & White Tea",
-   "comparisons": ["Molly Tea", "jasmine tea"],
+   "comparisons": [
+    "Molly Tea",
+    "jasmine tea"
+   ],
    "comparisonsNote": "Owner confirmed 2026-11-18: No.02 is Molly Tea inspired and smells like it in real life. Use these comparisons for No.02 only.",
    "handle": "jasmine-white-tea-no-05",
    "price": "24.99",
@@ -68,7 +71,11 @@
   "No.05 Bamboo & Orchard Pear"
  ],
  "offers": {
-  "tiktokShop": {"live": true, "confirmedOn": "2026-11-20", "note": "Owner set up TikTok Shop (connected to Shopify). Posts can carry a product link; it is added in the TikTok app when posting (the API cannot)."},
+  "tiktokShop": {
+   "live": true,
+   "confirmedOn": "2026-11-20",
+   "note": "Owner set up TikTok Shop (connected to Shopify). Posts can carry a product link; it is added in the TikTok app when posting (the API cannot)."
+  },
   "confirmedOn": "2026-11-17",
   "confirmedBy": "Owner (in chat with Claude)",
   "freeShipping": {

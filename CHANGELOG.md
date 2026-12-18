@@ -1,3 +1,7 @@
+## 2026-12-18 — Shopify catalog rechecked
+
+Verified all four active candles through connected Shopify Admin: names, handles, fragrance notes, product-page claims, availability and $24.99 prices match the catalog. Updated verification date and source in src/data/products.json; retained historical offer confirmation dates. No Shopify values changed. Validation: 91/92 backend tests passed; the line-ending updater fixture failed under local Git configuration. Browser checks could not start because Playwright is not installed. Merge held under AGENTS.md.
+
 ## 2026-11-18 — Meiya brand and production skills
 
 Added a private plugin with the Meiya Brand Review, Scene Builder, and Marketing Reporting skills, plus SeaJado marketplace metadata. The skills use the existing brand guide, catalog, manifest, and agency worker commands. They preserve product label pixels, distinguish unknown metrics from zeros, and route creative to owner review.
